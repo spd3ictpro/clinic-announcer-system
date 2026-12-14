@@ -713,11 +713,11 @@ class QueueManager {
                 </div>
                 <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
                 <div class="calling-controls">
+                    <button id="patient-arrived" class="btn btn-success btn-arrived">
+                        <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))}
+                    </button>
                     <button id="recall-patient" class="btn btn-secondary">
                         <i class="fas fa-redo" aria-hidden="true"></i> ${escapeHtml(t('recall'))}
-                    </button>
-                    <button id="patient-arrived" class="btn btn-success">
-                        <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))}
                     </button>
                     <button id="no-response" class="btn btn-secondary btn-no-response">
                         <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))}
@@ -1303,6 +1303,13 @@ function initQueuePage() {
     const counterInput = document.getElementById('counter-name');
     const numberInput = document.getElementById('queue-number');
 
+    // The room stays as set (also after a reload) until staff change it
+    const ROOM_KEY = 'clinicLastRoom';
+    try { counterInput.value = (localStorage.getItem(ROOM_KEY) || '').toLocaleUpperCase(); } catch (e) { /* ignore */ }
+    counterInput.addEventListener('input', () => {
+        try { localStorage.setItem(ROOM_KEY, counterInput.value.trim()); } catch (e) { /* ignore */ }
+    });
+
     // Queue number field: only when numbers are switched on in Settings
     const numberOn = showQueueNumber();
     const firstInput = numberOn ? numberInput : nameInput;
@@ -1338,13 +1345,13 @@ function initQueuePage() {
     // A quick double-click must not add twice or flash an "empty field" error
     let lastAdd = 0;
     document.getElementById('add-patient').addEventListener('click', () => {
-        if (Date.now() - lastAdd < 700 && !nameInput.value && !counterInput.value && !numberInput.value) return;
+        if (Date.now() - lastAdd < 700 && !nameInput.value && !numberInput.value) return;
         const patient = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
         if (patient) {
             lastAdd = Date.now();
             speechEngine.callPatient(patient.name, patient.counter, false, patient.ticket);
+            // Room is kept for the next patient; name (and number) start empty again
             nameInput.value = '';
-            counterInput.value = '';
             numberInput.value = '';
             firstInput.focus();
             queueManager.updateUI();

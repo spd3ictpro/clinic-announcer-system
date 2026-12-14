@@ -1,40 +1,56 @@
 # Clinic Calling System
 
-A web-based patient calling system for clinics with voice announcements, in English and Malay.
+A web-based patient calling system for clinics. Staff add a patient and the system calls them straight away with a chime and a spoken announcement, in Malay or English.
 
 ## Features
 
-- **Add & Call**: Entering a patient calls them straight away; the previous patient moves to Called Today
-- **Voice Announcements**: Spoken in Malay or English (Settings → Announcement language), with an adjustable chime
-- **Queue Numbers (optional)**: Four-digit numbers (0001, 0002, …), off by default, and an option to call by number instead of name
-- **Recall & No Response**: Recall a patient, mark them arrived, or mark no response (CNA); recall anyone from the Called Today list
-- **Statistics**: Called and recalls today, reset each day
-- **Light & Dark Theme**, English and Malay interface
-- **Responsive Design**: Works on desktop, tablet and phone
-- **Local Storage**: Saves data in the browser between sessions
+- **Add & Call**: Enter a patient name and room and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
+- **Voice announcements**: Spoken in Malay or English (Settings → Announcement language). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
+- **Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
+- **Queue numbers (optional, off by default)**: Turn on **Show queue number** in Settings and staff type the number for each patient (1–9999, shown as 0001, 1001). Numbers can't be reused on the same day.
+- **Call by queue number (optional)**: Announce the number instead of the name, read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". Needs queue numbers to be on.
+- **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
+- **Statistics**: Called and recalls today, reset automatically each day.
+- **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.
+- **Look and feel**: Liquid-glass interface in light and dark themes, English and Malay interface, responsive from phone to desktop.
+- **Accessible**: Keyboard friendly, screen-reader announcements, 44px touch targets, and layouts that hold up with large text or reduced motion and transparency.
 
 ## Live Demo
 
-[View on GitHub Pages][(https://spd3ictpro.github.io/clinic-announcer-system/)](https://spd3ictpro.github.io/clinic-announcer-system/)
+[View on GitHub Pages](https://spd3ictpro.github.io/clinic-announcer-system/)
+
+The demo is the static app only. Yasmin and Osman need the local helper (see below); the demo uses the voices already available in the visitor's browser.
 
 ## How to Use
 
-1. **Add & Call**: Enter the patient name and room, then press Add & Call
-2. **Recall Patient**: If the patient doesn't respond, press Recall Patient
-3. **Patient Arrived / No response (CNA)**: Mark the outcome; the patient stays in Called Today
-4. **Recall later**: Use the recall button next to anyone in Called Today
-5. **Settings** (gear menu): voice, volume, announcement language, queue numbers
+1. **Add & Call**: Enter the patient name and room (and the queue number, if enabled), then press Add & Call.
+2. **Recall Patient**: If the patient doesn't respond, press Recall Patient.
+3. **Patient Arrived / No response (CNA)**: Mark the outcome. The patient stays in Called Today.
+4. **Recall later**: Use the recall button next to anyone in Called Today.
+5. **Settings** (gear menu → Settings):
+   - **Display**: show queue numbers, call by queue number.
+   - **Voice Settings**: announcement language, voice, volumes, speech rate, Test Voice.
+   - **Stored data**: reset patient data.
 
-## Running locally with the Malay voice (Windows)
+The gear menu also switches the light/dark theme and the interface language.
 
-Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin (female) and Osman (male).
+## Running locally with the Malay voices (Windows)
+
+Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin and Osman. They are fetched from Microsoft's online voice service through the unofficial `edge-tts` package, so they need internet access.
+
+If you would rather use voices already on the PC, Settings has an installer guide for the Windows Malay voices.
+
+## Data and privacy
+
+- Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. There is no database or account.
+- Data does not sync between computers or browsers, and Called Today is cleared automatically each new day.
+- Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** when needed.
+- The local helper doesn't store anything. When Yasmin or Osman is used, the spoken sentence (name or queue number, and room) is sent to Microsoft's online voice service to produce the audio.
 
 ## Browser Support
 
-- Chrome ✅ (Recommended)
-- Edge ✅
-- Firefox ✅
-- Safari ✅ (Partial voice support)
+- Chrome: tested (recommended). Edge uses the same engine and should behave the same.
+- Firefox and Safari: should work, with some differences (the glass blur and rounded "squircle" corners fall back to plainer styling where unsupported; voice availability varies by browser and system)
 
 ## Deployment
 
@@ -43,6 +59,8 @@ This is a static web app that can be deployed on:
 - Netlify
 - Vercel
 - Any static web hosting
+
+For the Yasmin and Osman voices, run it locally with `start.bat`.
 
 ## License
 

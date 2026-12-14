@@ -809,9 +809,17 @@ output {
 
 .calling-controls {
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     margin-top: 24px;
+}
+
+/* Main outcome on top and full width; the two "no answer" steps share the row below */
+.btn-arrived {
+    grid-column: 1 / -1;
+    min-height: 48px;
+    font-size: var(--fs-md);
+    font-weight: 700;
 }
 
 /* ============================================
@@ -1091,7 +1099,6 @@ code {
 
 /* Patient did not answer the call */
 .btn-no-response {
-    grid-column: 1 / -1;
     min-height: 44px;
     color: var(--warn-text);
     border-color: var(--warn-border);
@@ -1303,12 +1310,14 @@ select {
 }
 
 /* Section headers: small caps label over a hairline */
+.add-panel .panel-head,
 .serving .panel-head,
 .called .panel-head {
     padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
 }
 
+.add-panel .panel-head h2,
 .serving .panel-head h2,
 .called .panel-head h2 {
     font-size: var(--fs-sm);
@@ -1487,6 +1496,7 @@ body {
         background: color-mix(in srgb, var(--glass-bg-strong) 60%, transparent);
     }
 
+    .add-panel .panel-head,
     .serving .panel-head,
     .called .panel-head {
         border-bottom-color: var(--glass-edge);
@@ -1827,6 +1837,12 @@ body {
         min-height: 25rem;
     }
 
+    .add-panel .panel-head {
+        min-height: 28px;
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+    }
+
     .serving .panel-head {
         margin-bottom: 8px;
     }
@@ -1851,12 +1867,42 @@ body {
 /* Very short desktop screens: a slimmer room box keeps everything in view */
 @media (min-width: 992px) and (max-height: 700px) {
     .serving {
-        min-height: 23.5rem;
+        min-height: 23rem;
     }
 
     .calling-room {
         padding: 6px 16px 6px 6px;
         font-size: 1.75rem;
+    }
+
+    .panel {
+        padding: 16px 20px;
+    }
+
+    .col-main {
+        gap: 12px;
+    }
+
+    .serving .panel-head,
+    .called .panel-head {
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+        min-height: 28px;
+    }
+
+    .calling-controls {
+        gap: 8px;
+        padding-top: 10px;
+    }
+
+    .btn-arrived {
+        min-height: 44px;
+    }
+
+    .add-panel .panel-head {
+        min-height: 24px;
+        margin-bottom: 4px;
+        padding-bottom: 4px;
     }
 
     .calling-body {
@@ -1873,7 +1919,7 @@ body {
 
 @media (min-width: 992px) and (max-width: 1099px) and (max-height: 700px) {
     .serving {
-        min-height: 27.5rem;
+        min-height: 26.5rem;
     }
 }
 

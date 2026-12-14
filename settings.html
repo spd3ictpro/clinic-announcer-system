@@ -15,10 +15,8 @@
             } catch (e) { /* storage unavailable: stay light */ }
         })();
     </script>
-    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
     <link rel="icon" type="image/png" href="assets/icon.png">
     <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
@@ -106,8 +104,27 @@
             </div>
         </section>
 
+        <!-- Install on Windows (hidden in the installed build) -->
+        <section class="panel" id="install-panel" hidden>
+            <div class="panel-head">
+                <h2 data-i18n="installSection">Install on Windows</h2>
+            </div>
+            <p class="field-note" data-i18n="installIntro">Want this on a clinic PC without internet? Get the installer (ZIP, .bat or PowerShell).</p>
+            <a class="btn btn-secondary" href="install.html"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="installOpen">Installation options</span></a>
+        </section>
+
+        <!-- Offline build: voices that are already in Windows -->
+        <section class="panel" id="offline-voice-panel" hidden>
+            <div class="panel-head">
+                <h2 data-i18n="offlineVoiceSection">Voice for offline use</h2>
+            </div>
+            <p class="field-note" data-i18n="offlineVoiceIntro">This installed copy works without internet. It speaks with the voices already installed in Windows.</p>
+            <p class="yasmin-status" id="offline-voice-status" role="status"></p>
+            <p class="field-note" data-i18n="offlineVoiceHow">To add one: Windows Settings &rarr; Time &amp; language &rarr; Language &amp; region &rarr; add Malay and tick Text-to-speech. This needs internet once; after that it works offline. Then close and reopen this app.</p>
+        </section>
+
         <!-- Yasmin voice -->
-        <section class="panel">
+        <section class="panel" id="yasmin-panel">
             <div class="panel-head">
                 <h2 data-i18n="yasminSection">Malay voices (Yasmin &amp; Osman)</h2>
                 <span class="pick-badge"><i class="fas fa-star" aria-hidden="true"></i> <span data-i18n="authorsPick">Author's pick</span></span>
@@ -162,6 +179,7 @@
         <source src="assets/chimes.mp3" type="audio/mpeg">
     </audio>
 
+    <script src="config.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

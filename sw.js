@@ -1,9 +1,13 @@
-const CACHE_NAME = 'clinic-queue-v76';
+const CACHE_NAME = 'clinic-queue-v79';
 const urlsToCache = [
   './',
   './index.html',
   './settings.html',
   './assets/fonts/inter-latin.woff2',
+  './assets/fontawesome/css/all.min.css',
+  './assets/fontawesome/webfonts/fa-solid-900.woff2',
+  './assets/fontawesome/webfonts/fa-regular-400.woff2',
+  './config.js',
   './style.css',
   './script.js',
   './manifest.json',
@@ -39,20 +43,6 @@ self.addEventListener('fetch', event => {
 
   // Voice helper endpoints (server.py) are never cached
   if (url.origin === self.location.origin && /\/tts(\/|$)/.test(url.pathname)) return;
-
-  // Font Awesome (CDN): cache after first load so icons work offline
-  if (url.hostname === 'cdnjs.cloudflare.com') {
-    event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
-    return;
-  }
 
   // The app's own files: network first (always up to date), cache when offline
   if (url.origin === self.location.origin) {

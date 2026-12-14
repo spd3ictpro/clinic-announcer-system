@@ -45,6 +45,16 @@ const I18N = {
         noVoiceForLang: 'No {lang} voice is installed on this computer, so another voice is used and may sound wrong.',
         langNameMs: 'Malay',
         langNameEn: 'English',
+        installSection: 'Install on Windows',
+        installIntro: 'Want this on a clinic PC without internet? Get the installer (ZIP, .bat or PowerShell).',
+        installOpen: 'Installation options',
+        offlineVoiceSection: 'Voice for offline use',
+        offlineVoiceIntro: 'This installed copy works without internet. It speaks with the voices already installed in Windows.',
+        offlineVoiceFound: 'Malay voice found: {name}.',
+        offlineVoiceMissing: 'No Malay voice is installed on this computer yet.',
+        offlineVoiceHow: 'To add one: Windows Settings \u2192 Time & language \u2192 Language & region \u2192 add Malay and tick Text-to-speech. This needs internet once; after that it works offline. Then close and reopen this app.',
+        usingIndonesianVoice: 'No Malay voice is installed, so an Indonesian voice is used. It is a close match for Malay.',
+        onlineTag: 'online',
         displaySettings: 'Display',
         dataSettings: 'Stored data',
         resetData: 'Reset patient data',
@@ -166,6 +176,16 @@ const I18N = {
         noVoiceForLang: 'Tiada suara {lang} dipasang pada komputer ini, jadi suara lain digunakan dan mungkin kedengaran tidak betul.',
         langNameMs: 'Melayu',
         langNameEn: 'Inggeris',
+        installSection: 'Pasang pada Windows',
+        installIntro: 'Mahu guna pada PC klinik tanpa internet? Dapatkan pemasang (ZIP, .bat atau PowerShell).',
+        installOpen: 'Pilihan pemasangan',
+        offlineVoiceSection: 'Suara untuk kegunaan luar talian',
+        offlineVoiceIntro: 'Salinan yang dipasang ini berfungsi tanpa internet. Ia menggunakan suara yang sudah dipasang dalam Windows.',
+        offlineVoiceFound: 'Suara Melayu ditemui: {name}.',
+        offlineVoiceMissing: 'Belum ada suara Melayu dipasang pada komputer ini.',
+        offlineVoiceHow: 'Untuk menambah: Tetapan Windows \u2192 Masa & bahasa \u2192 Bahasa & wilayah \u2192 tambah Bahasa Melayu dan tandakan Text-to-speech. Ini memerlukan internet sekali; selepas itu ia berfungsi tanpa internet. Kemudian tutup dan buka semula aplikasi ini.',
+        usingIndonesianVoice: 'Tiada suara Melayu dipasang, jadi suara Indonesia digunakan. Ia hampir sama dengan Bahasa Melayu.',
+        onlineTag: 'dalam talian',
         displaySettings: 'Paparan',
         dataSettings: 'Data disimpan',
         resetData: 'Set semula data pesakit',
@@ -245,6 +265,9 @@ const I18N = {
         voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.'
     }
 };
+
+// The Windows offline installer sets CLINIC_CONFIG.offline (see config.js)
+const OFFLINE_BUILD = !!(window.CLINIC_CONFIG && window.CLINIC_CONFIG.offline);
 
 let currentLang = 'en';
 try {
@@ -883,6 +906,11 @@ class SpeechEngine {
     }
 
     async checkHelper() {
+        // The online voice helper only exists with server.py, never in the offline build
+        if (OFFLINE_BUILD || location.protocol === 'file:') {
+            this.helperAvailable = false;
+            return;
+        }
         try {
             const res = await fetch('tts/health', { cache: 'no-store' });
             this.helperAvailable = res.ok;
@@ -899,6 +927,15 @@ class SpeechEngine {
         const status = document.getElementById('yasmin-status');
         const windowsOnly = document.getElementById('yasmin-windows-only');
         const isWindows = /Windows/i.test(navigator.userAgent);
+
+        // Offline build: no Yasmin/Osman panel, show the offline voice help instead
+        const yasminPanel = document.getElementById('yasmin-panel');
+        const offlinePanel = document.getElementById('offline-voice-panel');
+        if (yasminPanel) yasminPanel.hidden = OFFLINE_BUILD;
+        const installPanel = document.getElementById('install-panel');
+        if (installPanel) installPanel.hidden = OFFLINE_BUILD;
+        if (offlinePanel) offlinePanel.hidden = !OFFLINE_BUILD;
+        if (OFFLINE_BUILD) return;
 
         // Offer the Windows installer when Windows has no Yasmin voice
         if (prompt) prompt.hidden = !isWindows || systemHasYasmin;
@@ -938,21 +975,46 @@ class SpeechEngine {
         }
 
         const lang = this.announceLang;
-        const matches = (v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang);
+        const langOf = (v) => v.lang.toLowerCase().replace('_', '-');
+        // Online (network) voices can't speak without internet, so hide them then
+        const usable = (v) => v.localService !== false || navigator.onLine !== false;
         const offered = lang === 'ms' ? helperVoices : [];
-        const matching = [];
-        this.voices.forEach((v, i) => { if (matches(v)) matching.push(i); });
+        // Voices installed on this computer first, then online ones
+        const byLocal = (a, b) => (this.voices[b].localService !== false) - (this.voices[a].localService !== false);
+        const pick = (code) => {
+            const found = [];
+            this.voices.forEach((v, i) => { if (langOf(v).startsWith(code) && usable(v)) found.push(i); });
+            return found.sort(byLocal);
+        };
+        let matching = pick(lang);
+
+        // Malay: Indonesian is the closest fallback when no Malay voice is installed
+        let usingIndonesian = false;
+        if (lang === 'ms' && matching.length === 0 && offered.length === 0) {
+            const id = pick('id');
+            if (id.length > 0) { matching = id; usingIndonesian = true; }
+        }
+
+        // Offline build: say which Malay voice was found
+        const offlineStatus = document.getElementById('offline-voice-status');
+        if (offlineStatus) {
+            const malay = pick('ms');
+            offlineStatus.classList.toggle('is-missing', malay.length === 0);
+            offlineStatus.textContent = malay.length
+                ? t('offlineVoiceFound', { name: this.voices[malay[0]].name })
+                : t('offlineVoiceMissing');
+        }
 
         // No voice speaks this language: list everything and warn
         const mismatch = matching.length === 0 && offered.length === 0;
         const note = document.getElementById('voice-lang-note');
         if (note) {
-            note.hidden = !mismatch;
+            note.hidden = !(mismatch || usingIndonesian);
             note.textContent = mismatch
                 ? t('noVoiceForLang', { lang: t(lang === 'en' ? 'langNameEn' : 'langNameMs') })
-                : '';
+                : usingIndonesian ? t('usingIndonesianVoice') : '';
         }
-        const listed = mismatch ? this.voices.map((v, i) => i) : matching;
+        const listed = mismatch ? this.voices.map((v, i) => i).filter(i => usable(this.voices[i])) : matching;
 
         if (voiceSelect) {
             voiceSelect.innerHTML = '';
@@ -968,7 +1030,7 @@ class SpeechEngine {
                 const v = this.voices[i];
                 const option = document.createElement('option');
                 option.value = i;
-                option.textContent = `${v.name} (${v.lang})`;
+                option.textContent = `${v.name} (${v.lang})${v.localService === false ? ' \u00b7 ' + t('onlineTag') : ''}`;
                 if (isMalayNeural(v.name)) option.textContent = `\u2605 ${option.textContent} \u2013 ${t('recommended')}`;
                 voiceSelect.appendChild(option);
             });
@@ -1193,8 +1255,17 @@ document.addEventListener('DOMContentLoaded', () => {
         initQueuePage();
     }
 
+    // Web app manifest (skipped on file://, where Chrome blocks it)
+    if (location.protocol !== 'file:' && !document.querySelector('link[rel="manifest"]')) {
+        const m = document.createElement('link');
+        m.rel = 'manifest';
+        m.href = 'manifest.json';
+        document.head.appendChild(m);
+    }
+
     // Service worker (relative path so it also works on GitHub Pages)
-    if ('serviceWorker' in navigator) {
+    // (not on file://, where it can't run and isn't needed offline)
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('sw.js').catch(error => {
                 console.log('ServiceWorker registration failed:', error);

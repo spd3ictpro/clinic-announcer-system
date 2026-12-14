@@ -34,6 +34,26 @@ The demo is the static app only. Yasmin and Osman need the local helper (see bel
 
 The gear menu also switches the light/dark theme and the interface language.
 
+## Offline installation (Windows)
+
+For a clinic PC with no internet. The app runs straight from files (no server, no Python) and uses the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
+
+Three ways to get it (also on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html)):
+
+1. **ZIP (offline / USB):** download the [ZIP](https://github.com/spd3ictpro/clinic-announcer-system/archive/refs/heads/main.zip), extract it, open `deploy` and double-click `install.bat`. No internet needed on the clinic PC.
+2. **install.bat:** download [`deploy/install.bat`](https://spd3ictpro.github.io/clinic-announcer-system/deploy/install.bat) and double-click it. It pulls the latest app from GitHub (internet needed once).
+3. **PowerShell:**
+   ```powershell
+   Invoke-WebRequest https://spd3ictpro.github.io/clinic-announcer-system/deploy/install.ps1 -OutFile install.ps1
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 -FromGitHub
+   ```
+
+Notes:
+- Windows may warn about downloaded scripts: choose **More info → Run anyway**. The scripts are plain text. SHA-256 hashes are in `deploy/hashes.json` (regenerate with `deploy\make-hashes.ps1`).
+- **Malay voice:** Windows provides only one, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). Yasmin and Osman are not part of the offline install.
+- **Updating:** run `deploy\update.bat` (internet needed). **Removing:** `deploy\uninstall.bat`.
+- **Data** is kept per PC in `%LOCALAPPDATA%\ClinicCalling\profile` (a separate Chrome profile, so clearing normal browsing data does not delete it). There is no automatic update or sync between PCs.
+
 ## Running locally with the Malay voices (Windows)
 
 Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin and Osman. They are fetched from Microsoft's online voice service through the unofficial `edge-tts` package, so they need internet access.

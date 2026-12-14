@@ -1996,6 +1996,11 @@ body {
     font-size: var(--fs-sm);
 }
 .voice-warning[hidden] { display: none; }
+.yasmin-status.is-missing {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+}
 
 /* Display setting: optional queue number */
 .queue-item.no-num { grid-template-columns: 1fr auto; }

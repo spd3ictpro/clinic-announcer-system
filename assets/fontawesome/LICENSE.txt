@@ -1,0 +1,4 @@
+Font Awesome Free 6.4.0 (https://fontawesome.com)
+Icons: CC BY 4.0 | Fonts: SIL OFL 1.1 | Code: MIT License
+Full text: https://fontawesome.com/license/free
+Bundled here (css + fa-solid-900 / fa-regular-400 woff2 only) so the app works without internet.

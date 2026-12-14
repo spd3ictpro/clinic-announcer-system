@@ -3,144 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinic Queue Management</title>
+    <meta name="theme-color" content="#0e7490">
+    <title>Clinic Calling System</title>
+    <script>
+        /* Apply the saved theme before the first paint so there is no light flash */
+        (function () {
+            try {
+                var pref = localStorage.getItem('clinicTheme');
+                var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            } catch (e) { /* storage unavailable: stay light */ }
+        })();
+    </script>
+    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Optional: PWA manifest -->
     <link rel="manifest" href="manifest.json">
-    <!-- Optional: Favicon -->
     <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1><i class="fas fa-hospital-alt"></i> Clinic Queue Management</h1>
-            <p class="subtitle">Manage patient queues with voice announcements</p>
-        </header>
-        
-        <div class="main-content">
-            <!-- Left Column -->
-            <div>
-                <!-- Add Patient Form -->
-                <div class="card">
-                    <h2><i class="fas fa-user-plus"></i> Add Patient</h2>
-                    <div class="input-group">
-                        <label for="patient-name">Patient Name *</label>
-                        <input type="text" id="patient-name" placeholder="Enter patient name" autofocus>
-                    </div>
-                    <div class="input-group">
-                        <label for="counter-name">Counter *</label>
-                        <input type="text" id="counter-name" placeholder="Counter number or name">
-                    </div>
-                    <button id="add-patient" class="btn btn-primary btn-block">
-                        <i class="fas fa-plus-circle"></i> Add to Queue
+<body data-page="queue">
+    <header class="app-bar">
+        <div class="app-bar-inner">
+            <div class="brand">
+                <img class="brand-mark" src="assets/icon-192.png" alt="" width="32" height="32">
+                <h1 data-i18n="appName">Clinic Calling System</h1>
+            </div>
+
+            <div class="metrics" id="stats" role="group">
+                <div class="metric">
+                    <span class="metric-value" id="total-called">0</span>
+                    <span class="metric-label" data-i18n="statCalled">Called Today</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value" id="total-recalls">0</span>
+                    <span class="metric-label" data-i18n="statRecalls">Recalls Today</span>
+                </div>
+            </div>
+
+            <div class="clock" aria-hidden="true">
+                <span class="clock-time" id="clock-time"></span>
+                <span class="clock-date" id="clock-date"></span>
+            </div>
+
+            <div class="menu-wrap" id="quick-menu">
+                <button type="button" class="btn btn-secondary btn-icon" id="menu-toggle"
+                        aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel"
+                        title="Settings" data-i18n-title="settings">
+                    <i class="fas fa-cog" aria-hidden="true"></i><span class="sr-only" data-i18n="settings">Settings</span>
+                </button>
+                <div class="menu-panel" id="menu-panel" hidden>
+                    <button type="button" class="menu-row menu-switch" id="menu-dark" role="switch" aria-checked="false">
+                        <span class="menu-label"><i class="fas fa-moon" aria-hidden="true"></i><span data-i18n="darkTheme">Dark theme</span></span>
+                        <span class="switch" aria-hidden="true"></span>
                     </button>
+                    <div class="menu-row menu-lang" role="group" aria-labelledby="menu-lang-label">
+                        <span class="menu-label" id="menu-lang-label"><i class="fas fa-language" aria-hidden="true"></i><span data-i18n="language">Language</span></span>
+                        <span class="lang-toggle">
+                            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+                            <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+                        </span>
+                    </div>
+                    <a href="settings.html" class="menu-row menu-link">
+                        <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="moreSettings">More settings</span></span>
+                        <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
+                    </a>
                 </div>
-                
-                <!-- Waiting List -->
-                <div class="card">
-                    <h2>
-                        <i class="fas fa-list"></i> Waiting List
-                        <span id="waiting-count" class="queue-number">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container workspace">
+        <!-- Left column: everything the operator types or presses -->
+        <div class="col-main">
+        <!-- Add patient -->
+        <section class="panel add-panel" id="add-patient-card" aria-labelledby="add-title">
+            <h2 id="add-title" class="sr-only" data-i18n="addPatient">Add Patient</h2>
+            <div class="add-form">
+                <div class="field field-name">
+                    <label for="patient-name" data-i18n="patientName">Patient Name *</label>
+                    <input type="text" id="patient-name" maxlength="60" autocomplete="off"
+                           placeholder="Enter patient name" data-i18n-placeholder="patientNamePh" autofocus>
+                </div>
+                <div class="field field-counter">
+                    <label for="counter-name" data-i18n="counter">Counter *</label>
+                    <input type="text" id="counter-name" maxlength="30" autocomplete="off"
+                           placeholder="e.g. Room 1" data-i18n-placeholder="counterPh">
+                </div>
+                <button id="add-patient" class="btn btn-primary btn-icon" title="Add &amp; Call" data-i18n-title="addToQueue">
+                    <i class="fas fa-plus" aria-hidden="true"></i><span class="sr-only" data-i18n="addToQueue">Add &amp; Call</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Now serving -->
+        <section class="panel serving" id="currently-calling" aria-labelledby="serving-title">
+            <div class="panel-head">
+                <h2 id="serving-title" data-i18n="currentlyCalling">Currently Calling</h2>
+                <span class="status" id="serving-status" data-i18n="statusIdle">Idle</span>
+            </div>
+
+            <div id="calling-display" class="calling-display" aria-live="polite">
+                <div class="empty-state">
+                    <i class="fas fa-user-clock" aria-hidden="true"></i>
+                    <p data-i18n="noneCalling">No patient being called</p>
+                </div>
+            </div>
+
+        </section>
+
+        </div>
+
+        <!-- Right column: everyone already called today -->
+        <div class="col-side">
+            <!-- Called today -->
+            <section class="panel called" id="called-card" aria-labelledby="called-title">
+                <div class="panel-head">
+                    <h2 id="called-title">
+                        <span data-i18n="calledToday">Called Today</span>
+                        <span id="called-count" class="count-badge">0</span>
                     </h2>
-                    <div id="waiting-list" class="list-container">
-                        <div class="empty-state">
-                            <i class="fas fa-users"></i>
-                            <p>No patients waiting</p>
-                        </div>
-                    </div>
-                    <div class="button-group">
-                        <button id="call-next" class="btn btn-success">
-                            <i class="fas fa-bullhorn"></i> Call Next
-                        </button>
-                        <button id="clear-all" class="btn btn-danger">
-                            <i class="fas fa-trash"></i> Clear All
-                        </button>
+                </div>
+
+                <div id="called-list" class="list-container">
+                    <div class="empty-state">
+                        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                        <p data-i18n="noCalled">No patients called yet</p>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Right Column -->
-            <div>
-                <!-- Currently Calling -->
-                <div class="card" id="currently-calling">
-                    <h2><i class="fas fa-bullhorn"></i> Currently Calling</h2>
-                    <div id="calling-display" class="calling-display">
-                        <div class="empty-state">
-                            <i class="fas fa-user-clock"></i>
-                            <p>No patient being called</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Voice Controls -->
-                <div class="card">
-                    <div class="collapsible-header">
-                        <h2><i class="fas fa-volume-up"></i> Voice Settings</h2>
-                        <button id="toggle-voice-controls" class="toggle-btn">
-                            <i class="fas fa-chevron-down"></i> Advanced
-                        </button>
-                    </div>
-                    
-                    <div class="input-group">
-                        <label for="voice-select">Select Voice</label>
-                        <select id="voice-select">
-                            <option value="">Loading voices...</option>
-                        </select>
-                    </div>
-                    
-                    <div id="advanced-voice-controls" class="collapsible-content collapsed">
-                        <div class="voice-controls">
-                            <div class="input-group">
-                                <label for="volume">Volume</label>
-                                <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
-                            </div>
-                            <div class="input-group">
-                                <label for="rate">Speech Rate</label>
-                                <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
-                            </div>
-                        </div>
-                        <div class="controls-row">
-                            <button id="test-voice" class="btn btn-primary">
-                                <i class="fas fa-play"></i> Test Voice
-                            </button>
-                            <button id="stop-voice" class="btn">
-                                <i class="fas fa-stop"></i> Stop
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
-        
-        <!-- Statistics -->
-        <div class="stats">
-            <div class="stat-item">
-                <div class="stat-value" id="total-called">0</div>
-                <div class="stat-label">Called Today</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-value" id="waiting-total">0</div>
-                <div class="stat-label">Waiting Now</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-value" id="total-patients">0</div>
-                <div class="stat-label">Total Patients</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-value" id="total-recalls">0</div>
-                <div class="stat-label">Total Recalls</div>
-            </div>
-        </div>
-    </div>
+    </main>
+
+    <!-- Notifications (screen-reader friendly) -->
+    <div id="toast-container" role="status" aria-live="polite"></div>
 
     <!-- Local audio file -->
     <audio id="chime-sound" preload="auto">
-        <source src="assets/chime.mp3" type="audio/mpeg">
-        Your browser does not support the audio element.
+        <source src="assets/chimes.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- JavaScript file -->
     <script src="script.js"></script>
 </body>
 </html>

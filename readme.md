@@ -1,15 +1,17 @@
-# Clinic Queue Management System
+# Clinic Calling System
 
-A web-based queue management system for clinics with voice announcement capabilities.
+A web-based patient calling system for clinics with voice announcements, in English and Malay.
 
 ## Features
 
-- **Queue Management**: Add, remove, and call patients
-- **Voice Announcements**: Text-to-speech calls in Malay
-- **Recall System**: Multiple calls for unresponsive patients
-- **Statistics**: Track called patients, waiting count, and recalls
-- **Responsive Design**: Works on desktop and mobile devices
-- **Local Storage**: Saves queue data between sessions
+- **Add & Call**: Entering a patient calls them straight away; the previous patient moves to Called Today
+- **Voice Announcements**: Spoken in Malay or English (Settings → Announcement language), with an adjustable chime
+- **Queue Numbers (optional)**: Four-digit numbers (0001, 0002, …), off by default, and an option to call by number instead of name
+- **Recall & No Response**: Recall a patient, mark them arrived, or mark no response (CNA); recall anyone from the Called Today list
+- **Statistics**: Called and recalls today, reset each day
+- **Light & Dark Theme**, English and Malay interface
+- **Responsive Design**: Works on desktop, tablet and phone
+- **Local Storage**: Saves data in the browser between sessions
 
 ## Live Demo
 
@@ -17,11 +19,15 @@ A web-based queue management system for clinics with voice announcement capabili
 
 ## How to Use
 
-1. **Add Patient**: Enter patient name and counter number
-2. **Call Patient**: Click "Call Next" to announce the next patient
-3. **Recall Patient**: If patient doesn't respond, click "Recall Patient"
-4. **Mark Arrived**: Click "Patient Arrived" when patient comes
-5. **Manage Queue**: Remove patients or clear entire list
+1. **Add & Call**: Enter the patient name and room, then press Add & Call
+2. **Recall Patient**: If the patient doesn't respond, press Recall Patient
+3. **Patient Arrived / No response (CNA)**: Mark the outcome; the patient stays in Called Today
+4. **Recall later**: Use the recall button next to anyone in Called Today
+5. **Settings** (gear menu): voice, volume, announcement language, queue numbers
+
+## Running locally with the Malay voice (Windows)
+
+Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Yasmin Malay voice.
 
 ## Browser Support
 

@@ -27,7 +27,7 @@ A web-based patient calling system for clinics with voice announcements, in Engl
 
 ## Running locally with the Malay voice (Windows)
 
-Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Yasmin Malay voice.
+Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin (female) and Osman (male).
 
 ## Browser Support
 

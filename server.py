@@ -1,10 +1,12 @@
-"""Local server for the Clinic Calling System with Microsoft Yasmin (Malay) voice.
+"""Local server for the Clinic Calling System with Microsoft's Malay voices.
 
 Serves the app's static files and adds:
   GET /tts/health          -> 200 "ok" (lets the page detect the helper)
-  GET /tts?text=...&rate=1 -> audio/mpeg spoken by ms-MY-YasminNeural
+  GET /tts?text=...&rate=1&voice=yasmin|osman
+                           -> audio/mpeg spoken by ms-MY-YasminNeural (female,
+                              the default) or ms-MY-OsmanNeural (male)
 
-Yasmin is fetched from Microsoft Edge's online voice service through the
+The voices are fetched from Microsoft Edge's online voice service through the
 unofficial `edge-tts` package, so it needs internet access and may stop
 working if Microsoft changes that service. The page falls back to the
 browser's own voices when this helper is unavailable.
@@ -23,22 +25,26 @@ import edge_tts
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("PORT", "8080"))
-VOICE = "ms-MY-YasminNeural"
+VOICES = {
+    "yasmin": "ms-MY-YasminNeural",
+    "osman": "ms-MY-OsmanNeural",
+}
+DEFAULT_VOICE = "yasmin"
 MAX_TEXT = 500
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
-async def _synthesize(text: str, rate: str) -> bytes:
+async def _synthesize(text: str, rate: str, voice: str) -> bytes:
     audio = bytearray()
-    async for chunk in edge_tts.Communicate(text, VOICE, rate=rate).stream():
+    async for chunk in edge_tts.Communicate(text, voice, rate=rate).stream():
         if chunk["type"] == "audio":
             audio.extend(chunk["data"])
     return bytes(audio)
 
 
 @functools.lru_cache(maxsize=128)
-def synthesize(text: str, rate: str) -> bytes:
-    return asyncio.run(_synthesize(text, rate))
+def synthesize(text: str, rate: str, voice: str) -> bytes:
+    return asyncio.run(_synthesize(text, rate, voice))
 
 
 def to_edge_rate(value: str) -> str:
@@ -70,10 +76,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         text = (query.get("text") or [""])[0].strip()
         if not text or len(text) > MAX_TEXT:
             return self._send(400, b"text must be 1-500 characters", "text/plain")
+        voice_id = (query.get("voice") or [DEFAULT_VOICE])[0].strip().lower()
+        voice = VOICES.get(voice_id)
+        if not voice:
+            return self._send(400, b"unknown voice", "text/plain")
         try:
-            audio = synthesize(text, to_edge_rate((query.get("rate") or ["1"])[0]))
+            audio = synthesize(text, to_edge_rate((query.get("rate") or ["1"])[0]), voice)
         except Exception as exc:  # network down, service changed, etc.
-            self.log_error("Yasmin TTS failed: %s", exc)
+            self.log_error("%s TTS failed: %s", voice, exc)
             return self._send(502, b"TTS failed", "text/plain")
         if not audio:
             return self._send(502, b"TTS returned no audio", "text/plain")
@@ -90,7 +100,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     server = http.server.ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"Clinic Calling System: http://{HOST}:{PORT}/  (voice: {VOICE})")
+    print(f"Clinic Calling System: http://{HOST}:{PORT}/  (voices: {', '.join(VOICES.values())})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

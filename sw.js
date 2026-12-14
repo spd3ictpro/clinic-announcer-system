@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clinic-queue-v54';
+const CACHE_NAME = 'clinic-queue-v71';
 const urlsToCache = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const urlsToCache = [
   './manifest.json',
   './assets/chimes.mp3',
   './assets/icon.png',
+  './assets/logo.svg',
   './assets/icon-192.png',
   './assets/icon-512.png'
 ];

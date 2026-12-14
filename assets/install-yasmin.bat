@@ -1,6 +1,6 @@
 @echo off
 rem ==========================================================================
-rem  Install the Microsoft Yasmin (Malay) voice into Windows
+rem  Install the Microsoft Malay voices (Yasmin and Osman) into Windows
 rem
 rem  Uses NaturalVoiceSAPIAdapter (https://github.com/gexgd0419/NaturalVoiceSAPIAdapter),
 rem  a free, unofficial add-on that makes Microsoft Edge's online voices
@@ -14,7 +14,7 @@ rem    3. Turns on Malay (ms-MY) voices for the current Windows user.
 rem    4. Opens the adapter's installer: click "Install" for both 32-bit and
 rem       64-bit (Windows will ask for administrator permission).
 rem ==========================================================================
-title Install Yasmin Malay voice
+title Install Yasmin and Osman Malay voices
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Get-Content -LiteralPath '%~f0' -Raw; Invoke-Expression $s.Substring($s.IndexOf('#PS' + 'START'))"
 echo.
 pause
@@ -39,7 +39,7 @@ $marker     = Join-Path $installDir 'installed-version.txt'
 
 try {
     Write-Host ''
-    Write-Host '=== Installing the Yasmin (Malay) voice for Windows ===' -ForegroundColor Cyan
+    Write-Host '=== Installing the Yasmin and Osman (Malay) voices for Windows ===' -ForegroundColor Cyan
     Write-Host ''
 
     $alreadyThere = (Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)
@@ -86,8 +86,8 @@ try {
     Write-Host '  2. Make sure "Enable Microsoft Edge online voices" is ticked.'
     Write-Host '  3. Close it, then fully close and reopen Firefox (or your browser).'
     Write-Host ''
-    Write-Host 'Yasmin needs an internet connection to speak.' -ForegroundColor Yellow
-    Write-Host "Do not move or delete $installDir - to remove the voice later, run Installer.exe there and click Uninstall."
+    Write-Host 'The voices need an internet connection to speak.' -ForegroundColor Yellow
+    Write-Host "Do not move or delete $installDir - to remove the voices later, run Installer.exe there and click Uninstall."
 } catch {
     Write-Host ''
     Write-Host ('Installation failed: ' + $_.Exception.Message) -ForegroundColor Red

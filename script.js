@@ -21,12 +21,12 @@ const I18N = {
         moreSettings: 'More settings',
         settingsTitle: 'Settings - Clinic Calling System',
         backToQueue: 'Back to queue',
-        yasminSection: 'Malay voice (Yasmin)',
+        yasminSection: 'Malay voices (Yasmin & Osman)',
         authorsPick: "Author's pick",
         recommended: 'Recommended',
         yasminRecoText: 'Recommended by the author for Malay announcements.',
         yasminInstalled: 'The Yasmin voice is installed and ready to use.',
-        yasminViaHelper: 'Yasmin is available through the local voice helper (server.py).',
+        yasminViaHelper: 'Yasmin and Osman are available through the local voice helper (server.py).',
         yasminWindowsOnly: 'The Yasmin installer is for Windows computers only.',
         addPatient: 'Add Patient',
         patientName: 'Patient Name *',
@@ -46,6 +46,12 @@ const I18N = {
         langNameMs: 'Malay',
         langNameEn: 'English',
         displaySettings: 'Display',
+        dataSettings: 'Stored data',
+        resetData: 'Reset patient data',
+        resetDataHint: "Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.",
+        resetDataButton: 'Reset',
+        resetConfirm: 'Reset all patient data stored in this browser? This cannot be undone.',
+        resetDone: 'Patient data has been cleared.',
         showQueueNumber: 'Show queue number',
         showQueueNumberHint: 'Give each patient a number (#0001, #0002, …) on the Currently Calling card, the called list and notifications.',
         nowCallingPlain: 'Calling {name}',
@@ -74,15 +80,16 @@ const I18N = {
         volume: 'Voice Volume',
         chimeVolume: 'Chime Volume',
         speechRate: 'Speech Rate',
-        yasminOption: 'Microsoft Yasmin (Natural) - Malay (ms-MY)',
-        yasminAsk: 'Want the Malay voice "Yasmin"?',
+        yasminOption: 'Microsoft Yasmin (Natural) - Malay (ms-MY), female',
+        osmanOption: 'Microsoft Osman (Natural) - Malay (ms-MY), male',
+        yasminAsk: 'Want the Malay voices "Yasmin" and "Osman"?',
         yasminMissing: "It isn't installed on this computer yet.",
-        yasminButton: 'Install Yasmin voice (Windows)',
+        yasminButton: 'Install Malay voices (Windows)',
         howToInstall: 'How to install',
         yasminStep1: 'Click the button above and open the downloaded <code>install-yasmin.bat</code>. If Windows says it "protected your PC", click <em>More info</em> &rarr; <em>Run anyway</em>.',
         yasminStep2: 'In the window that opens, click <em>Install</em> for both 32-bit and 64-bit, and allow the administrator prompt.',
-        yasminStep3: 'Close and reopen your browser. Yasmin will be selected automatically.',
-        yasminNote: "This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that makes Microsoft Edge's online voices available to Windows. Yasmin needs internet access, and the add-on may stop working after a Windows update.",
+        yasminStep3: 'Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).',
+        yasminNote: "This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that makes Microsoft Edge's online voices available to Windows. The voices need internet access, and the add-on may stop working after a Windows update.",
         statCalled: 'Called Today',
         statWaiting: 'Waiting Now',
         statPatients: 'Patients Today',
@@ -97,6 +104,10 @@ const I18N = {
         recall: 'Recall Patient',
         arrived: 'Patient Arrived',
         needBoth: 'Please enter both patient name and counter',
+        queueNumber: 'Queue No. *',
+        queueNumberPh: '0001',
+        needNumber: 'Please enter a queue number (1–9999)',
+        numberTaken: 'Queue number {n} is already used today',
         nowCalling: 'Calling {name} (#{ticket})',
         noneWaitingToast: 'No patients in waiting list',
         noCurrent: 'No patient is currently being called',
@@ -131,12 +142,12 @@ const I18N = {
         moreSettings: 'Tetapan lain',
         settingsTitle: 'Tetapan - Sistem Panggilan Klinik',
         backToQueue: 'Kembali ke giliran',
-        yasminSection: 'Suara Melayu (Yasmin)',
+        yasminSection: 'Suara Melayu (Yasmin & Osman)',
         authorsPick: 'Pilihan pembangun',
         recommended: 'Disyorkan',
         yasminRecoText: 'Disyorkan oleh pembangun untuk pengumuman Bahasa Melayu.',
         yasminInstalled: 'Suara Yasmin telah dipasang dan sedia digunakan.',
-        yasminViaHelper: 'Yasmin tersedia melalui pembantu suara setempat (server.py).',
+        yasminViaHelper: 'Yasmin dan Osman tersedia melalui pembantu suara setempat (server.py).',
         yasminWindowsOnly: 'Pemasang Yasmin hanya untuk komputer Windows.',
         addPatient: 'Tambah Pesakit',
         patientName: 'Nama Pesakit *',
@@ -156,6 +167,12 @@ const I18N = {
         langNameMs: 'Melayu',
         langNameEn: 'Inggeris',
         displaySettings: 'Paparan',
+        dataSettings: 'Data disimpan',
+        resetData: 'Set semula data pesakit',
+        resetDataHint: 'Memadam pesakit yang sedang dipanggil, senarai Telah Dipanggil Hari Ini, kiraan hari ini dan nombor giliran yang disimpan dalam pelayar ini. Tetapan anda dikekalkan.',
+        resetDataButton: 'Set semula',
+        resetConfirm: 'Set semula semua data pesakit yang disimpan dalam pelayar ini? Tindakan ini tidak boleh dibatalkan.',
+        resetDone: 'Data pesakit telah dipadam.',
         showQueueNumber: 'Papar nombor giliran',
         showQueueNumberHint: 'Beri setiap pesakit nombor (#0001, #0002, …) pada kad Sedang Dipanggil, senarai dipanggil dan pemberitahuan.',
         nowCallingPlain: 'Memanggil {name}',
@@ -184,15 +201,16 @@ const I18N = {
         volume: 'Kelantangan Suara',
         chimeVolume: 'Kelantangan Loceng',
         speechRate: 'Kelajuan Suara',
-        yasminOption: 'Microsoft Yasmin (Natural) - Melayu (ms-MY)',
-        yasminAsk: 'Mahu suara Melayu "Yasmin"?',
-        yasminMissing: 'Suara ini belum dipasang pada komputer ini.',
-        yasminButton: 'Pasang suara Yasmin (Windows)',
+        yasminOption: 'Microsoft Yasmin (Natural) - Melayu (ms-MY), wanita',
+        osmanOption: 'Microsoft Osman (Natural) - Melayu (ms-MY), lelaki',
+        yasminAsk: 'Mahu suara Melayu "Yasmin" dan "Osman"?',
+        yasminMissing: 'Suara-suara ini belum dipasang pada komputer ini.',
+        yasminButton: 'Pasang suara Melayu (Windows)',
         howToInstall: 'Cara memasang',
         yasminStep1: 'Klik butang di atas dan buka fail <code>install-yasmin.bat</code> yang dimuat turun. Jika Windows memaparkan "protected your PC", klik <em>More info</em> &rarr; <em>Run anyway</em>.',
         yasminStep2: 'Dalam tetingkap yang terbuka, klik <em>Install</em> untuk kedua-dua 32-bit dan 64-bit, dan benarkan permintaan pentadbir.',
         yasminStep3: 'Tutup dan buka semula pelayar anda. Yasmin akan dipilih secara automatik.',
-        yasminNote: 'Ini menggunakan NaturalVoiceSAPIAdapter, alat tambahan percuma yang tidak rasmi untuk menjadikan suara dalam talian Microsoft Edge tersedia kepada Windows. Yasmin memerlukan akses internet, dan alat ini mungkin berhenti berfungsi selepas kemas kini Windows.',
+        yasminNote: 'Ini menggunakan NaturalVoiceSAPIAdapter, alat tambahan percuma yang tidak rasmi untuk menjadikan suara dalam talian Microsoft Edge tersedia kepada Windows. Suara-suara ini memerlukan akses internet, dan alat ini mungkin berhenti berfungsi selepas kemas kini Windows.',
         statCalled: 'Dipanggil Hari Ini',
         statWaiting: 'Sedang Menunggu',
         statPatients: 'Pesakit Hari Ini',
@@ -207,6 +225,10 @@ const I18N = {
         recall: 'Panggil Semula',
         arrived: 'Pesakit Telah Tiba',
         needBoth: 'Sila masukkan nama pesakit dan kaunter',
+        queueNumber: 'No. Giliran *',
+        queueNumberPh: '0001',
+        needNumber: 'Sila masukkan nombor giliran (1–9999)',
+        numberTaken: 'Nombor giliran {n} sudah digunakan hari ini',
         nowCalling: 'Memanggil {name} (#{ticket})',
         noneWaitingToast: 'Tiada pesakit dalam senarai menunggu',
         noCurrent: 'Tiada pesakit sedang dipanggil',
@@ -412,7 +434,7 @@ class QueueManager {
         this.saveToStorage();
     }
 
-    addPatient(name, counter) {
+    addPatient(name, counter, number = '') {
         this.rolloverIfNewDay();
 
         const nameEl = document.getElementById('patient-name');
@@ -420,7 +442,13 @@ class QueueManager {
         const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
         const cleanCounter = counter.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
 
+        // With queue numbers switched on, staff type the number themselves
+        const manualNumber = showQueueNumber();
+        const numberEl = document.getElementById('queue-number');
+        const ticket = manualNumber ? parseInt(String(number).replace(/\D/g, ''), 10) : NaN;
+
         const missing = [];
+        if (manualNumber && !(ticket >= 1 && ticket <= 9999)) missing.push(numberEl);
         if (!cleanName) missing.push(nameEl);
         if (!cleanCounter) missing.push(counterEl);
 
@@ -430,13 +458,25 @@ class QueueManager {
                 el.setAttribute('aria-invalid', 'true');
             });
             missing[0].focus();
-            this.showNotification(t('needBoth'), 'error');
+            this.showNotification(t(missing.length === 1 && missing[0] === numberEl ? 'needNumber' : 'needBoth'), 'error');
             return false;
+        }
+
+        if (manualNumber) {
+            const used = [this.currentlyCalling, ...this.calledList].some(p => p && p.ticket === ticket);
+            if (used) {
+                numberEl.classList.add('input-error');
+                numberEl.setAttribute('aria-invalid', 'true');
+                numberEl.focus();
+                numberEl.select();
+                this.showNotification(t('numberTaken', { n: formatTicket(ticket) }), 'error');
+                return false;
+            }
         }
 
         const patient = {
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            ticket: ++this.ticketCounter,
+            ticket: manualNumber ? ticket : ++this.ticketCounter,
             name: cleanName,
             counter: cleanCounter,
             addedTime: new Date().toLocaleTimeString(),
@@ -702,7 +742,14 @@ class QueueManager {
 // ============================================
 // SPEECH ENGINE
 // ============================================
-const YASMIN_OPTION = 'yasmin-local';
+// Malay voices served by the local helper (server.py). `match` finds the
+// same voice when Windows already has it installed as a system voice.
+const HELPER_VOICES = [
+    { id: 'yasmin', option: 'helper-yasmin', match: 'Yasmin', labelKey: 'yasminOption' },
+    { id: 'osman', option: 'helper-osman', match: 'Osman', labelKey: 'osmanOption' }
+];
+const LEGACY_YASMIN_OPTION = 'yasmin-local'; // saved by older versions
+const isMalayNeural = (name) => HELPER_VOICES.some(h => name.includes(h.match));
 
 class SpeechEngine {
     constructor() {
@@ -718,10 +765,10 @@ class SpeechEngine {
         // The chime was louder than the voice, so it defaults to 80% (20% lower)
         this.chimeVolume = typeof this.settings.chimeVolume === 'number' ? this.settings.chimeVolume : 0.8;
 
-        // Yasmin (Malay) via the local helper server (server.py)
-        this.yasminAvailable = false;
-        this.useYasmin = false;
-        this.yasminAudio = null;
+        // Yasmin / Osman (Malay) via the local helper server (server.py)
+        this.helperAvailable = false;
+        this.helperVoice = null; // 'yasmin', 'osman' or null for a browser voice
+        this.helperAudio = null;
 
         this.init();
     }
@@ -792,10 +839,11 @@ class SpeechEngine {
 
         if (voiceSelect) {
             voiceSelect.addEventListener('change', (e) => {
-                this.useYasmin = e.target.value === YASMIN_OPTION;
+                const helper = HELPER_VOICES.find(h => h.option === e.target.value);
+                this.helperVoice = helper ? helper.id : null;
                 const slot = this.announceLang === 'en' ? 'voiceEn' : 'voice';
-                if (this.useYasmin) {
-                    this.settings[slot] = YASMIN_OPTION;
+                if (helper) {
+                    this.settings[slot] = helper.option;
                 } else {
                     const voice = this.voices[parseInt(e.target.value)];
                     if (voice) {
@@ -818,7 +866,7 @@ class SpeechEngine {
         }
 
         this.loadVoices();
-        this.checkYasmin();
+        this.checkHelper();
 
         if (this.speechSynthesis) {
             this.speechSynthesis.onvoiceschanged = () => this.loadVoices();
@@ -834,19 +882,19 @@ class SpeechEngine {
         if (rateValue) rateValue.textContent = `${this.rate.toFixed(1)}\u00d7`;
     }
 
-    async checkYasmin() {
+    async checkHelper() {
         try {
             const res = await fetch('tts/health', { cache: 'no-store' });
-            this.yasminAvailable = res.ok;
+            this.helperAvailable = res.ok;
         } catch (e) {
-            this.yasminAvailable = false;
+            this.helperAvailable = false;
         }
-        if (this.yasminAvailable) {
+        if (this.helperAvailable) {
             this.loadVoices();
         }
     }
 
-    updateYasminInstallPrompt(systemHasYasmin, helperYasmin) {
+    updateYasminInstallPrompt(systemHasYasmin, helperHasVoices) {
         const prompt = document.getElementById('yasmin-install');
         const status = document.getElementById('yasmin-status');
         const windowsOnly = document.getElementById('yasmin-windows-only');
@@ -856,7 +904,7 @@ class SpeechEngine {
         if (prompt) prompt.hidden = !isWindows || systemHasYasmin;
         if (windowsOnly) windowsOnly.hidden = isWindows;
         if (status) {
-            status.hidden = !(systemHasYasmin || helperYasmin);
+            status.hidden = !(systemHasYasmin || helperHasVoices);
             status.textContent = t(systemHasYasmin ? 'yasminInstalled' : 'yasminViaHelper');
         }
     }
@@ -867,10 +915,12 @@ class SpeechEngine {
         const voiceSelect = document.getElementById('voice-select');
         this.voices = this.speechSynthesis ? this.speechSynthesis.getVoices() : [];
 
-        const systemYasminIndex = this.voices.findIndex(v => v.name.includes('Yasmin'));
-        const systemHasYasmin = systemYasminIndex !== -1;
-        const helperYasmin = this.yasminAvailable && !systemHasYasmin;
-        this.updateYasminInstallPrompt(systemHasYasmin, helperYasmin);
+        const systemIndexOf = (h) => this.voices.findIndex(v => v.name.includes(h.match));
+        const systemHasYasmin = systemIndexOf(HELPER_VOICES[0]) !== -1;
+        // Helper voices are only listed when Windows doesn't already have them
+        const helperVoices = this.helperAvailable
+            ? HELPER_VOICES.filter(h => systemIndexOf(h) === -1) : [];
+        this.updateYasminInstallPrompt(systemHasYasmin, helperVoices.length > 0);
 
         const showMessage = (key, disable) => {
             if (!voiceSelect) return;
@@ -878,23 +928,23 @@ class SpeechEngine {
             voiceSelect.disabled = disable;
         };
 
-        if (!this.speechSynthesis && !this.yasminAvailable) {
+        if (!this.speechSynthesis && !this.helperAvailable) {
             showMessage('voiceNotSupported', true);
             return;
         }
-        if (this.voices.length === 0 && !helperYasmin) {
+        if (this.voices.length === 0 && helperVoices.length === 0) {
             showMessage('noVoices', false);
             return;
         }
 
         const lang = this.announceLang;
         const matches = (v) => v.lang.toLowerCase().replace('_', '-').startsWith(lang);
-        const wantsYasmin = lang === 'ms' && helperYasmin;
+        const offered = lang === 'ms' ? helperVoices : [];
         const matching = [];
         this.voices.forEach((v, i) => { if (matches(v)) matching.push(i); });
 
         // No voice speaks this language: list everything and warn
-        const mismatch = matching.length === 0 && !wantsYasmin;
+        const mismatch = matching.length === 0 && offered.length === 0;
         const note = document.getElementById('voice-lang-note');
         if (note) {
             note.hidden = !mismatch;
@@ -908,43 +958,50 @@ class SpeechEngine {
             voiceSelect.innerHTML = '';
             voiceSelect.disabled = false;
 
-            if (wantsYasmin) {
+            offered.forEach((h) => {
                 const option = document.createElement('option');
-                option.value = YASMIN_OPTION;
-                option.textContent = `\u2605 ${t('yasminOption')} \u2013 ${t('recommended')}`;
+                option.value = h.option;
+                option.textContent = `\u2605 ${t(h.labelKey)} \u2013 ${t('recommended')}`;
                 voiceSelect.appendChild(option);
-            }
+            });
             listed.forEach((i) => {
                 const v = this.voices[i];
                 const option = document.createElement('option');
                 option.value = i;
                 option.textContent = `${v.name} (${v.lang})`;
-                if (v.name.includes('Yasmin')) option.textContent = `\u2605 ${option.textContent} \u2013 ${t('recommended')}`;
+                if (isMalayNeural(v.name)) option.textContent = `\u2605 ${option.textContent} \u2013 ${t('recommended')}`;
                 voiceSelect.appendChild(option);
             });
         }
 
         // Best browser voice (also the fallback if the helper fails)
-        let browserIndex = lang === 'ms' && systemYasminIndex !== -1 ? systemYasminIndex
+        // (Yasmin, then Osman, when Windows has them installed)
+        const systemMalay = lang === 'ms'
+            ? HELPER_VOICES.map(systemIndexOf).find(i => i !== -1) : undefined;
+        let browserIndex = systemMalay !== undefined ? systemMalay
                          : matching.length > 0 ? matching[0]
                          : (this.voices.length > 0 ? 0 : -1);
 
         // The voice the user picked last time for this language, if it's still available
-        const saved = lang === 'en' ? this.settings.voiceEn : this.settings.voice;
-        this.useYasmin = false;
-        if (saved === YASMIN_OPTION) {
-            if (wantsYasmin) this.useYasmin = true;
+        let saved = lang === 'en' ? this.settings.voiceEn : this.settings.voice;
+        if (saved === LEGACY_YASMIN_OPTION) saved = HELPER_VOICES[0].option;
+        const savedHelper = HELPER_VOICES.find(h => h.option === saved);
+        let helper = null;
+        if (savedHelper) {
+            if (offered.includes(savedHelper)) helper = savedHelper;
+            else if (systemIndexOf(savedHelper) !== -1) browserIndex = systemIndexOf(savedHelper);
         } else if (saved) {
             const savedIndex = this.voices.findIndex(v => this.voiceKey(v) === saved);
             if (savedIndex !== -1) browserIndex = savedIndex;
-            else if (wantsYasmin) this.useYasmin = true;
-        } else if (wantsYasmin) {
-            this.useYasmin = true;
+            else helper = offered[0] || null;
+        } else {
+            helper = offered[0] || null;
         }
+        this.helperVoice = helper ? helper.id : null;
 
         this.selectedVoiceIndex = browserIndex;
         if (voiceSelect) {
-            voiceSelect.value = this.useYasmin ? YASMIN_OPTION : String(browserIndex);
+            voiceSelect.value = helper ? helper.option : String(browserIndex);
         }
     }
 
@@ -969,17 +1026,17 @@ class SpeechEngine {
     speak(text) {
         this.stopSpeech();
 
-        if (this.useYasmin && this.yasminAvailable) {
-            this.speakYasmin(text);
+        if (this.helperVoice && this.helperAvailable) {
+            this.speakHelper(text, this.helperVoice);
             return;
         }
 
         this.speakBrowser(text);
     }
 
-    async speakYasmin(text) {
+    async speakHelper(text, voice) {
         try {
-            const url = `tts?text=${encodeURIComponent(text)}&rate=${this.rate}`;
+            const url = `tts?text=${encodeURIComponent(text)}&rate=${this.rate}&voice=${voice}`;
             const res = await fetch(url, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const blob = await res.blob();
@@ -991,10 +1048,10 @@ class SpeechEngine {
                 this.setSpeaking(false);
                 URL.revokeObjectURL(audio.src);
             };
-            this.yasminAudio = audio;
+            this.helperAudio = audio;
             await audio.play();
         } catch (e) {
-            console.warn('Yasmin voice failed, using browser voice instead:', e);
+            console.warn(`${voice} voice failed, using browser voice instead:`, e);
             this.speakBrowser(text);
         }
     }
@@ -1030,9 +1087,9 @@ class SpeechEngine {
         if (this.speechSynthesis && this.speechSynthesis.speaking) {
             this.speechSynthesis.cancel();
         }
-        if (this.yasminAudio) {
-            this.yasminAudio.pause();
-            this.yasminAudio = null;
+        if (this.helperAudio) {
+            this.helperAudio.pause();
+            this.helperAudio = null;
         }
         this.setSpeaking(false);
     }
@@ -1041,7 +1098,7 @@ class SpeechEngine {
         this.playChime();
 
         setTimeout(() => {
-            if (!this.speechSynthesis && !this.yasminAvailable) {
+            if (!this.speechSynthesis && !this.helperAvailable) {
                 console.warn('Voice announcement skipped - speech not supported');
                 return;
             }
@@ -1066,7 +1123,7 @@ class SpeechEngine {
     testVoice() {
         this.playChime();
         setTimeout(() => {
-            if (!this.speechSynthesis && !this.yasminAvailable) {
+            if (!this.speechSynthesis && !this.helperAvailable) {
                 alert(t('voiceUnsupported'));
                 return;
             }
@@ -1148,6 +1205,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initSettingsPage() {
     // Language and theme are changed from the gear menu on the queue page.
+    const resetBtn = document.getElementById('reset-data');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+            if (!window.confirm(t('resetConfirm'))) return;
+            try { localStorage.removeItem('clinicQueue'); } catch (e) { /* ignore */ }
+            document.getElementById('reset-status').textContent = t('resetDone');
+        });
+    }
     const numberToggle = document.getElementById('queue-number-toggle');
     const byNumberToggle = document.getElementById('call-by-number-toggle');
     if (!numberToggle || !byNumberToggle) return;
@@ -1224,6 +1289,11 @@ function initQuickMenu() {
 }
 
 function initQueuePage() {
+    // Data cleared from Settings in another tab: reload so nothing stale gets saved back
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'clinicQueue' && e.newValue === null) window.location.reload();
+    });
+
     initClock();
     initQuickMenu();
     queueManager.bindEvents();
@@ -1231,6 +1301,24 @@ function initQueuePage() {
 
     const nameInput = document.getElementById('patient-name');
     const counterInput = document.getElementById('counter-name');
+    const numberInput = document.getElementById('queue-number');
+
+    // Queue number field: only when numbers are switched on in Settings
+    const numberOn = showQueueNumber();
+    const firstInput = numberOn ? numberInput : nameInput;
+    if (numberOn) {
+        document.querySelector('.field-number').hidden = false;
+        document.querySelector('.add-form').classList.add('with-number');
+        numberInput.focus();
+        numberInput.addEventListener('input', () => {
+            numberInput.value = numberInput.value.replace(/\D/g, '').slice(0, 4);
+            numberInput.classList.remove('input-error');
+            numberInput.removeAttribute('aria-invalid');
+        });
+        numberInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') nameInput.focus();
+        });
+    }
 
     // Clear the red "missing" highlight as soon as the user types
     [nameInput, counterInput].forEach(input => {
@@ -1247,13 +1335,18 @@ function initQueuePage() {
         });
     });
 
+    // A quick double-click must not add twice or flash an "empty field" error
+    let lastAdd = 0;
     document.getElementById('add-patient').addEventListener('click', () => {
-        const patient = queueManager.addPatient(nameInput.value, counterInput.value);
+        if (Date.now() - lastAdd < 700 && !nameInput.value && !counterInput.value && !numberInput.value) return;
+        const patient = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
         if (patient) {
+            lastAdd = Date.now();
             speechEngine.callPatient(patient.name, patient.counter, false, patient.ticket);
             nameInput.value = '';
             counterInput.value = '';
-            nameInput.focus();
+            numberInput.value = '';
+            firstInput.focus();
             queueManager.updateUI();
         }
     });

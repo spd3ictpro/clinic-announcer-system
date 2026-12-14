@@ -26,7 +26,7 @@
     <header class="app-bar">
         <div class="app-bar-inner">
             <div class="brand">
-                <img class="brand-mark" src="assets/icon-192.png" alt="" width="32" height="32">
+                <img class="brand-mark" src="assets/logo.svg" alt="" width="36" height="36">
                 <h1 data-i18n="appName">Clinic Calling System</h1>
             </div>
 
@@ -80,6 +80,11 @@
         <section class="panel add-panel" id="add-patient-card" aria-labelledby="add-title">
             <h2 id="add-title" class="sr-only" data-i18n="addPatient">Add Patient</h2>
             <div class="add-form">
+                <div class="field field-number" hidden>
+                    <label for="queue-number" data-i18n="queueNumber">Queue No. *</label>
+                    <input type="text" id="queue-number" inputmode="numeric" maxlength="4" autocomplete="off"
+                           placeholder="0001" data-i18n-placeholder="queueNumberPh">
+                </div>
                 <div class="field field-name">
                     <label for="patient-name" data-i18n="patientName">Patient Name *</label>
                     <input type="text" id="patient-name" maxlength="60" autocomplete="off"

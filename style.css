@@ -187,10 +187,13 @@ button, input, select {
     align-items: center;
     gap: 12px;
     margin-right: auto;
+    flex: 1 1 0;    /* a long name or large text wraps instead of pushing the gear down */
+    min-width: 9rem;
 }
 
 .brand-mark {
-    border-radius: 8px;
+    border-radius: 0;
+    filter: drop-shadow(0 2px 4px rgba(14, 116, 144, 0.35));
     flex: none;
 }
 
@@ -386,6 +389,8 @@ select:focus {
 
 input[type="range"] {
     width: 100%;
+    min-height: 44px;   /* easy to grab with a finger */
+    margin: 0;
     accent-color: var(--accent);
 }
 
@@ -409,11 +414,12 @@ output {
    16px between fields, 8px between a label and its field, 48px touch targets. */
 .add-panel {
     padding: 24px;
+    container-type: inline-size;
 }
 
 .add-form {
     display: grid;
-    grid-template-columns: 1fr 140px auto;
+    grid-template-columns: minmax(0, 1fr) 8.75rem auto;
     gap: 16px;
     align-items: end;
 }
@@ -436,6 +442,50 @@ output {
 
 .add-form .btn-icon {
     width: 48px;
+}
+
+.field[hidden] { display: none; }
+
+/* Queue number typed in by staff (Settings -> Show queue number) */
+.add-form.with-number {
+    grid-template-columns: 6rem minmax(0, 1fr) 8.75rem auto;
+}
+
+.add-form .field-number input {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+}
+
+/* Large text (or a narrow card): name on its own row, room and button below */
+@container (max-width: 24rem) {
+    .add-form {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .add-form > .field-name {
+        grid-column: 1 / -1;
+    }
+}
+
+/* With the queue number field there are four columns, so stack sooner */
+@container (max-width: 31rem) {
+    .add-form.with-number {
+        grid-template-columns: 6rem minmax(0, 1fr) auto;
+    }
+
+    .add-form.with-number > .field-number {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .add-form.with-number > .field-name {
+        grid-column: 2 / -1;
+        grid-row: 1;
+    }
+
+    .add-form.with-number > .field-counter {
+        grid-column: 1 / 3;
+    }
 }
 
 /* ============================================
@@ -593,8 +643,8 @@ output {
 .icon-btn {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--border-strong);
     border-radius: var(--r-sm);
     background: var(--surface);
@@ -1197,6 +1247,9 @@ select:hover {
 .list-container {
     scrollbar-width: thin;
     scrollbar-color: var(--border-strong) transparent;
+    /* The scrollbar sits in the card's padding, clear of the recall buttons */
+    margin-right: -14px;
+    padding-right: 14px;
 }
 
 /* Empty states */
@@ -1210,6 +1263,345 @@ select:hover {
     background: var(--chip);
     font-size: 1.5rem;
     color: var(--faint);
+}
+
+/* ============================================
+   Flat refinement: no gradients, glow or glossy tiles.
+   Surfaces are plain white with a hairline border; hierarchy comes from
+   type, spacing and one accent colour.
+   ============================================ */
+body {
+    background: var(--bg);
+}
+
+.app-bar {
+    box-shadow: none;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel,
+.serving.active {
+    box-shadow: none;
+}
+
+.btn-primary,
+.btn-success,
+.btn-secondary {
+    box-shadow: none;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-success:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled) {
+    box-shadow: none;
+    transform: none;
+}
+
+input[type="text"],
+select {
+    box-shadow: none;
+}
+
+/* Section headers: small caps label over a hairline */
+.serving .panel-head,
+.called .panel-head {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.serving .panel-head h2,
+.called .panel-head h2 {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Currently Calling: same white card, the accent border marks it as live */
+.serving.active {
+    background: var(--surface);
+    border-color: var(--accent);
+}
+
+.serving::before {
+    display: none;
+}
+
+/* Status and ticket read as plain text, not pills */
+.status,
+.serving.active .status {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--muted);
+}
+
+.serving.active .status {
+    color: var(--accent-text);
+}
+
+.calling-eyebrow {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.calling-eyebrow strong {
+    color: var(--accent-text);
+}
+
+/* Room: a flat tinted block, icon as plain glyph */
+.calling-room {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: var(--accent-tint);
+    box-shadow: none;
+    gap: 14px;
+}
+
+.calling-room i {
+    display: inline;
+    width: auto;
+    height: auto;
+    background: none;
+    box-shadow: none;
+    color: var(--accent-text);
+    font-size: 0.7em;
+}
+
+/* Empty states: just the glyph */
+.empty-state i {
+    width: auto;
+    height: auto;
+    background: none;
+    font-size: 2rem;
+    color: var(--border-strong);
+}
+
+/* ============================================
+   Liquid glass: soft colour fields behind frosted, translucent surfaces.
+   Falls back to the plain surfaces where backdrop-filter isn't supported
+   or when the user asks for reduced transparency.
+   ============================================ */
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-bg-strong: rgba(255, 255, 255, 0.78);
+    --glass-field: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-edge: rgba(15, 40, 55, 0.10);
+    --glass-shadow: 0 10px 30px -12px rgba(15, 60, 80, 0.30), 0 2px 6px rgba(15, 60, 80, 0.06);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+:root[data-theme="dark"] {
+    --glass-bg: rgba(22, 34, 44, 0.55);
+    --glass-bg-strong: rgba(24, 38, 50, 0.78);
+    --glass-field: rgba(8, 16, 22, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-edge: rgba(0, 0, 0, 0.35);
+    --glass-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Colour fields the glass picks up */
+body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(42vmax 36vmax at 8% 6%, rgba(20, 150, 180, 0.42), transparent 70%),
+        radial-gradient(38vmax 34vmax at 95% 12%, rgba(70, 130, 240, 0.30), transparent 70%),
+        radial-gradient(40vmax 36vmax at 80% 100%, rgba(60, 200, 160, 0.34), transparent 70%),
+        radial-gradient(34vmax 30vmax at 4% 92%, rgba(120, 150, 255, 0.24), transparent 70%),
+        radial-gradient(26vmax 22vmax at 50% 48%, rgba(40, 170, 200, 0.26), transparent 70%),
+        radial-gradient(22vmax 20vmax at 68% 26%, rgba(110, 120, 240, 0.20), transparent 70%);
+    background-attachment: fixed;
+}
+
+:root[data-theme="dark"] body {
+    background-image:
+        radial-gradient(42vmax 36vmax at 8% 6%, rgba(14, 130, 165, 0.45), transparent 70%),
+        radial-gradient(38vmax 34vmax at 95% 12%, rgba(60, 90, 210, 0.38), transparent 70%),
+        radial-gradient(40vmax 36vmax at 80% 100%, rgba(20, 150, 130, 0.34), transparent 70%),
+        radial-gradient(34vmax 30vmax at 4% 92%, rgba(90, 80, 200, 0.28), transparent 70%),
+        radial-gradient(26vmax 22vmax at 50% 48%, rgba(14, 130, 165, 0.30), transparent 70%),
+        radial-gradient(22vmax 20vmax at 68% 26%, rgba(80, 90, 210, 0.26), transparent 70%);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .panel,
+    .serving.active,
+    .app-bar,
+    .menu-panel {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(28px) saturate(170%);
+        backdrop-filter: blur(28px) saturate(170%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow), var(--glass-highlight);
+    }
+
+    .serving.active {
+        border-color: color-mix(in srgb, var(--accent) 70%, var(--glass-border));
+    }
+
+    .app-bar {
+        background: var(--glass-bg-strong);
+        border-width: 0 0 1px;
+        border-bottom-color: var(--glass-border);
+        box-shadow: 0 8px 24px -16px rgba(15, 60, 80, 0.35), var(--glass-highlight);
+    }
+
+    .menu-panel {
+        background: var(--glass-bg-strong);
+    }
+
+    /* Controls stay legible on the glass */
+    .panel input[type="text"],
+    .panel select {
+        background: var(--glass-field);
+        border-color: var(--glass-edge);
+    }
+
+    .panel .btn-secondary,
+    .panel .icon-btn,
+    .btn-secondary {
+        background: var(--glass-field);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    .calling-room {
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+
+    .queue-item {
+        border-bottom-color: var(--glass-edge);
+    }
+
+    .queue-item:hover {
+        background: color-mix(in srgb, var(--glass-bg-strong) 60%, transparent);
+    }
+
+    .serving .panel-head,
+    .called .panel-head {
+        border-bottom-color: var(--glass-edge);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .panel,
+    .serving.active,
+    .app-bar,
+    .menu-panel {
+        background: var(--surface);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ============================================
+   Glass buttons: translucent, with a bright top edge and a soft coloured shadow.
+   Actions are tinted glass with coloured text (no solid fills).
+   ============================================ */
+:root {
+    --gb-edge: rgba(255, 255, 255, 0.45);
+    --gb-hi: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.10);
+    --tint-primary-text: #134e63;
+    --tint-ok-text: #14532d;
+}
+
+:root[data-theme="dark"] {
+    --gb-edge: rgba(255, 255, 255, 0.22);
+    --gb-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    --tint-primary-text: #7ad6ee;
+    --tint-ok-text: #86efac;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .btn {
+        -webkit-backdrop-filter: blur(10px) saturate(160%);
+        backdrop-filter: blur(10px) saturate(160%);
+    }
+
+    /* Tinted glass: accent and success take their colour as a tint, text and edge */
+    .btn-primary,
+    .btn-success {
+        box-shadow: var(--gb-hi), 0 6px 14px -8px var(--tint-shadow);
+    }
+
+    .btn-primary {
+        --tint: 14, 116, 144;
+        --tint-shadow: rgba(14, 116, 144, 0.55);
+        background: rgba(var(--tint), 0.18);
+        border-color: rgba(var(--tint), 0.60);
+        color: var(--tint-primary-text);
+    }
+
+    .btn-success {
+        --tint: 21, 128, 61;
+        --tint-shadow: rgba(21, 128, 61, 0.50);
+        background: rgba(var(--tint), 0.18);
+        border-color: rgba(var(--tint), 0.60);
+        color: var(--tint-ok-text);
+    }
+
+    .btn-primary:hover:not(:disabled),
+    .btn-success:hover:not(:disabled) {
+        background: rgba(var(--tint), 0.30);
+        border-color: rgba(var(--tint), 0.80);
+        box-shadow: var(--gb-hi), 0 8px 18px -8px var(--tint-shadow);
+    }
+
+    /* Clear glass: secondary, icon and recall buttons */
+    .btn-secondary,
+    .icon-btn {
+        background: var(--glass-field);
+        border-color: var(--glass-border);
+        box-shadow: var(--gb-hi), 0 4px 12px -6px rgba(15, 60, 80, 0.35);
+    }
+
+    .btn-secondary:hover:not(:disabled),
+    .icon-btn:hover:not(:disabled) {
+        background: var(--glass-bg-strong);
+        box-shadow: var(--gb-hi), 0 6px 16px -6px rgba(15, 60, 80, 0.45);
+    }
+
+    .call-btn {
+        border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    .call-btn:hover {
+        background: rgba(14, 116, 144, 0.22);
+        color: var(--tint-primary-text);
+    }
+
+    /* Warning: tinted glass */
+    .btn-no-response {
+        background: color-mix(in srgb, var(--warn-bg) 70%, transparent);
+        border-color: color-mix(in srgb, var(--warn-border) 80%, transparent);
+        box-shadow: var(--gb-hi);
+    }
+
+    .btn-no-response:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--warn-bg) 95%, transparent);
+    }
+
+    .btn:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .btn,
+    .icon-btn {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
 }
 
 /* ============================================
@@ -1276,6 +1668,15 @@ select:hover {
 
     .brand h1 {
         font-size: var(--fs-base);
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
     }
 
     .metrics {
@@ -1470,6 +1871,12 @@ select:hover {
     }
 }
 
+@media (min-width: 992px) and (max-width: 1099px) and (max-height: 700px) {
+    .serving {
+        min-height: 27.5rem;
+    }
+}
+
 /* Phone (up to 560px) */
 @media (max-width: 560px) {
     .calling-room {
@@ -1503,6 +1910,15 @@ select:hover {
 
     .add-form {
         grid-template-columns: 1fr;
+    }
+
+    .add-form.with-number,
+    .add-form.with-number > .field-number,
+    .add-form.with-number > .field-name,
+    .add-form.with-number > .field-counter {
+        grid-template-columns: 1fr;
+        grid-column: auto;
+        grid-row: auto;
     }
 
     .add-form .btn {
@@ -1555,12 +1971,30 @@ select:hover {
 .setting-text .field-note { margin: 4px 0 0; }
 .setting-row .menu-switch {
     display: flex;
+    align-items: center;
     flex: none;
-    padding: 6px;
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 6px;
     border: 0;
     background: none;
     cursor: pointer;
     border-radius: var(--r-sm);
+}
+
+.setting-title { color: var(--strong); font-weight: 600; }
+.reset-status { margin-top: 12px; min-height: 1.5em; color: var(--ok-text); font-weight: 600; }
+
+.btn-danger-outline,
+.btn-secondary.btn-danger-outline {
+    flex: none;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-secondary.btn-danger-outline:hover:not(:disabled) {
+    background: var(--danger-tint);
+    border-color: var(--danger);
 }
 
 /* Respect the user's reduce-motion setting */

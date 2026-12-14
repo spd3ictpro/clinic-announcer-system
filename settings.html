@@ -109,7 +109,7 @@
         <!-- Yasmin voice -->
         <section class="panel">
             <div class="panel-head">
-                <h2 data-i18n="yasminSection">Malay voice (Yasmin)</h2>
+                <h2 data-i18n="yasminSection">Malay voices (Yasmin &amp; Osman)</h2>
                 <span class="pick-badge"><i class="fas fa-star" aria-hidden="true"></i> <span data-i18n="authorsPick">Author's pick</span></span>
             </div>
 
@@ -118,10 +118,10 @@
             <p id="yasmin-status" class="yasmin-status" hidden></p>
 
             <div id="yasmin-install" class="yasmin-install" hidden>
-                <p><strong data-i18n="yasminAsk">Want the Malay voice "Yasmin"?</strong>
+                <p><strong data-i18n="yasminAsk">Want the Malay voices "Yasmin" and "Osman"?</strong>
                    <span data-i18n="yasminMissing">It isn't installed on this computer yet.</span></p>
                 <a href="assets/install-yasmin.bat" download="install-yasmin.bat" class="btn btn-primary">
-                    <i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="yasminButton">Install Yasmin voice (Windows)</span>
+                    <i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="yasminButton">Install Malay voices (Windows)</span>
                 </a>
                 <details>
                     <summary data-i18n="howToInstall">How to install</summary>
@@ -130,15 +130,30 @@
                             If Windows says it "protected your PC", click <em>More info</em> &rarr; <em>Run anyway</em>.</li>
                         <li data-i18n-html="yasminStep2">In the window that opens, click <em>Install</em> for both 32-bit and 64-bit,
                             and allow the administrator prompt.</li>
-                        <li data-i18n="yasminStep3">Close and reopen your browser. Yasmin will be selected automatically.</li>
+                        <li data-i18n="yasminStep3">Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).</li>
                     </ol>
                     <p class="yasmin-note" data-i18n="yasminNote">This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that
-                        makes Microsoft Edge's online voices available to Windows. Yasmin needs internet access,
+                        makes Microsoft Edge's online voices available to Windows. The voices need internet access,
                         and the add-on may stop working after a Windows update.</p>
                 </details>
             </div>
 
             <p class="field-note" id="yasmin-windows-only" hidden data-i18n="yasminWindowsOnly">The Yasmin installer is for Windows computers only.</p>
+        </section>
+
+        <!-- Stored data -->
+        <section class="panel">
+            <div class="panel-head">
+                <h2 data-i18n="dataSettings">Stored data</h2>
+            </div>
+            <div class="setting-row">
+                <div class="setting-text">
+                    <strong class="setting-title" data-i18n="resetData">Reset patient data</strong>
+                    <p class="field-note" data-i18n="resetDataHint">Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.</p>
+                </div>
+                <button type="button" id="reset-data" class="btn btn-secondary btn-danger-outline" data-i18n="resetDataButton">Reset</button>
+            </div>
+            <p class="field-note reset-status" id="reset-status" role="status" aria-live="polite"></p>
         </section>
     </main>
 

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1ea5c8"/>
+      <stop offset="1" stop-color="#0b6a85"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <path d="M0 32V15A15 15 0 0 1 15 0h34a15 15 0 0 1 15 15v17z" fill="url(#gloss)"/>
+  <!-- speech bubble -->
+  <path fill="#fff" d="M18 13h28a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H31.5L21 54.5V46h-3a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7z"/>
+  <!-- medical cross -->
+  <path fill="#0e7490" d="M29 19.5h6V26h6.5v6H35v6.5h-6V32h-6.5v-6H29z"/>
+</svg>

@@ -786,7 +786,7 @@ class SpeechEngine {
         this.volume = typeof this.settings.volume === 'number' ? this.settings.volume : 1;
         this.rate = typeof this.settings.rate === 'number' ? this.settings.rate : 1;
         // The chime was louder than the voice, so it defaults to 80% (20% lower)
-        this.chimeVolume = typeof this.settings.chimeVolume === 'number' ? this.settings.chimeVolume : 0.8;
+        this.chimeVolume = typeof this.settings.chimeVolume === 'number' ? this.settings.chimeVolume : 0.5;
 
         // Yasmin / Osman (Malay) via the local helper server (server.py)
         this.helperAvailable = false;

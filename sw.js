@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clinic-queue-v94';
+const CACHE_NAME = 'clinic-queue-v97';
 const urlsToCache = [
   './',
   './index.html',
@@ -27,10 +27,8 @@ const urlsToCache = [
   './assets/voice-yasmin/9_sembilan.mp3',
   './assets/voice-yasmin/bilik.mp3',
   './assets/voice-yasmin/farmasi.mp3',
-  './assets/voice-yasmin/giliran.mp3',
   './assets/voice-yasmin/kaunter.mp3',
   './assets/voice-yasmin/makmal.mp3',
-  './assets/voice-yasmin/nombor.mp3',
   './assets/voice-yasmin/pembayaran.mp3',
   './assets/voice-yasmin/pendaftaran.mp3',
   './assets/voice-yasmin/sila_ke.mp3',

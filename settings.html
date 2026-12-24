@@ -81,6 +81,13 @@
                     <span class="switch" aria-hidden="true"></span>
                 </button>
             </div>
+            <div class="setting-row">
+                <div class="setting-text">
+                    <label for="call-cooldown" data-i18n="cooldown">Wait between calls (seconds)</label>
+                    <p class="field-note" id="cooldown-hint" data-i18n="cooldownHint">After each call, staff wait this long before the next call or recall. 0 to 60 seconds; 0 turns it off.</p>
+                </div>
+                <input type="text" id="call-cooldown" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="cooldown-hint">
+            </div>
         </section>
 
         <!-- Voice -->

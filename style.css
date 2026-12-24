@@ -2005,6 +2005,12 @@ body {
     color: var(--warn-text);
     font-size: var(--fs-sm);
 }
+#call-cooldown { width: 72px; flex: none; text-align: center; }
+/* Call cooldown: seconds left take the place of the button's icon */
+.cooldown-count { display: none; }
+.cooling > i { display: none; }
+.cooling > .cooldown-count { display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
+.recall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 #recorded-voice-note { margin: -8px 0 16px; }
 .voice-warning[hidden] { display: none; }
 .yasmin-status.is-missing {

@@ -6,7 +6,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 
 - **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
 - **Voice announcements**: Spoken in Malay or English (Settings → Announcement language). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
-- **Recorded Malay voice (default)**: Yasmin, recorded as separate words in `assets/voice-yasmin`, works without internet. It says "nombor giliran kosong kosong kosong satu, sila ke bilik satu". It knows digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to it once when they are updated; a voice chosen after that is kept.
+- **Recorded Malay voice (default)**: Yasmin, recorded as separate words in `assets/voice-yasmin`, works without internet. It says "kosong kosong kosong satu, sila ke bilik satu". It knows digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to it once when they are updated; a voice chosen after that is kept.
 - **Other Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
 - **Three ways to call**: Choose in Settings.
   - **Number only** (default): staff type a number (1–9999, shown as 0001, 1001), read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". No names are shown or announced.
@@ -16,6 +16,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 - **Rooms (optional, off by default)**: Switch on **Use rooms** to type and show a room. The voice then adds "sila ke…" / "please proceed to…".
 - Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
+- **Call cooldown**: After each call, new calls and recalls wait 8 seconds so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.

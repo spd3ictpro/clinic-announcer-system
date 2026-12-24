@@ -18,7 +18,6 @@ const I18N = {
         themeHint: 'Choose how the app looks. "System" follows your device\'s setting.',
         settings: 'Settings',
         darkTheme: 'Dark theme',
-        moreSettings: 'More settings',
         settingsTitle: 'Settings - Clinic Calling System',
         backToQueue: 'Back to queue',
         yasminSection: 'Malay voices (Yasmin & Osman)',
@@ -73,6 +72,8 @@ const I18N = {
         showQueueNumberHint: 'Staff also type a queue number, shown with the name on screen. The voice still says only the name.',
         nowCallingPlain: 'Calling {name}',
         useRoom: 'Use rooms',
+        cooldown: 'Wait between calls (seconds)',
+        cooldownHint: 'After each call, staff wait this long before the next call or recall. 0 to 60 seconds; 0 turns it off.',
         useRoomHint: 'Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.',
         openDisplay: 'Open patient display',
         displayBlocked: 'The browser blocked the patient display. Allow pop-ups for this page and try again.',
@@ -137,6 +138,7 @@ const I18N = {
         noneWaitingToast: 'No patients in waiting list',
         noCurrent: 'No patient is currently being called',
         recalling: 'Recalling {name} (Call #{n})',
+        waitToCall: 'Please wait {n}s before the next call',
         markedArrived: 'Marked {name} as arrived (called {n} times)',
         removed: 'Removed {name} from queue',
         undo: 'Undo',
@@ -164,7 +166,6 @@ const I18N = {
         themeHint: 'Pilih rupa aplikasi. "Sistem" mengikut tetapan peranti anda.',
         settings: 'Tetapan',
         darkTheme: 'Tema gelap',
-        moreSettings: 'Tetapan lain',
         settingsTitle: 'Tetapan - Sistem Panggilan Klinik',
         backToQueue: 'Kembali ke giliran',
         yasminSection: 'Suara Melayu (Yasmin & Osman)',
@@ -219,6 +220,8 @@ const I18N = {
         showQueueNumberHint: 'Kakitangan juga menaip nombor giliran, dipaparkan bersama nama pada skrin. Suara tetap menyebut nama sahaja.',
         nowCallingPlain: 'Memanggil {name}',
         useRoom: 'Guna bilik',
+        cooldown: 'Tempoh menunggu antara panggilan (saat)',
+        cooldownHint: 'Selepas setiap panggilan, kakitangan menunggu selama ini sebelum panggilan atau panggilan semula seterusnya. 0 hingga 60 saat; 0 untuk mematikannya.',
         useRoomHint: 'Hidupkan untuk mengarahkan pesakit ke bilik: kakitangan menaip bilik, ia dipaparkan pada skrin, dan suara menambah “sila ke…”.',
         openDisplay: 'Buka paparan pesakit',
         displayBlocked: 'Pelayar menyekat paparan pesakit. Benarkan tetingkap timbul untuk halaman ini dan cuba lagi.',
@@ -283,6 +286,7 @@ const I18N = {
         noneWaitingToast: 'Tiada pesakit dalam senarai menunggu',
         noCurrent: 'Tiada pesakit sedang dipanggil',
         recalling: 'Memanggil semula {name} (Panggilan #{n})',
+        waitToCall: 'Sila tunggu {n}s sebelum panggilan seterusnya',
         markedArrived: '{name} ditandakan telah tiba (dipanggil {n} kali)',
         removed: '{name} dibuang daripada giliran',
         undo: 'Buat asal',
@@ -687,6 +691,7 @@ class QueueManager {
             const patient = this.recallFromList(item.dataset.id);
             if (patient) {
                 speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
+                callCooldown.start();
                 this.updateUI();
             }
         });
@@ -697,6 +702,7 @@ class QueueManager {
                 const patient = this.recallPatient();
                 if (patient) {
                     speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
+                    callCooldown.start();
                     this.updateUI();
                 }
             } else if (e.target.closest('#no-response')) {
@@ -778,7 +784,7 @@ class QueueManager {
                         <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))}
                     </button>
                     <button id="recall-patient" class="btn btn-secondary">
-                        <i class="fas fa-redo" aria-hidden="true"></i> ${escapeHtml(t('recall'))}
+                        <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))}
                     </button>
                     <button id="no-response" class="btn btn-secondary btn-no-response">
                         <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))}
@@ -797,8 +803,48 @@ class QueueManager {
         // Statistics
         document.getElementById('total-called').textContent = this.totalCalled;
         document.getElementById('total-recalls').textContent = this.totalRecalls;
+
+        callCooldown.render();
     }
 }
+
+// ============================================
+// CALL COOLDOWN: after any call, new calls and recalls wait
+// ============================================
+const COOLDOWN_DEFAULT = 8; // seconds; changed in Settings
+const COOLDOWN_MAX = 60;
+const callCooldown = {
+    until: 0,
+    timer: null,
+
+    secondsLeft() {
+        return Math.max(0, Math.ceil((this.until - performance.now()) / 1000));
+    },
+
+    start() {
+        // Even when it is off, a quick double-click must not call twice
+        this.until = performance.now() + Math.max(cooldownSeconds() * 1000, 700);
+        clearInterval(this.timer);
+        this.timer = setInterval(() => this.render(), 200);
+        this.render();
+    },
+
+    // Buttons that call are off and count down. updateUI() redraws some of
+    // them, so it runs this again.
+    render() {
+        const left = this.secondsLeft();
+        if (!left) clearInterval(this.timer);
+        document.querySelectorAll('#add-patient, #recall-patient, .recall-btn').forEach(btn => {
+            btn.disabled = left > 0;
+        });
+        document.querySelectorAll('#add-patient, #recall-patient').forEach(btn => {
+            btn.classList.toggle('cooling', left > 0);
+            const count = btn.querySelector('.cooldown-count');
+            const text = left ? String(left) : '';
+            if (count.textContent !== text) count.textContent = text;
+        });
+    }
+};
 
 // ============================================
 // SPEECH ENGINE
@@ -827,8 +873,7 @@ const RECORDED_PLACES = {
     pembayaran: 'pembayaran', payment: 'pembayaran',
     pendaftaran: 'pendaftaran', registration: 'pendaftaran',
     stesen: 'stesen', station: 'stesen',
-    tingkat: 'tingkat', level: 'tingkat',
-    nombor: 'nombor'
+    tingkat: 'tingkat', level: 'tingkat'
 };
 const RECORDED_PAUSE = 250; // ms, where the sentence has a comma
 
@@ -837,7 +882,7 @@ const RECORDED_PAUSE = 250; // ms, where the sentence has a comma
 function recordedCall(name, ticket, room) {
     if (!ticket || (name && callMode() !== 'number')) return null;
     const digits = (s) => [...s].map(d => RECORDED_DIGITS[+d]);
-    const phrases = [['nombor', 'giliran', ...digits(formatTicket(ticket))]];
+    const phrases = [digits(formatTicket(ticket))];
     if (room) {
         const place = ['sila_ke'];
         // "Bilik 1", "bilik1" and "Kaunter-2" all split into words and digits
@@ -1247,7 +1292,7 @@ class SpeechEngine {
     // Load every clip up front so there are no gaps between words. Plain audio
     // elements, because the installed copy runs from file:// where fetch is blocked.
     loadClips() {
-        const names = [...RECORDED_DIGITS, 'giliran', 'sila_ke', ...Object.values(RECORDED_PLACES)];
+        const names = [...RECORDED_DIGITS, 'sila_ke', ...Object.values(RECORDED_PLACES)];
         for (const name of names) {
             if (this.recordedClips[name]) continue;
             const audio = new Audio(`${RECORDED_DIR}${name}.mp3`);
@@ -1383,7 +1428,7 @@ class SpeechEngine {
             this.speak(this.announceLang === 'en'
                 ? 'This is a voice test. One, two, three.'
                 : 'Ini adalah percubaan suara. Cubaan satu, dua, tiga.',
-                [['nombor', 'giliran', ...RECORDED_DIGITS.slice(0, 4)], ['sila_ke', 'bilik', '1_satu']]);
+                [RECORDED_DIGITS.slice(0, 4), ['sila_ke', 'bilik', '1_satu']]);
         }, 500);
     }
 }
@@ -1448,6 +1493,12 @@ function useName() {
 
 function useRoom() {
     return readDisplaySettings().useRoom === true;
+}
+
+// Seconds to wait after a call, 0 = off
+function cooldownSeconds() {
+    const { cooldown } = readDisplaySettings();
+    return Number.isInteger(cooldown) && cooldown >= 0 && cooldown <= COOLDOWN_MAX ? cooldown : COOLDOWN_DEFAULT;
 }
 
 // What staff see for a patient: the name, or the number when there is no name
@@ -1545,6 +1596,16 @@ function initSettingsPage() {
         writeDisplaySettings({ useRoom: !useRoom() });
         sync();
     });
+
+    // Saved while typing; an empty field goes back to the saved value on leaving
+    const cooldownInput = document.getElementById('call-cooldown');
+    cooldownInput.value = cooldownSeconds();
+    cooldownInput.addEventListener('input', () => {
+        const digits = cooldownInput.value.replace(/\D/g, '').slice(0, 2);
+        cooldownInput.value = digits && Math.min(+digits, COOLDOWN_MAX);
+        if (digits) writeDisplaySettings({ cooldown: +cooldownInput.value });
+    });
+    cooldownInput.addEventListener('blur', () => { cooldownInput.value = cooldownSeconds(); });
 }
 
 function initClock() {
@@ -1676,14 +1737,11 @@ function initQueuePage() {
         });
     });
 
-    // A quick double-click must not add twice or flash an "empty field" error
-    let lastAdd = 0;
     document.getElementById('add-patient').addEventListener('click', () => {
-        if (Date.now() - lastAdd < 700 && !nameInput.value && !numberInput.value) return;
         const patient = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
         if (patient) {
-            lastAdd = Date.now();
             speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
+            callCooldown.start();
             // Room is kept for the next patient; name (and number) start empty again
             nameInput.value = '';
             numberInput.value = '';
@@ -1697,6 +1755,9 @@ function initQueuePage() {
     fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
         if (e.key !== 'Enter') return;
         if (fields[i + 1]) fields[i + 1].focus();
-        else document.getElementById('add-patient').click();
+        else if (callCooldown.secondsLeft()) {
+            // What was typed stays, ready for Enter again
+            queueManager.showNotification(t('waitToCall', { n: callCooldown.secondsLeft() }), 'warning');
+        } else document.getElementById('add-patient').click();
     }));
 }

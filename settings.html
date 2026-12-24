@@ -36,10 +36,37 @@
             <div class="panel-head">
                 <h2 data-i18n="displaySettings">Display</h2>
             </div>
-            <div class="setting-row">
+            <fieldset class="mode-group" id="call-mode">
+                <legend data-i18n="callMode">How to call patients</legend>
+                <label class="mode-option">
+                    <input type="radio" name="call-mode" value="number">
+                    <span class="mode-text">
+                        <strong data-i18n="modeNumber">Number only</strong>
+                        <span class="field-note" data-i18n="modeNumberHint">Staff type a queue number. No names are shown or announced.</span>
+                    </span>
+                    <span class="mode-example" aria-hidden="true">0001</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="call-mode" value="name">
+                    <span class="mode-text">
+                        <strong data-i18n="modeName">Name only</strong>
+                        <span class="field-note" data-i18n="modeNameHint">Staff type the name. The voice says the name.</span>
+                    </span>
+                    <span class="mode-example" aria-hidden="true">ALI</span>
+                </label>
+                <label class="mode-option">
+                    <input type="radio" name="call-mode" value="mix">
+                    <span class="mode-text">
+                        <strong data-i18n="modeMix">Mix</strong>
+                        <span class="field-note" data-i18n="modeMixHint">Staff type both. The voice says the number, then the name.</span>
+                    </span>
+                    <span class="mode-example" aria-hidden="true">0001 + ALI</span>
+                </label>
+            </fieldset>
+            <div class="setting-row" id="queue-number-row">
                 <div class="setting-text">
                     <label id="queue-number-label" for="queue-number-toggle" data-i18n="showQueueNumber">Show queue number</label>
-                    <p class="field-note" data-i18n="showQueueNumberHint">Give each patient a number (#0001, #0002, …) on the Currently Calling card, the called list and notifications.</p>
+                    <p class="field-note" data-i18n="showQueueNumberHint">Staff also type a queue number, shown with the name on screen. The voice still says only the name.</p>
                 </div>
                 <button type="button" class="menu-switch" id="queue-number-toggle" role="switch" aria-checked="false" aria-labelledby="queue-number-label">
                     <span class="switch" aria-hidden="true"></span>
@@ -47,10 +74,10 @@
             </div>
             <div class="setting-row">
                 <div class="setting-text">
-                    <label id="call-by-number-label" for="call-by-number-toggle" data-i18n="callByNumber">Call by queue number</label>
-                    <p class="field-note" data-i18n="callByNumberHint">Announce the number (e.g. “zero zero zero five”) instead of the patient’s name. Needs “Show queue number” to be on. Names are still shown on screen.</p>
+                    <label id="use-room-label" for="use-room-toggle" data-i18n="useRoom">Use rooms</label>
+                    <p class="field-note" data-i18n="useRoomHint">Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.</p>
                 </div>
-                <button type="button" class="menu-switch" id="call-by-number-toggle" role="switch" aria-checked="false" aria-labelledby="call-by-number-label">
+                <button type="button" class="menu-switch" id="use-room-toggle" role="switch" aria-checked="false" aria-labelledby="use-room-label">
                     <span class="switch" aria-hidden="true"></span>
                 </button>
             </div>

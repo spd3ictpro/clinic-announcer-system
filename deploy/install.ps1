@@ -139,7 +139,7 @@ if (-not $srcDir) {
 Log "Using app files from: $srcDir"
 
 # ---- 2. Copy the app (only the files the app needs) ----
-$files = 'index.html', 'settings.html', 'style.css', 'script.js', 'sw.js', 'manifest.json'
+$files = 'index.html', 'settings.html', 'display.html', 'style.css', 'display.css', 'script.js', 'display.js', 'sw.js', 'manifest.json'
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 foreach ($f in $files) {
     $from = Join-Path $srcDir $f

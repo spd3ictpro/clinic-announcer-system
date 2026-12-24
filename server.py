@@ -89,11 +89,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._send(502, b"TTS returned no audio", "text/plain")
         self._send(200, audio, "audio/mpeg")
 
+    def end_headers(self):
+        # Always check for a newer file, so an updated app shows straight away
+        if not self._cache_header_sent:
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+    _cache_header_sent = False
+
     def _send(self, status, body, content_type):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._cache_header_sent = True
         self.end_headers()
         self.wfile.write(body)
 

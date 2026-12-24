@@ -4,12 +4,18 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 
 ## Features
 
-- **Add & Call**: Enter a patient name and room and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
+- **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
 - **Voice announcements**: Spoken in Malay or English (Settings → Announcement language). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
 - **Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
-- **Queue numbers (optional, off by default)**: Turn on **Show queue number** in Settings and staff type the number for each patient (1–9999, shown as 0001, 1001). Numbers can't be reused on the same day.
-- **Call by queue number (optional)**: Announce the number instead of the name, read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". Needs queue numbers to be on.
+- **Three ways to call**: Choose in Settings.
+  - **Number only** (default): staff type a number (1–9999, shown as 0001, 1001), read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". No names are shown or announced.
+  - **Name only**: the voice says the name. **Show queue number** can add a number on screen; it is not announced.
+  - **Mix**: number and name are both shown, and the voice says the number, then the name.
+- **Queue numbers** can't be reused on the same day.
+- **Rooms (optional, off by default)**: Switch on **Use rooms** to type and show a room. The voice then adds "sila ke…" / "please proceed to…".
+- Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
+- **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.
 - **Look and feel**: Liquid-glass interface in light and dark themes, English and Malay interface, responsive from phone to desktop.
@@ -23,16 +29,28 @@ The demo is the static app only. Yasmin and Osman need the local helper (see bel
 
 ## How to Use
 
-1. **Add & Call**: Enter the patient name and room (and the queue number, if enabled), then press Add & Call.
+1. **Add & Call**: Enter the queue number, then press Add & Call. Name and room fields appear when they are switched on in Settings.
 2. **Recall Patient**: If the patient doesn't respond, press Recall Patient.
 3. **Patient Arrived / No response (CNA)**: Mark the outcome. The patient stays in Called Today.
 4. **Recall later**: Use the recall button next to anyone in Called Today.
-5. **Settings** (gear menu → Settings):
-   - **Display**: show queue numbers, call by queue number.
+5. **Patient display**: See [Patient display](#patient-display) below.
+6. **Settings** (gear menu → Settings):
+   - **Display**: how to call patients (name, number or mix), show queue number, use rooms.
    - **Voice Settings**: announcement language, voice, volumes, speech rate, Test Voice.
    - **Stored data**: reset patient data.
 
 The gear menu also switches the light/dark theme and the interface language.
+
+## Patient display
+
+1. Connect the TV or monitor to the clinic PC and set Windows to **Extend** (Windows + P).
+2. Press the screen button next to the gear. A new window opens.
+3. Drag it onto the TV, then double-click it (or press F) for full screen. Esc leaves full screen.
+
+- It follows the staff page in the same browser on the same PC. It does not work on a separate computer or a smart TV's own browser.
+- It is silent: the chime and voice come from the staff page, so keep that open.
+- It uses the announcement language and the app's light or dark theme.
+- It shows what the chosen way of calling uses. For privacy, **Number only** keeps names off the screen.
 
 ## Offline installation (Windows)
 

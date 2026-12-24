@@ -62,11 +62,20 @@ const I18N = {
         resetDataButton: 'Reset',
         resetConfirm: 'Reset all patient data stored in this browser? This cannot be undone.',
         resetDone: 'Patient data has been cleared.',
+        callMode: 'How to call patients',
+        modeName: 'Name only',
+        modeNameHint: 'Staff type the name. The voice says the name.',
+        modeNumber: 'Number only',
+        modeNumberHint: 'Staff type a queue number. No names are shown or announced.',
+        modeMix: 'Mix',
+        modeMixHint: 'Staff type both. The voice says the number, then the name.',
         showQueueNumber: 'Show queue number',
-        showQueueNumberHint: 'Give each patient a number (#0001, #0002, …) on the Currently Calling card, the called list and notifications.',
+        showQueueNumberHint: 'Staff also type a queue number, shown with the name on screen. The voice still says only the name.',
         nowCallingPlain: 'Calling {name}',
-        callByNumber: 'Call by queue number',
-        callByNumberHint: 'Announce the number (e.g. “zero zero zero five”) instead of the patient’s name. Needs “Show queue number” to be on. Names are still shown on screen.',
+        useRoom: 'Use rooms',
+        useRoomHint: 'Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.',
+        openDisplay: 'Open patient display',
+        displayBlocked: 'The browser blocked the patient display. Allow pop-ups for this page and try again.',
         noCalled: 'No patients called yet',
         recallThis: 'Recall',
         arrivedTag: 'Arrived',
@@ -116,6 +125,9 @@ const I18N = {
         needBoth: 'Please enter both patient name and counter',
         queueNumber: 'Queue No. *',
         queueNumberPh: '0001',
+        needName: 'Please enter the patient name',
+        needRoom: 'Please enter the counter',
+        needFields: 'Please fill in the highlighted fields',
         needNumber: 'Please enter a queue number (1–9999)',
         numberTaken: 'Queue number {n} is already used today',
         nowCalling: 'Calling {name} (#{ticket})',
@@ -193,11 +205,20 @@ const I18N = {
         resetDataButton: 'Set semula',
         resetConfirm: 'Set semula semua data pesakit yang disimpan dalam pelayar ini? Tindakan ini tidak boleh dibatalkan.',
         resetDone: 'Data pesakit telah dipadam.',
+        callMode: 'Cara memanggil pesakit',
+        modeName: 'Nama sahaja',
+        modeNameHint: 'Kakitangan menaip nama. Suara menyebut nama.',
+        modeNumber: 'Nombor sahaja',
+        modeNumberHint: 'Kakitangan menaip nombor giliran. Tiada nama dipaparkan atau diumumkan.',
+        modeMix: 'Gabungan',
+        modeMixHint: 'Kakitangan menaip kedua-duanya. Suara menyebut nombor, kemudian nama.',
         showQueueNumber: 'Papar nombor giliran',
-        showQueueNumberHint: 'Beri setiap pesakit nombor (#0001, #0002, …) pada kad Sedang Dipanggil, senarai dipanggil dan pemberitahuan.',
+        showQueueNumberHint: 'Kakitangan juga menaip nombor giliran, dipaparkan bersama nama pada skrin. Suara tetap menyebut nama sahaja.',
         nowCallingPlain: 'Memanggil {name}',
-        callByNumber: 'Panggil mengikut nombor giliran',
-        callByNumberHint: 'Umumkan nombor (cth. “kosong kosong kosong lima”) dan bukannya nama pesakit. Memerlukan “Papar nombor giliran” dihidupkan. Nama masih dipaparkan pada skrin.',
+        useRoom: 'Guna bilik',
+        useRoomHint: 'Hidupkan untuk mengarahkan pesakit ke bilik: kakitangan menaip bilik, ia dipaparkan pada skrin, dan suara menambah “sila ke…”.',
+        openDisplay: 'Buka paparan pesakit',
+        displayBlocked: 'Pelayar menyekat paparan pesakit. Benarkan tetingkap timbul untuk halaman ini dan cuba lagi.',
         noCalled: 'Belum ada pesakit dipanggil',
         recallThis: 'Panggil Semula',
         arrivedTag: 'Telah tiba',
@@ -247,6 +268,9 @@ const I18N = {
         needBoth: 'Sila masukkan nama pesakit dan kaunter',
         queueNumber: 'No. Giliran *',
         queueNumberPh: '0001',
+        needName: 'Sila masukkan nama pesakit',
+        needRoom: 'Sila masukkan kaunter',
+        needFields: 'Sila isi ruangan yang ditandakan',
         needNumber: 'Sila masukkan nombor giliran (1–9999)',
         numberTaken: 'Nombor giliran {n} sudah digunakan hari ini',
         nowCalling: 'Memanggil {name} (#{ticket})',
@@ -462,8 +486,8 @@ class QueueManager {
 
         const nameEl = document.getElementById('patient-name');
         const counterEl = document.getElementById('counter-name');
-        const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
-        const cleanCounter = counter.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
+        const cleanName = !useName() ? '' : name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
+        const cleanCounter = !useRoom() ? '' : counter.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
 
         // With queue numbers switched on, staff type the number themselves
         const manualNumber = showQueueNumber();
@@ -472,8 +496,8 @@ class QueueManager {
 
         const missing = [];
         if (manualNumber && !(ticket >= 1 && ticket <= 9999)) missing.push(numberEl);
-        if (!cleanName) missing.push(nameEl);
-        if (!cleanCounter) missing.push(counterEl);
+        if (useName() && !cleanName) missing.push(nameEl);
+        if (useRoom() && !cleanCounter) missing.push(counterEl);
 
         if (missing.length > 0) {
             missing.forEach(el => {
@@ -481,7 +505,11 @@ class QueueManager {
                 el.setAttribute('aria-invalid', 'true');
             });
             missing[0].focus();
-            this.showNotification(t(missing.length === 1 && missing[0] === numberEl ? 'needNumber' : 'needBoth'), 'error');
+            const only = missing.length === 1 ? missing[0] : null;
+            this.showNotification(t(only === numberEl ? 'needNumber'
+                : only === nameEl ? 'needName'
+                : only === counterEl ? 'needRoom'
+                : missing.includes(numberEl) ? 'needFields' : 'needBoth'), 'error');
             return false;
         }
 
@@ -509,9 +537,9 @@ class QueueManager {
         // A new patient is called straight away; whoever was being called
         // moves into today's called list.
         this.startCall(patient);
-        this.showNotification(showQueueNumber()
+        this.showNotification(showQueueNumber() && useName()
             ? t('nowCalling', { name: patient.name, ticket: formatTicket(patient.ticket) })
-            : t('nowCallingPlain', { name: patient.name }), 'success');
+            : t('nowCallingPlain', { name: patientLabel(patient) }), 'success');
         return patient;
     }
 
@@ -553,7 +581,7 @@ class QueueManager {
         this.totalRecalls++;
         this.saveToStorage();
 
-        this.showNotification(t('recalling', { name: patient.name, n: patient.callCount }), 'warning');
+        this.showNotification(t('recalling', { name: patientLabel(patient), n: patient.callCount }), 'warning');
         return patient;
     }
 
@@ -568,7 +596,7 @@ class QueueManager {
         this.totalRecalls++;
 
         this.showNotification(
-            t('recalling', { name: this.currentlyCalling.name, n: this.currentlyCalling.callCount }), 'warning');
+            t('recalling', { name: patientLabel(this.currentlyCalling), n: this.currentlyCalling.callCount }), 'warning');
         this.saveToStorage();
         return this.currentlyCalling;
     }
@@ -580,7 +608,7 @@ class QueueManager {
             return false;
         }
 
-        const name = this.currentlyCalling.name;
+        const name = patientLabel(this.currentlyCalling);
         const calls = this.currentlyCalling.callCount || 1;
 
         this.archiveCurrent(false, true);
@@ -596,7 +624,7 @@ class QueueManager {
             return false;
         }
 
-        const name = this.currentlyCalling.name;
+        const name = patientLabel(this.currentlyCalling);
         const calls = this.currentlyCalling.callCount || 1;
 
         this.archiveCurrent(true);
@@ -652,7 +680,7 @@ class QueueManager {
             if (!item || !e.target.closest('.recall-btn')) return;
             const patient = this.recallFromList(item.dataset.id);
             if (patient) {
-                speechEngine.callPatient(patient.name, patient.counter, true, patient.ticket);
+                speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
                 this.updateUI();
             }
         });
@@ -662,7 +690,7 @@ class QueueManager {
             if (e.target.closest('#recall-patient')) {
                 const patient = this.recallPatient();
                 if (patient) {
-                    speechEngine.callPatient(patient.name, patient.counter, true, patient.ticket);
+                    speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
                     this.updateUI();
                 }
             } else if (e.target.closest('#no-response')) {
@@ -687,15 +715,17 @@ class QueueManager {
         } else {
             const showNum = showQueueNumber();
             calledListEl.innerHTML = this.calledList.map(patient => {
-                const name = escapeHtml(patient.name);
+                const name = escapeHtml(patientLabel(patient));
+                const nameShown = !showNum || (useName() && patient.name);
+                const room = useRoom() ? patient.counter : '';
                 const calls = patient.callCount || 1;
                 return `
                 <div class="queue-item${showNum ? '' : ' no-num'}" data-id="${escapeHtml(patient.id)}">
                     ${showNum ? `<div class="queue-number">#${formatTicket(patient.ticket)}</div>` : ''}
                     <div class="queue-info">
-                        <div class="patient-name">${name}</div>
+                        ${nameShown ? `<div class="patient-name">${name}</div>` : ''}
                         <div class="queue-meta">
-                            <span class="room-tag counter-name"><i class="fas fa-door-open" aria-hidden="true"></i> ${escapeHtml(patient.counter)}</span>
+                            ${room ? `<span class="room-tag counter-name"><i class="fas fa-door-open" aria-hidden="true"></i> ${escapeHtml(room)}</span>` : ''}
                             <span class="queue-time">${escapeHtml(t('calledAt', { time: patient.lastCalledTime || '' }))}${calls > 1 ? ' &middot; ' + escapeHtml(t('calledTimes', { n: calls })) : ''}</span>
                             ${patient.noResponse ? `<span class="cna-tag" title="${escapeHtml(t('cnaTitle'))}"><i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('cnaTag'))}</span>` : ''}
                             ${patient.arrived ? `<span class="arrived-tag"><i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrivedTag'))}</span>` : ''}
@@ -723,16 +753,18 @@ class QueueManager {
             const p = this.currentlyCalling;
             const callCount = p.callCount || 1;
             // Long names step down in size so they stay on two lines
-            const nameLength = [...p.name].length;
+            const label = patientLabel(p);
+            const room = useRoom() ? p.counter : '';
+            const nameLength = [...label].length;
             const nameSize = nameLength > 48 ? ' name-xl' : nameLength > 28 ? ' name-lg' : nameLength > 14 ? ' name-md' : '';
             callingDisplay.innerHTML = `
-                ${showQueueNumber() ? `<div class="calling-eyebrow">${escapeHtml(t('ticket'))} <strong>#${formatTicket(p.ticket)}</strong></div>` : ''}
+                ${showQueueNumber() && useName() && p.name ? `<div class="calling-eyebrow">${escapeHtml(t('ticket'))} <strong>#${formatTicket(p.ticket)}</strong></div>` : ''}
                 <div class="calling-body">
-                    <div class="calling-name${nameSize}" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
-                    <div class="calling-room">
+                    <div class="calling-name${nameSize}" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+                    ${room ? `<div class="calling-room">
                         <i class="fas fa-door-open" aria-hidden="true"></i>
-                        <span><span class="sr-only">${escapeHtml(t('goTo'))} </span>${escapeHtml(p.counter)}</span>
-                    </div>
+                        <span><span class="sr-only">${escapeHtml(t('goTo'))} </span>${escapeHtml(room)}</span>
+                    </div>` : ''}
                 </div>
                 <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
                 <div class="calling-controls">
@@ -1156,7 +1188,7 @@ class SpeechEngine {
         this.setSpeaking(false);
     }
 
-    callPatient(patientName, counterName, isRecall = false, ticket = null) {
+    callPatient(patientName, counterName, ticket = null) {
         this.playChime();
 
         setTimeout(() => {
@@ -1165,20 +1197,12 @@ class SpeechEngine {
                 return;
             }
 
-            // Capitals are for the screen only: some voices spell out ALL-CAPS words
-            const who = (ticket && callByNumber())
-                ? spokenTicket(ticket, this.announceLang)
-                : patientName.toLocaleLowerCase();
-            const where = counterName.toLocaleLowerCase();
-            if (this.announceLang === 'en') {
-                this.speak(isRecall
-                    ? `${who}, this is your second call. Please proceed to ${where}.`
-                    : `${who}, please proceed to ${where}.`);
-            } else {
-                this.speak(isRecall
-                    ? `${who}, untuk kali kedua, sila hadir ke ${where}.`
-                    : `${who}, sila hadir ke ${where}.`);
-            }
+            const who = spokenPatient(patientName, ticket, this.announceLang);
+            const where = useRoom() ? counterName.toLocaleLowerCase() : '';
+            // Without a room the voice says only who is called. Recalls sound the
+            // same as the first call; the call count is kept on screen.
+            const go = this.announceLang === 'en' ? 'please proceed to' : 'sila ke';
+            this.speak(where ? `${who}, ${go} ${where}.` : `${who}.`);
         }, 500);
     }
 
@@ -1199,11 +1223,12 @@ class SpeechEngine {
 // ============================================
 // APPLICATION INITIALIZATION
 // ============================================
+initDisplaySettings();
 const isSettingsPage = document.body.dataset.page === 'settings';
 const queueManager = isSettingsPage ? null : new QueueManager();
 const speechEngine = new SpeechEngine();
 
-// Optional display settings, both off unless switched on in Settings
+// How patients are called and shown (Settings -> Display)
 function readDisplaySettings() {
     try {
         return JSON.parse(localStorage.getItem('clinicDisplaySettings')) || {};
@@ -1218,8 +1243,48 @@ function writeDisplaySettings(patch) {
     } catch (e) { /* storage unavailable */ }
 }
 
+// How patients are called: 'name', 'number' or 'mix' (number, then name).
+// display.js applies the same rules.
+function callMode() {
+    const { callMode: mode } = readDisplaySettings();
+    return ['name', 'number', 'mix'].includes(mode) ? mode : 'number';
+}
+
+// New installs start with number only and no room. A computer that was already
+// in use before these choices existed keeps calling the way it did.
+function initDisplaySettings() {
+    const d = readDisplaySettings();
+    if (d.callMode && typeof d.useRoom === 'boolean') return;
+
+    let inUse = false;
+    try {
+        inUse = ['clinicDisplaySettings', 'clinicQueue', 'clinicLastRoom']
+            .some(key => localStorage.getItem(key) !== null);
+    } catch (e) { /* storage unavailable */ }
+
+    const oldMode = d.showQueueNumber && (d.callByNumber || d.useName === false) ? 'number' : 'name';
+    writeDisplaySettings({
+        callMode: d.callMode || (inUse ? oldMode : 'number'),
+        useRoom: typeof d.useRoom === 'boolean' ? d.useRoom : inUse
+    });
+}
+
+// Name only can still show a number on screen; the other two always use it
 function showQueueNumber() {
-    return !!readDisplaySettings().showQueueNumber;
+    return callMode() !== 'name' || !!readDisplaySettings().showQueueNumber;
+}
+
+function useName() {
+    return callMode() !== 'number';
+}
+
+function useRoom() {
+    return readDisplaySettings().useRoom === true;
+}
+
+// What staff see for a patient: the name, or the number when there is no name
+function patientLabel(p) {
+    return useName() && p.name ? p.name : `#${formatTicket(p.ticket)}`;
 }
 
 // Queue numbers are four digits (0001, 1001); longer numbers just grow
@@ -1237,10 +1302,14 @@ function spokenTicket(n, lang) {
     return [...formatTicket(n)].map(d => words[+d]).join(' ');
 }
 
-// Announce the queue number instead of the name (only when numbers are shown)
-function callByNumber() {
-    const d = readDisplaySettings();
-    return !!d.showQueueNumber && !!d.callByNumber;
+// Who the voice calls. Capitals are for the screen only: some voices spell out
+// ALL-CAPS words. A patient saved without a name is called by number.
+function spokenPatient(name, ticket, lang) {
+    const mode = callMode();
+    const parts = [];
+    if (ticket && (mode !== 'name' || !name)) parts.push(spokenTicket(ticket, lang));
+    if (name && mode !== 'number') parts.push(name.toLocaleLowerCase());
+    return parts.join(', ');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1284,21 +1353,28 @@ function initSettingsPage() {
             document.getElementById('reset-status').textContent = t('resetDone');
         });
     }
+    const modeInputs = document.querySelectorAll('input[name="call-mode"]');
     const numberToggle = document.getElementById('queue-number-toggle');
-    const byNumberToggle = document.getElementById('call-by-number-toggle');
-    if (!numberToggle || !byNumberToggle) return;
+    const roomToggle = document.getElementById('use-room-toggle');
     const sync = () => {
+        const mode = callMode();
+        modeInputs.forEach(input => { input.checked = input.value === mode; });
+        // Only a choice in "Name only": the other two always use the number
+        document.getElementById('queue-number-row').hidden = mode !== 'name';
         numberToggle.setAttribute('aria-checked', String(showQueueNumber()));
-        byNumberToggle.setAttribute('aria-checked', String(callByNumber()));
-        byNumberToggle.disabled = !showQueueNumber();
+        roomToggle.setAttribute('aria-checked', String(useRoom()));
     };
     sync();
+    modeInputs.forEach(input => input.addEventListener('change', () => {
+        writeDisplaySettings({ callMode: input.value });
+        sync();
+    }));
     numberToggle.addEventListener('click', () => {
-        writeDisplaySettings({ showQueueNumber: !showQueueNumber() });
+        writeDisplaySettings({ callMode: 'name', showQueueNumber: !showQueueNumber() });
         sync();
     });
-    byNumberToggle.addEventListener('click', () => {
-        writeDisplaySettings({ callByNumber: !callByNumber() });
+    roomToggle.addEventListener('click', () => {
+        writeDisplaySettings({ useRoom: !useRoom() });
         sync();
     });
 }
@@ -1361,12 +1437,27 @@ function initQuickMenu() {
 
 function initQueuePage() {
     // Data cleared from Settings in another tab: reload so nothing stale gets saved back
+    // Same when Settings adds or removes a field on this page
+    const fieldsInUse = () => [showQueueNumber(), useName(), useRoom()].join();
+    const fieldsAtLoad = fieldsInUse();
     window.addEventListener('storage', (e) => {
         if (e.key === 'clinicQueue' && e.newValue === null) window.location.reload();
+        if (e.key === 'clinicDisplaySettings' && fieldsInUse() !== fieldsAtLoad) window.location.reload();
     });
 
     initClock();
     initQuickMenu();
+
+    // Patient display: a second window to drag onto the waiting-area screen
+    let displayWindow = null;
+    document.getElementById('open-display').addEventListener('click', () => {
+        if (displayWindow && !displayWindow.closed) {
+            displayWindow.focus();
+            return;
+        }
+        displayWindow = window.open('display.html', 'clinicPatientDisplay', 'popup,width=1280,height=720');
+        if (!displayWindow) queueManager.showNotification(t('displayBlocked'), 'error', null, 6000);
+    });
     queueManager.bindEvents();
     queueManager.updateUI();
 
@@ -1393,9 +1484,13 @@ function initQueuePage() {
             numberInput.classList.remove('input-error');
             numberInput.removeAttribute('aria-invalid');
         });
-        numberInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') nameInput.focus();
-        });
+    }
+
+    // Fields switched off in Settings
+    if (!useName() || !useRoom()) {
+        document.querySelector('.field-name').hidden = !useName();
+        document.querySelector('.field-counter').hidden = !useRoom();
+        document.querySelector('.add-form').classList.add('fewer-fields');
     }
 
     // Clear the red "missing" highlight as soon as the user types
@@ -1420,7 +1515,7 @@ function initQueuePage() {
         const patient = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
         if (patient) {
             lastAdd = Date.now();
-            speechEngine.callPatient(patient.name, patient.counter, false, patient.ticket);
+            speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
             // Room is kept for the next patient; name (and number) start empty again
             nameInput.value = '';
             numberInput.value = '';
@@ -1429,12 +1524,11 @@ function initQueuePage() {
         }
     });
 
-    // Enter key support
-    nameInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') counterInput.focus();
-    });
-
-    counterInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') document.getElementById('add-patient').click();
-    });
+    // Enter moves to the next field in use, and calls the patient from the last one
+    const fields = [numberOn && numberInput, useName() && nameInput, useRoom() && counterInput].filter(Boolean);
+    fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
+        if (e.key !== 'Enter') return;
+        if (fields[i + 1]) fields[i + 1].focus();
+        else document.getElementById('add-patient').click();
+    }));
 }

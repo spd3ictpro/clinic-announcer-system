@@ -446,6 +446,16 @@ output {
 
 .field[hidden] { display: none; }
 
+/* Name or room switched off in Settings: the remaining fields share the row */
+.add-form.fewer-fields {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.fewer-fields .field-number,
+.fewer-fields .field-counter { flex: 1 1 8rem; }
+.fewer-fields .field-name { flex: 3 1 12rem; }
+
 /* Queue number typed in by staff (Settings -> Show queue number) */
 .add-form.with-number {
     grid-template-columns: 6rem minmax(0, 1fr) 8.75rem auto;
@@ -2017,6 +2027,66 @@ body {
     justify-content: space-between;
     gap: 16px;
 }
+.setting-row[hidden] { display: none; }
+
+/* Settings: how to call patients (three choices) */
+.mode-group {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    border: 0;
+}
+.mode-group legend {
+    margin-bottom: 10px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.mode-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    font-weight: 400;
+    cursor: pointer;
+}
+.mode-option:hover { border-color: var(--muted); }
+.mode-option:has(input:checked) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.mode-option:has(input:focus-visible) {
+    outline: 3px solid var(--accent-ring);
+    outline-offset: 2px;
+}
+.mode-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    outline: none;
+}
+.mode-text { flex: 1; min-width: 0; }
+.mode-text strong {
+    display: block;
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--strong);
+}
+.mode-example {
+    flex: none;
+    font-weight: 700;
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+}
+#queue-number-row + .setting-row,
+.mode-group + .setting-row {
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
 .setting-text { min-width: 0; }
 .setting-text label { font-weight: 600; cursor: pointer; }
 .setting-text .field-note { margin: 4px 0 0; }

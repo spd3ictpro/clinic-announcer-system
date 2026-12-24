@@ -1,8 +1,11 @@
-const CACHE_NAME = 'clinic-queue-v80';
+const CACHE_NAME = 'clinic-queue-v91';
 const urlsToCache = [
   './',
   './index.html',
   './settings.html',
+  './display.html',
+  './display.css',
+  './display.js',
   './assets/fonts/inter-latin.woff2',
   './assets/fontawesome/css/all.min.css',
   './assets/fontawesome/webfonts/fa-solid-900.woff2',

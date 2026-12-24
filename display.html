@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e7490">
+    <title>Patient Display - Clinic Calling System</title>
+    <script>
+        /* Apply the saved theme before the first paint so there is no light flash */
+        (function () {
+            try {
+                var pref = localStorage.getItem('clinicTheme');
+                var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            } catch (e) { /* storage unavailable: stay light */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="display.css">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="assets/icon.png">
+</head>
+<body class="pd" data-page="display">
+    <header class="pd-bar">
+        <img src="assets/logo.svg" alt="" class="pd-logo">
+        <h1 id="pd-title"></h1>
+        <button type="button" class="btn btn-secondary pd-full" id="pd-full">
+            <i class="fas fa-expand" aria-hidden="true"></i> <span id="pd-full-text"></span>
+        </button>
+    </header>
+
+    <main class="pd-main">
+        <section class="panel pd-now" id="pd-now" aria-live="polite" aria-atomic="true">
+            <h2 class="sr-only" id="pd-now-label"></h2>
+            <div class="pd-call" id="pd-call" hidden>
+                <div class="pd-fit pd-who"><span id="pd-who"></span></div>
+                <div class="pd-fit pd-sub" id="pd-sub-box"><span id="pd-sub"></span></div>
+                <div class="pd-room" id="pd-room-box">
+                    <div class="pd-fit pd-room-name"><span id="pd-room"></span></div>
+                </div>
+            </div>
+            <div class="pd-idle" id="pd-idle">
+                <i class="fas fa-user-clock" aria-hidden="true"></i>
+                <p id="pd-idle-text"></p>
+            </div>
+        </section>
+
+        <section class="panel pd-recent" id="pd-recent-panel" aria-labelledby="pd-recent-label">
+            <h2 id="pd-recent-label"></h2>
+            <ol id="pd-recent"></ol>
+        </section>
+    </main>
+
+    <script src="display.js"></script>
+</body>
+</html>

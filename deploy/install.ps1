@@ -203,7 +203,7 @@ Write-Host "  App folder : $InstallDir"
 Write-Host "  Your data  : $ProfileDir (kept when you update)"
 Write-Host "  Open it from the '$AppName' shortcut on the Desktop or Start Menu."
 Write-Host ''
-Write-Host 'Voice: the app speaks with the voices already installed in Windows.' -ForegroundColor Yellow
-Write-Host '  For Malay announcements add the Malay voice once (Windows Settings > Time & language >'
+Write-Host 'Voice: queue numbers and common rooms use the recorded Malay voice, included in the app.' -ForegroundColor Yellow
+Write-Host '  To announce patient names, add the Malay voice once (Windows Settings > Time & language >'
 Write-Host '  Language & region > Malay > Text-to-speech). Open the app > Settings to check.'
 Log 'Install finished'

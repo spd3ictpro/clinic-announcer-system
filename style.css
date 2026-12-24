@@ -2005,6 +2005,7 @@ body {
     color: var(--warn-text);
     font-size: var(--fs-sm);
 }
+#recorded-voice-note { margin: -8px 0 16px; }
 .voice-warning[hidden] { display: none; }
 .yasmin-status.is-missing {
     background: var(--warn-bg);

@@ -2,7 +2,7 @@
     "updated":  "2026-12-24",
     "sha256":  {
                    "install.bat":  "f21b1e8d00de2c47ffabdef3f85d706209c327cd4384e231731db0474fd1f5ed",
-                   "install.ps1":  "6a70959f3751b50cffbd5060e4b587bbce493d808dffb781940c27124037e443",
+                   "install.ps1":  "25cfa8a18ec584a150ecb03d378212d8bc824264ed9eb289e183bc3c81a150cb",
                    "update.bat":  "51b67134a0aa303a0f750fcafe52722769e102b483bf36fe2e990494a8d94c13",
                    "uninstall.bat":  "e4eded106e5b8d237976ccbe637396944131d551872294848438d14a032ed9e1",
                    "uninstall.ps1":  "b2162a2595f47a7cb93772b03bb8000428dbfce9aa739de221f342c98dd2d8e5"

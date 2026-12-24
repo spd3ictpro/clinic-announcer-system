@@ -49,7 +49,7 @@ const I18N = {
         installIntro: 'Want this on a clinic PC without internet? Get the installer (ZIP, .bat or PowerShell).',
         installOpen: 'Installation options',
         offlineVoiceSection: 'Voice for offline use',
-        offlineVoiceIntro: 'This installed copy works without internet. It speaks with the voices already installed in Windows.',
+        offlineVoiceIntro: 'This installed copy works without internet. It speaks numbers and common rooms with the recorded Yasmin voice, and everything else with the voices already installed in Windows.',
         offlineVoiceFound: 'Malay voice found: {name}.',
         offlineVoiceMissing: 'No Malay voice is installed on this computer yet.',
         offlineVoiceHow: 'To add one: Windows Settings \u2192 Time & language \u2192 Language & region \u2192 add Malay and tick Text-to-speech. This needs internet once; after that it works offline. Then close and reopen this app.',
@@ -101,6 +101,9 @@ const I18N = {
         speechRate: 'Speech Rate',
         yasminOption: 'Microsoft Yasmin (Natural) - Malay (ms-MY), female',
         osmanOption: 'Microsoft Osman (Natural) - Malay (ms-MY), male',
+        recordedOption: 'Yasmin (recorded) - Malay, female, works offline',
+        recordedNote: 'The recorded voice says queue numbers and common rooms, such as Bilik 1, Kaunter 2 or Farmasi. Calls with a name or any other room use: {voice}.',
+        recordedNoteNoVoice: 'The recorded voice says queue numbers and common rooms, such as Bilik 1, Kaunter 2 or Farmasi. Calls with a name or any other room are not spoken, because this computer has no other voice.',
         yasminAsk: 'Want the Malay voices "Yasmin" and "Osman"?',
         yasminMissing: "It isn't installed on this computer yet.",
         yasminButton: 'Install Malay voices (Windows)',
@@ -192,7 +195,7 @@ const I18N = {
         installIntro: 'Mahu guna pada PC klinik tanpa internet? Dapatkan pemasang (ZIP, .bat atau PowerShell).',
         installOpen: 'Pilihan pemasangan',
         offlineVoiceSection: 'Suara untuk kegunaan luar talian',
-        offlineVoiceIntro: 'Salinan yang dipasang ini berfungsi tanpa internet. Ia menggunakan suara yang sudah dipasang dalam Windows.',
+        offlineVoiceIntro: 'Salinan yang dipasang ini berfungsi tanpa internet. Nombor dan bilik biasa dituturkan dengan suara rakaman Yasmin, dan yang lain dengan suara yang sudah dipasang dalam Windows.',
         offlineVoiceFound: 'Suara Melayu ditemui: {name}.',
         offlineVoiceMissing: 'Belum ada suara Melayu dipasang pada komputer ini.',
         offlineVoiceHow: 'Untuk menambah: Tetapan Windows \u2192 Masa & bahasa \u2192 Bahasa & wilayah \u2192 tambah Bahasa Melayu dan tandakan Text-to-speech. Ini memerlukan internet sekali; selepas itu ia berfungsi tanpa internet. Kemudian tutup dan buka semula aplikasi ini.',
@@ -244,6 +247,9 @@ const I18N = {
         speechRate: 'Kelajuan Suara',
         yasminOption: 'Microsoft Yasmin (Natural) - Melayu (ms-MY), wanita',
         osmanOption: 'Microsoft Osman (Natural) - Melayu (ms-MY), lelaki',
+        recordedOption: 'Yasmin (rakaman) - Melayu, wanita, tanpa internet',
+        recordedNote: 'Suara rakaman menyebut nombor giliran dan bilik biasa, seperti Bilik 1, Kaunter 2 atau Farmasi. Panggilan dengan nama atau bilik lain menggunakan: {voice}.',
+        recordedNoteNoVoice: 'Suara rakaman menyebut nombor giliran dan bilik biasa, seperti Bilik 1, Kaunter 2 atau Farmasi. Panggilan dengan nama atau bilik lain tidak dituturkan kerana komputer ini tiada suara lain.',
         yasminAsk: 'Mahu suara Melayu "Yasmin" dan "Osman"?',
         yasminMissing: 'Suara-suara ini belum dipasang pada komputer ini.',
         yasminButton: 'Pasang suara Melayu (Windows)',
@@ -806,6 +812,46 @@ const HELPER_VOICES = [
 const LEGACY_YASMIN_OPTION = 'yasmin-local'; // saved by older versions
 const isMalayNeural = (name) => HELPER_VOICES.some(h => name.includes(h.match));
 
+// Pre-recorded Malay clips (assets/voice-yasmin), joined into a sentence. They
+// need no internet, but can only say these words.
+const RECORDED_OPTION = 'recorded-yasmin';
+const RECORDED_DIR = 'assets/voice-yasmin/';
+const RECORDED_DIGITS = ['0_kosong', '1_satu', '2_dua', '3_tiga', '4_empat',
+    '5_lima', '6_enam', '7_tujuh', '8_lapan', '9_sembilan'];
+// Words staff may type as a room -> clip
+const RECORDED_PLACES = {
+    bilik: 'bilik', room: 'bilik',
+    kaunter: 'kaunter', counter: 'kaunter',
+    farmasi: 'farmasi', pharmacy: 'farmasi',
+    makmal: 'makmal', lab: 'makmal', laboratory: 'makmal',
+    pembayaran: 'pembayaran', payment: 'pembayaran',
+    pendaftaran: 'pendaftaran', registration: 'pendaftaran',
+    stesen: 'stesen', station: 'stesen',
+    tingkat: 'tingkat', level: 'tingkat',
+    nombor: 'nombor'
+};
+const RECORDED_PAUSE = 250; // ms, where the sentence has a comma
+
+// Clips for a call, as phrases with a short pause between them, or null when
+// the recordings can't say all of it (a name, or a room with other words).
+function recordedCall(name, ticket, room) {
+    if (!ticket || (name && callMode() !== 'number')) return null;
+    const digits = (s) => [...s].map(d => RECORDED_DIGITS[+d]);
+    const phrases = [['nombor', 'giliran', ...digits(formatTicket(ticket))]];
+    if (room) {
+        const place = ['sila_ke'];
+        // "Bilik 1", "bilik1" and "Kaunter-2" all split into words and digits
+        for (const word of room.toLowerCase().match(/\d+|[^\d\s\-.,#]+/g) || []) {
+            if (/^\d+$/.test(word)) place.push(...digits(word));
+            else if (Object.hasOwn(RECORDED_PLACES, word)) place.push(RECORDED_PLACES[word]);
+            else return null;
+        }
+        if (place.length === 1) return null;
+        phrases.push(place);
+    }
+    return phrases;
+}
+
 class SpeechEngine {
     constructor() {
         this.speechSynthesis = window.speechSynthesis;
@@ -824,6 +870,13 @@ class SpeechEngine {
         this.helperAvailable = false;
         this.helperVoice = null; // 'yasmin', 'osman' or null for a browser voice
         this.helperAudio = null;
+
+        // Recorded clips. When on, the voices above are the fallback for
+        // calls the clips can't say.
+        this.recorded = false;
+        this.recordedClips = {};
+        this.recordedAudio = null;
+        this.recordedRun = 0; // changes on every stop, which ends a running sentence
 
         this.init();
     }
@@ -894,9 +947,17 @@ class SpeechEngine {
 
         if (voiceSelect) {
             voiceSelect.addEventListener('change', (e) => {
+                const slot = this.announceLang === 'en' ? 'voiceEn' : 'voice';
+                if (e.target.value === RECORDED_OPTION) {
+                    this.settings[slot] = RECORDED_OPTION;
+                    this.saveSettings();
+                    this.loadVoices(); // also works out the fallback voice
+                    return;
+                }
+                this.recorded = false;
+                this.updateRecordedNote();
                 const helper = HELPER_VOICES.find(h => h.option === e.target.value);
                 this.helperVoice = helper ? helper.id : null;
-                const slot = this.announceLang === 'en' ? 'voiceEn' : 'voice';
                 if (helper) {
                     this.settings[slot] = helper.option;
                 } else {
@@ -978,6 +1039,23 @@ class SpeechEngine {
         }
     }
 
+    // Something can be spoken: recordings, the helper or a browser voice
+    canSpeak() {
+        return this.recorded || !!this.speechSynthesis || this.helperAvailable;
+    }
+
+    // Settings page: what the recorded voice can say, and who says the rest
+    updateRecordedNote() {
+        const note = document.getElementById('recorded-voice-note');
+        if (!note) return;
+        note.hidden = !this.recorded;
+        if (!this.recorded) return;
+        const helper = HELPER_VOICES.find(h => h.id === this.helperVoice);
+        const browser = this.voices[this.selectedVoiceIndex];
+        const voice = helper ? t(helper.labelKey) : browser ? `${browser.name} (${browser.lang})` : '';
+        note.textContent = voice ? t('recordedNote', { voice }) : t('recordedNoteNoVoice');
+    }
+
     loadVoices() {
         // The list itself only exists on the settings page; the queue page
         // still works out which voice to use from the saved choice.
@@ -997,11 +1075,16 @@ class SpeechEngine {
             voiceSelect.disabled = disable;
         };
 
-        if (!this.speechSynthesis && !this.helperAvailable) {
+        // The recordings are Malay only
+        const recordedOffered = this.announceLang === 'ms';
+        this.recorded = false;
+        this.updateRecordedNote();
+
+        if (!recordedOffered && !this.speechSynthesis && !this.helperAvailable) {
             showMessage('voiceNotSupported', true);
             return;
         }
-        if (this.voices.length === 0 && helperVoices.length === 0) {
+        if (!recordedOffered && this.voices.length === 0 && helperVoices.length === 0) {
             showMessage('noVoices', false);
             return;
         }
@@ -1052,6 +1135,12 @@ class SpeechEngine {
             voiceSelect.innerHTML = '';
             voiceSelect.disabled = false;
 
+            if (recordedOffered) {
+                const option = document.createElement('option');
+                option.value = RECORDED_OPTION;
+                option.textContent = `\u2605 ${t('recordedOption')}`;
+                voiceSelect.appendChild(option);
+            }
             offered.forEach((h) => {
                 const option = document.createElement('option');
                 option.value = h.option;
@@ -1091,11 +1180,20 @@ class SpeechEngine {
         } else {
             helper = offered[0] || null;
         }
+        // Recordings: when chosen, when nothing was chosen yet, or when there is no other voice
+        this.recorded = recordedOffered
+            && (!saved || saved === RECORDED_OPTION || (!helper && browserIndex === -1));
         this.helperVoice = helper ? helper.id : null;
 
         this.selectedVoiceIndex = browserIndex;
+        if (this.recorded) {
+            this.loadClips();
+            if (note) note.hidden = true; // the recorded voice note names the fallback voice
+        }
+        this.updateRecordedNote();
         if (voiceSelect) {
-            voiceSelect.value = helper ? helper.option : String(browserIndex);
+            voiceSelect.value = this.recorded ? RECORDED_OPTION
+                : helper ? helper.option : String(browserIndex);
         }
     }
 
@@ -1117,15 +1215,69 @@ class SpeechEngine {
         if (card) card.classList.toggle('speaking', on);
     }
 
-    speak(text) {
+    // `phrases` are the recorded clips for the same sentence, or null
+    speak(text, phrases = null) {
         this.stopSpeech();
 
+        if (this.recorded && phrases) {
+            this.speakRecorded(phrases, text);
+            return;
+        }
+        this.speakVoice(text);
+    }
+
+    speakVoice(text) {
         if (this.helperVoice && this.helperAvailable) {
             this.speakHelper(text, this.helperVoice);
             return;
         }
 
         this.speakBrowser(text);
+    }
+
+    // Load every clip up front so there are no gaps between words. Plain audio
+    // elements, because the installed copy runs from file:// where fetch is blocked.
+    loadClips() {
+        const names = [...RECORDED_DIGITS, 'giliran', 'sila_ke', ...Object.values(RECORDED_PLACES)];
+        for (const name of names) {
+            if (this.recordedClips[name]) continue;
+            const audio = new Audio(`${RECORDED_DIR}${name}.mp3`);
+            audio.preload = 'auto';
+            this.recordedClips[name] = audio;
+        }
+    }
+
+    async speakRecorded(phrases, text) {
+        const run = this.recordedRun;
+        const stopped = () => run !== this.recordedRun;
+        try {
+            this.setSpeaking(true);
+            for (const [i, phrase] of phrases.entries()) {
+                if (i > 0) await new Promise(resolve => setTimeout(resolve, RECORDED_PAUSE));
+                for (const name of phrase) {
+                    if (stopped()) return;
+                    await this.playClip(this.recordedClips[name]);
+                }
+            }
+            if (!stopped()) this.setSpeaking(false);
+        } catch (e) {
+            if (stopped()) return; // stopped on purpose, or replaced by a newer call
+            console.warn('Recorded voice failed, using another voice instead:', e);
+            this.setSpeaking(false);
+            this.speakVoice(text);
+        }
+    }
+
+    playClip(audio) {
+        return new Promise((resolve, reject) => {
+            audio.onended = resolve;
+            audio.onerror = () => reject(audio.error);
+            audio.currentTime = 0;
+            audio.volume = this.volume;
+            audio.playbackRate = this.rate;
+            this.recordedAudio = audio;
+            audio.play().catch(reject);
+        });
     }
 
     async speakHelper(text, voice) {
@@ -1185,6 +1337,11 @@ class SpeechEngine {
             this.helperAudio.pause();
             this.helperAudio = null;
         }
+        this.recordedRun++;
+        if (this.recordedAudio) {
+            this.recordedAudio.pause();
+            this.recordedAudio = null;
+        }
         this.setSpeaking(false);
     }
 
@@ -1192,7 +1349,7 @@ class SpeechEngine {
         this.playChime();
 
         setTimeout(() => {
-            if (!this.speechSynthesis && !this.helperAvailable) {
+            if (!this.canSpeak()) {
                 console.warn('Voice announcement skipped - speech not supported');
                 return;
             }
@@ -1202,20 +1359,22 @@ class SpeechEngine {
             // Without a room the voice says only who is called. Recalls sound the
             // same as the first call; the call count is kept on screen.
             const go = this.announceLang === 'en' ? 'please proceed to' : 'sila ke';
-            this.speak(where ? `${who}, ${go} ${where}.` : `${who}.`);
+            this.speak(where ? `${who}, ${go} ${where}.` : `${who}.`,
+                recordedCall(patientName, ticket, where));
         }, 500);
     }
 
     testVoice() {
         this.playChime();
         setTimeout(() => {
-            if (!this.speechSynthesis && !this.helperAvailable) {
+            if (!this.canSpeak()) {
                 alert(t('voiceUnsupported'));
                 return;
             }
             this.speak(this.announceLang === 'en'
                 ? 'This is a voice test. One, two, three.'
-                : 'Ini adalah percubaan suara. Cubaan satu, dua, tiga.');
+                : 'Ini adalah percubaan suara. Cubaan satu, dua, tiga.',
+                [['nombor', 'giliran', ...RECORDED_DIGITS.slice(0, 4)], ['sila_ke', 'bilik', '1_satu']]);
         }, 500);
     }
 }

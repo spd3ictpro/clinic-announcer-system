@@ -81,10 +81,30 @@
                     <span class="switch" aria-hidden="true"></span>
                 </button>
             </div>
+            <div class="setting-row room-list-row" id="room-list-row" hidden>
+                <div class="setting-text">
+                    <label for="room-type" data-i18n="rooms">Room list</label>
+                    <p class="field-note" id="rooms-hint" data-i18n="roomsHint">Staff choose from this list instead of typing. Leave it empty to let staff type any room.</p>
+                </div>
+                <div class="room-add">
+                    <select id="room-type" aria-describedby="rooms-hint">
+                        <option value="" data-i18n="roomOther">Other (type a name)</option>
+                    </select>
+                    <label class="sr-only" for="room-number" data-i18n="roomNumber">Room number (optional)</label>
+                    <input type="text" id="room-number" inputmode="numeric" maxlength="3" autocomplete="off"
+                           placeholder="No." data-i18n-placeholder="roomNumberPh">
+                    <label class="sr-only" for="room-name" data-i18n="roomName">Room name</label>
+                    <input type="text" id="room-name" maxlength="30" autocomplete="off" hidden
+                           placeholder="e.g. Bilik Rawatan" data-i18n-placeholder="roomNamePh">
+                    <button type="button" id="add-room" class="btn btn-secondary" data-i18n="addRoom">Add</button>
+                </div>
+                <p class="field-note room-status" id="room-status" role="status" aria-live="polite"></p>
+                <ul class="room-list" id="room-list"></ul>
+            </div>
             <div class="setting-row">
                 <div class="setting-text">
                     <label for="call-cooldown" data-i18n="cooldown">Wait between calls (seconds)</label>
-                    <p class="field-note" id="cooldown-hint" data-i18n="cooldownHint">After each call, staff wait this long before the next call or recall. 0 to 60 seconds; 0 turns it off.</p>
+                    <p class="field-note" id="cooldown-hint" data-i18n="cooldownHint">After each call, staff wait this long before the next call or recall, and until the voice has finished. 0 to 60 seconds; 0 turns it off.</p>
                 </div>
                 <input type="text" id="call-cooldown" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="cooldown-hint">
             </div>

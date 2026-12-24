@@ -107,8 +107,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # A page opens many files at once (voice clips too); the default queue of 5
+    # can refuse some of them
+    request_queue_size = 64
+
+
 def main():
-    server = http.server.ThreadingHTTPServer((HOST, PORT), Handler)
+    server = Server((HOST, PORT), Handler)
     print(f"Clinic Calling System: http://{HOST}:{PORT}/  (voices: {', '.join(VOICES.values())})")
     try:
         server.serve_forever()

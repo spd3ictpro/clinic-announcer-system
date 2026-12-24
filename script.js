@@ -30,7 +30,7 @@ const I18N = {
         addPatient: 'Add Patient',
         patientName: 'Patient Name *',
         patientNamePh: 'Enter patient name',
-        counter: 'Counter *',
+        counter: 'Room / Counter *',
         counterPh: 'e.g. Room 1',
         addToQueue: 'Add & Call',
         noWaiting: 'No patients waiting',
@@ -72,8 +72,21 @@ const I18N = {
         showQueueNumberHint: 'Staff also type a queue number, shown with the name on screen. The voice still says only the name.',
         nowCallingPlain: 'Calling {name}',
         useRoom: 'Use rooms',
+        rooms: 'Room list',
+        roomsHint: 'Staff choose from this list instead of typing. Leave it empty to let staff type any room.',
+        roomNamePh: 'e.g. Bilik Rawatan',
+        roomOther: 'Other (type a name)',
+        roomNumber: 'Room number (optional)',
+        roomNumberPh: 'No.',
+        roomName: 'Room name',
+        addRoom: 'Add',
+        removeRoom: 'Remove {room}',
+        roomExists: '{room} is already in the list',
+        roomRecorded: 'Recorded voice',
+        roomOtherVoice: 'Other voice',
+        chooseRoom: 'Choose\u2026',
         cooldown: 'Wait between calls (seconds)',
-        cooldownHint: 'After each call, staff wait this long before the next call or recall. 0 to 60 seconds; 0 turns it off.',
+        cooldownHint: 'After each call, staff wait this long before the next call or recall, and until the voice has finished. 0 to 60 seconds; 0 turns it off.',
         useRoomHint: 'Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.',
         openDisplay: 'Open patient display',
         displayBlocked: 'The browser blocked the patient display. Allow pop-ups for this page and try again.',
@@ -126,11 +139,11 @@ const I18N = {
         justNow: 'Just now',
         recall: 'Recall Patient',
         arrived: 'Patient Arrived',
-        needBoth: 'Please enter both patient name and counter',
+        needBoth: 'Please enter both patient name and room or counter',
         queueNumber: 'Queue No. *',
         queueNumberPh: '0001',
         needName: 'Please enter the patient name',
-        needRoom: 'Please enter the counter',
+        needRoom: 'Please enter the room or counter',
         needFields: 'Please fill in the highlighted fields',
         needNumber: 'Please enter a queue number (1–9999)',
         numberTaken: 'Queue number {n} is already used today',
@@ -139,6 +152,7 @@ const I18N = {
         noCurrent: 'No patient is currently being called',
         recalling: 'Recalling {name} (Call #{n})',
         waitToCall: 'Please wait {n}s before the next call',
+        waitForVoice: 'Please wait until the announcement finishes',
         markedArrived: 'Marked {name} as arrived (called {n} times)',
         removed: 'Removed {name} from queue',
         undo: 'Undo',
@@ -178,7 +192,7 @@ const I18N = {
         addPatient: 'Tambah Pesakit',
         patientName: 'Nama Pesakit *',
         patientNamePh: 'Masukkan nama pesakit',
-        counter: 'Kaunter *',
+        counter: 'Bilik / Kaunter *',
         counterPh: 'cth. Bilik 1',
         addToQueue: 'Tambah & Panggil',
         noWaiting: 'Tiada pesakit menunggu',
@@ -220,8 +234,21 @@ const I18N = {
         showQueueNumberHint: 'Kakitangan juga menaip nombor giliran, dipaparkan bersama nama pada skrin. Suara tetap menyebut nama sahaja.',
         nowCallingPlain: 'Memanggil {name}',
         useRoom: 'Guna bilik',
+        rooms: 'Senarai bilik',
+        roomsHint: 'Kakitangan memilih daripada senarai ini dan tidak perlu menaip. Biarkan kosong jika kakitangan perlu menaip sendiri.',
+        roomNamePh: 'cth. Bilik Rawatan',
+        roomOther: 'Lain-lain (taip nama)',
+        roomNumber: 'Nombor bilik (pilihan)',
+        roomNumberPh: 'No.',
+        roomName: 'Nama bilik',
+        addRoom: 'Tambah',
+        removeRoom: 'Buang {room}',
+        roomExists: '{room} sudah ada dalam senarai',
+        roomRecorded: 'Suara rakaman',
+        roomOtherVoice: 'Suara lain',
+        chooseRoom: 'Pilih\u2026',
         cooldown: 'Tempoh menunggu antara panggilan (saat)',
-        cooldownHint: 'Selepas setiap panggilan, kakitangan menunggu selama ini sebelum panggilan atau panggilan semula seterusnya. 0 hingga 60 saat; 0 untuk mematikannya.',
+        cooldownHint: 'Selepas setiap panggilan, kakitangan menunggu selama ini, dan sehingga suara selesai, sebelum panggilan atau panggilan semula seterusnya. 0 hingga 60 saat; 0 untuk mematikannya.',
         useRoomHint: 'Hidupkan untuk mengarahkan pesakit ke bilik: kakitangan menaip bilik, ia dipaparkan pada skrin, dan suara menambah “sila ke…”.',
         openDisplay: 'Buka paparan pesakit',
         displayBlocked: 'Pelayar menyekat paparan pesakit. Benarkan tetingkap timbul untuk halaman ini dan cuba lagi.',
@@ -274,11 +301,11 @@ const I18N = {
         justNow: 'Sebentar tadi',
         recall: 'Panggil Semula',
         arrived: 'Pesakit Telah Tiba',
-        needBoth: 'Sila masukkan nama pesakit dan kaunter',
+        needBoth: 'Sila masukkan nama pesakit dan bilik atau kaunter',
         queueNumber: 'No. Giliran *',
         queueNumberPh: '0001',
         needName: 'Sila masukkan nama pesakit',
-        needRoom: 'Sila masukkan kaunter',
+        needRoom: 'Sila masukkan bilik atau kaunter',
         needFields: 'Sila isi ruangan yang ditandakan',
         needNumber: 'Sila masukkan nombor giliran (1–9999)',
         numberTaken: 'Nombor giliran {n} sudah digunakan hari ini',
@@ -287,6 +314,7 @@ const I18N = {
         noCurrent: 'Tiada pesakit sedang dipanggil',
         recalling: 'Memanggil semula {name} (Panggilan #{n})',
         waitToCall: 'Sila tunggu {n}s sebelum panggilan seterusnya',
+        waitForVoice: 'Sila tunggu sehingga pengumuman selesai',
         markedArrived: '{name} ditandakan telah tiba (dipanggil {n} kali)',
         removed: '{name} dibuang daripada giliran',
         undo: 'Buat asal',
@@ -497,7 +525,7 @@ class QueueManager {
         const nameEl = document.getElementById('patient-name');
         const counterEl = document.getElementById('counter-name');
         const cleanName = !useName() ? '' : name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
-        const cleanCounter = !useRoom() ? '' : counter.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
+        const cleanCounter = !useRoom() ? '' : cleanRoom(counter);
 
         // With queue numbers switched on, staff type the number themselves
         const manualNumber = showQueueNumber();
@@ -813,17 +841,29 @@ class QueueManager {
 // ============================================
 const COOLDOWN_DEFAULT = 8; // seconds; changed in Settings
 const COOLDOWN_MAX = 60;
+const VOICE_WAIT_MAX = 30000; // ms; some voices never report that they finished
 const callCooldown = {
     until: 0,
+    voiceUntil: 0,
     timer: null,
 
     secondsLeft() {
         return Math.max(0, Math.ceil((this.until - performance.now()) / 1000));
     },
 
+    // The set time is over but the call is still being spoken
+    waitingForVoice() {
+        return speechEngine.announcing && performance.now() < this.voiceUntil;
+    },
+
+    active() {
+        return this.secondsLeft() > 0 || this.waitingForVoice();
+    },
+
     start() {
         // Even when it is off, a quick double-click must not call twice
         this.until = performance.now() + Math.max(cooldownSeconds() * 1000, 700);
+        this.voiceUntil = cooldownSeconds() ? performance.now() + VOICE_WAIT_MAX : 0;
         clearInterval(this.timer);
         this.timer = setInterval(() => this.render(), 200);
         this.render();
@@ -833,14 +873,15 @@ const callCooldown = {
     // them, so it runs this again.
     render() {
         const left = this.secondsLeft();
-        if (!left) clearInterval(this.timer);
+        const active = this.active();
+        if (!active) clearInterval(this.timer);
         document.querySelectorAll('#add-patient, #recall-patient, .recall-btn').forEach(btn => {
-            btn.disabled = left > 0;
+            btn.disabled = active;
         });
         document.querySelectorAll('#add-patient, #recall-patient').forEach(btn => {
-            btn.classList.toggle('cooling', left > 0);
+            btn.classList.toggle('cooling', active);
             const count = btn.querySelector('.cooldown-count');
-            const text = left ? String(left) : '';
+            const text = left ? String(left) : active ? '\u2026' : '';
             if (count.textContent !== text) count.textContent = text;
         });
     }
@@ -875,26 +916,32 @@ const RECORDED_PLACES = {
     stesen: 'stesen', station: 'stesen',
     tingkat: 'tingkat', level: 'tingkat'
 };
+// Rooms offered in Settings: each can be said with the clips above
+const ROOM_CHOICES = ['bilik', 'kaunter', 'kaunter farmasi', 'kaunter pembayaran',
+    'kaunter pendaftaran', 'kaunter makmal', 'farmasi', 'makmal', 'pembayaran',
+    'pendaftaran', 'stesen', 'tingkat'];
 const RECORDED_PAUSE = 250; // ms, where the sentence has a comma
+
+// Clips for "sila ke <room>", or null when the room has a word without a clip
+function recordedRoom(room) {
+    const clips = ['sila_ke'];
+    // "Bilik 1", "bilik1" and "Kaunter-2" all split into words and digits
+    for (const word of room.toLowerCase().match(/\d+|[^\d\s\-.,#]+/g) || []) {
+        if (/^\d+$/.test(word)) clips.push(...[...word].map(d => RECORDED_DIGITS[+d]));
+        else if (Object.hasOwn(RECORDED_PLACES, word)) clips.push(RECORDED_PLACES[word]);
+        else return null;
+    }
+    return clips.length > 1 ? clips : null;
+}
 
 // Clips for a call, as phrases with a short pause between them, or null when
 // the recordings can't say all of it (a name, or a room with other words).
 function recordedCall(name, ticket, room) {
     if (!ticket || (name && callMode() !== 'number')) return null;
-    const digits = (s) => [...s].map(d => RECORDED_DIGITS[+d]);
-    const phrases = [digits(formatTicket(ticket))];
-    if (room) {
-        const place = ['sila_ke'];
-        // "Bilik 1", "bilik1" and "Kaunter-2" all split into words and digits
-        for (const word of room.toLowerCase().match(/\d+|[^\d\s\-.,#]+/g) || []) {
-            if (/^\d+$/.test(word)) place.push(...digits(word));
-            else if (Object.hasOwn(RECORDED_PLACES, word)) place.push(RECORDED_PLACES[word]);
-            else return null;
-        }
-        if (place.length === 1) return null;
-        phrases.push(place);
-    }
-    return phrases;
+    const number = [...formatTicket(ticket)].map(d => RECORDED_DIGITS[+d]);
+    if (!room) return [number];
+    const place = recordedRoom(room);
+    return place && [number, place];
 }
 
 class SpeechEngine {
@@ -919,6 +966,7 @@ class SpeechEngine {
         // Recorded clips. When on, the voices above are the fallback for
         // calls the clips can't say.
         this.recorded = false;
+        this.announcing = false; // from the chime until the voice has finished
         this.recordedClips = {};
         this.recordedAudio = null;
         this.recordedRun = 0; // changes on every stop, which ends a running sentence
@@ -1102,6 +1150,7 @@ class SpeechEngine {
     updateRecordedNote() {
         const note = document.getElementById('recorded-voice-note');
         if (!note) return;
+        document.dispatchEvent(new Event('recordedvoicechange')); // the room list shows it too
         note.hidden = !this.recorded;
         if (!this.recorded) return;
         const helper = HELPER_VOICES.find(h => h.id === this.helperVoice);
@@ -1265,6 +1314,7 @@ class SpeechEngine {
     }
 
     setSpeaking(on) {
+        this.announcing = on;
         const card = document.getElementById('currently-calling');
         if (card) card.classList.toggle('speaking', on);
     }
@@ -1272,6 +1322,7 @@ class SpeechEngine {
     // `phrases` are the recorded clips for the same sentence, or null
     speak(text, phrases = null) {
         this.stopSpeech();
+        this.announcing = true; // some voices take a moment to start
 
         if (this.recorded && phrases) {
             this.speakRecorded(phrases, text);
@@ -1281,6 +1332,7 @@ class SpeechEngine {
     }
 
     speakVoice(text) {
+        this.announcing = true;
         if (this.helperVoice && this.helperAvailable) {
             this.speakHelper(text, this.helperVoice);
             return;
@@ -1359,11 +1411,13 @@ class SpeechEngine {
     speakBrowser(text) {
         if (!this.speechSynthesis) {
             console.warn('Speech synthesis not available');
+            this.setSpeaking(false);
             return;
         }
 
         if (this.selectedVoiceIndex < 0 || this.selectedVoiceIndex >= this.voices.length) {
             console.error('Invalid voice selection');
+            this.setSpeaking(false);
             return;
         }
 
@@ -1401,10 +1455,12 @@ class SpeechEngine {
 
     callPatient(patientName, counterName, ticket = null) {
         this.playChime();
+        this.announcing = true;
 
         setTimeout(() => {
             if (!this.canSpeak()) {
                 console.warn('Voice announcement skipped - speech not supported');
+                this.setSpeaking(false);
                 return;
             }
 
@@ -1501,6 +1557,16 @@ function cooldownSeconds() {
     return Number.isInteger(cooldown) && cooldown >= 0 && cooldown <= COOLDOWN_MAX ? cooldown : COOLDOWN_DEFAULT;
 }
 
+// Rooms staff choose from; empty = they type the room
+function roomList() {
+    const { rooms } = readDisplaySettings();
+    return Array.isArray(rooms) ? rooms.filter(r => typeof r === 'string' && r) : [];
+}
+
+function cleanRoom(text) {
+    return text.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
+}
+
 // What staff see for a patient: the name, or the number when there is no name
 function patientLabel(p) {
     return useName() && p.name ? p.name : `#${formatTicket(p.ticket)}`;
@@ -1582,7 +1648,66 @@ function initSettingsPage() {
         document.getElementById('queue-number-row').hidden = mode !== 'name';
         numberToggle.setAttribute('aria-checked', String(showQueueNumber()));
         roomToggle.setAttribute('aria-checked', String(useRoom()));
+        document.getElementById('room-list-row').hidden = !useRoom();
+        renderRooms();
     };
+
+    // Pick a room the recordings can say and give it a number, or type another name
+    const roomType = document.getElementById('room-type');
+    const roomNumber = document.getElementById('room-number');
+    const roomInput = document.getElementById('room-name');
+    roomType.prepend(...ROOM_CHOICES.map(room =>
+        new Option(room.replace(/\b[a-z]/g, c => c.toUpperCase()), room)));
+    roomType.selectedIndex = 0;
+    const roomField = () => roomType.value ? roomNumber : roomInput;
+    roomType.addEventListener('change', () => {
+        roomNumber.hidden = !roomType.value;
+        roomInput.hidden = !!roomType.value;
+        roomStatus.textContent = '';
+        roomField().focus();
+    });
+    const roomStatus = document.getElementById('room-status');
+    const roomListEl = document.getElementById('room-list');
+    const renderRooms = () => {
+        // Which voice says a room only differs when calls use the recordings
+        const showVoice = speechEngine.recorded && callMode() === 'number';
+        roomListEl.innerHTML = roomList().map(room => {
+            const recorded = !!recordedRoom(room);
+            return `
+            <li class="room-item" data-room="${escapeHtml(room)}">
+                <span class="room-item-name">${escapeHtml(room)}</span>
+                ${showVoice ? `<span class="room-voice${recorded ? '' : ' is-other'}">${escapeHtml(t(recorded ? 'roomRecorded' : 'roomOtherVoice'))}</span>` : ''}
+                <button type="button" class="icon-btn room-remove" title="${escapeHtml(t('removeRoom', { room }))}" aria-label="${escapeHtml(t('removeRoom', { room }))}">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+            </li>`;
+        }).join('');
+    };
+    const addRoom = () => {
+        const room = cleanRoom(roomType.value ? `${roomType.value} ${roomNumber.value}` : roomInput.value);
+        const rooms = roomList();
+        const exists = rooms.includes(room);
+        roomStatus.textContent = exists ? t('roomExists', { room }) : '';
+        roomField().focus();
+        if (!room || exists) return;
+        writeDisplaySettings({ rooms: [...rooms, room] });
+        roomField().value = '';
+        renderRooms();
+    };
+    document.getElementById('add-room').addEventListener('click', addRoom);
+    roomNumber.addEventListener('input', () => { roomNumber.value = roomNumber.value.replace(/\D/g, ''); });
+    [roomNumber, roomInput].forEach(field => {
+        field.addEventListener('keydown', (e) => { if (e.key === 'Enter') addRoom(); });
+        field.addEventListener('input', () => { roomStatus.textContent = ''; });
+    });
+    roomListEl.addEventListener('click', (e) => {
+        if (!e.target.closest('.room-remove')) return;
+        const { room } = e.target.closest('.room-item').dataset;
+        writeDisplaySettings({ rooms: roomList().filter(r => r !== room) });
+        renderRooms();
+        roomField().focus();
+    });
+    document.addEventListener('recordedvoicechange', renderRooms);
     sync();
     modeInputs.forEach(input => input.addEventListener('change', () => {
         writeDisplaySettings({ callMode: input.value });
@@ -1667,7 +1792,7 @@ function initQuickMenu() {
 function initQueuePage() {
     // Data cleared from Settings in another tab: reload so nothing stale gets saved back
     // Same when Settings adds or removes a field on this page
-    const fieldsInUse = () => [showQueueNumber(), useName(), useRoom()].join();
+    const fieldsInUse = () => JSON.stringify([showQueueNumber(), useName(), useRoom(), useRoom() && roomList()]);
     const fieldsAtLoad = fieldsInUse();
     window.addEventListener('storage', (e) => {
         if (e.key === 'clinicQueue' && e.newValue === null) window.location.reload();
@@ -1690,6 +1815,18 @@ function initQueuePage() {
     queueManager.bindEvents();
     queueManager.updateUI();
 
+    // With a room list in Settings, staff choose the room instead of typing it
+    const rooms = roomList();
+    if (useRoom() && rooms.length > 0) {
+        const select = document.createElement('select');
+        select.id = 'counter-name';
+        select.add(new Option(t('chooseRoom'), ''));
+        select.options[0].dataset.i18n = 'chooseRoom';
+        rooms.forEach(room => select.add(new Option(room, room)));
+        document.getElementById('counter-name').replaceWith(select);
+        document.querySelector('.add-form').classList.add('room-picker');
+    }
+
     const nameInput = document.getElementById('patient-name');
     const counterInput = document.getElementById('counter-name');
     const numberInput = document.getElementById('queue-number');
@@ -1697,6 +1834,10 @@ function initQueuePage() {
     // The room stays as set (also after a reload) until staff change it
     const ROOM_KEY = 'clinicLastRoom';
     try { counterInput.value = (localStorage.getItem(ROOM_KEY) || '').toLocaleUpperCase(); } catch (e) { /* ignore */ }
+    if (counterInput.tagName === 'SELECT' && !counterInput.value) {
+        // The last room is no longer listed. With one room there is nothing to choose.
+        counterInput.value = rooms.length === 1 ? rooms[0] : '';
+    }
     counterInput.addEventListener('input', () => {
         try { localStorage.setItem(ROOM_KEY, counterInput.value.trim()); } catch (e) { /* ignore */ }
     });
@@ -1755,9 +1896,10 @@ function initQueuePage() {
     fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
         if (e.key !== 'Enter') return;
         if (fields[i + 1]) fields[i + 1].focus();
-        else if (callCooldown.secondsLeft()) {
+        else if (callCooldown.active()) {
             // What was typed stays, ready for Enter again
-            queueManager.showNotification(t('waitToCall', { n: callCooldown.secondsLeft() }), 'warning');
+            const n = callCooldown.secondsLeft();
+            queueManager.showNotification(n ? t('waitToCall', { n }) : t('waitForVoice'), 'warning');
         } else document.getElementById('add-patient').click();
     }));
 }

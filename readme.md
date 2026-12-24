@@ -13,10 +13,10 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
   - **Name only**: the voice says the name. **Show queue number** can add a number on screen; it is not announced.
   - **Mix**: number and name are both shown, and the voice says the number, then the name.
 - **Queue numbers** can't be reused on the same day.
-- **Rooms (optional, off by default)**: Switch on **Use rooms** to type and show a room. The voice then adds "sila ke…" / "please proceed to…".
+- **Rooms (optional, off by default)**: Switch on **Use rooms** to type and show a room. The voice then adds "sila ke…" / "please proceed to…". Add your rooms to the **Room list** in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say.
 - Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
-- **Call cooldown**: After each call, new calls and recalls wait 8 seconds so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
+- **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.

@@ -878,6 +878,14 @@ class SpeechEngine {
         this.recordedAudio = null;
         this.recordedRun = 0; // changes on every stop, which ends a running sentence
 
+        // Once per computer: move a Malay voice saved before the recordings
+        // existed to the recorded voice. A voice picked after this is kept.
+        if (!this.settings.recordedMoved) {
+            this.settings.voice = RECORDED_OPTION;
+            this.settings.recordedMoved = true;
+            this.saveSettings();
+        }
+
         this.init();
     }
 
@@ -894,6 +902,7 @@ class SpeechEngine {
             localStorage.setItem('clinicVoiceSettings', JSON.stringify({
                 voice: this.settings.voice,
                 voiceEn: this.settings.voiceEn,
+                recordedMoved: this.settings.recordedMoved,
                 announceLang: this.announceLang,
                 volume: this.volume,
                 chimeVolume: this.chimeVolume,

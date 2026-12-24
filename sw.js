@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clinic-queue-v91';
+const CACHE_NAME = 'clinic-queue-v92';
 const urlsToCache = [
   './',
   './index.html',

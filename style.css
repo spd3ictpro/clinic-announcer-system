@@ -1476,7 +1476,7 @@ body {
     }
 
     .menu-panel {
-        background: var(--glass-bg-strong);
+        background: var(--surface);   /* solid: the blur does not work inside the app bar, so text would show through */
     }
 
     /* Controls stay legible on the glass */
@@ -1672,7 +1672,7 @@ body {
     /* Tablet and phone: metrics drop onto their own row */
 
     .app-bar {
-        position: static;
+        position: relative;   /* not sticky, but keeps its z-index so the gear menu opens above the cards */
     }
 
     .app-bar-inner {

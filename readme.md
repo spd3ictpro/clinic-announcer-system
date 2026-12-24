@@ -17,6 +17,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 - Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
+- **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.

@@ -72,6 +72,8 @@ const I18N = {
         showQueueNumberHint: 'Staff also type a queue number, shown with the name on screen. The voice still says only the name.',
         nowCallingPlain: 'Calling {name}',
         useRoom: 'Use rooms',
+        voiceRecordedHint: 'Voice: pre-recorded (Malay), no internet needed.',
+        voiceOtherHint: 'Voice: online AI voice, or a voice installed on this computer.',
         rooms: 'Room list',
         roomsHint: 'Staff choose from this list instead of typing. Leave it empty to let staff type any room.',
         roomNamePh: 'e.g. Bilik Rawatan',
@@ -152,6 +154,11 @@ const I18N = {
         noCurrent: 'No patient is currently being called',
         recalling: 'Recalling {name} (Call #{n})',
         waitToCall: 'Please wait {n}s before the next call',
+        lock: 'Lock',
+        locked: 'Locked',
+        lockRoom: 'Lock room (F9): keep this room and skip it when typing',
+        roomLocked: 'Room locked: {room}. Type a number and press Enter to call.',
+        roomLockedName: 'Room locked: {room}. It is skipped until you unlock it.',
         waitForVoice: 'Please wait until the announcement finishes',
         markedArrived: 'Marked {name} as arrived (called {n} times)',
         removed: 'Removed {name} from queue',
@@ -234,6 +241,8 @@ const I18N = {
         showQueueNumberHint: 'Kakitangan juga menaip nombor giliran, dipaparkan bersama nama pada skrin. Suara tetap menyebut nama sahaja.',
         nowCallingPlain: 'Memanggil {name}',
         useRoom: 'Guna bilik',
+        voiceRecordedHint: 'Suara: rakaman (Bahasa Melayu), tidak perlu internet.',
+        voiceOtherHint: 'Suara: suara AI dalam talian, atau suara yang dipasang pada komputer ini.',
         rooms: 'Senarai bilik',
         roomsHint: 'Kakitangan memilih daripada senarai ini dan tidak perlu menaip. Biarkan kosong jika kakitangan perlu menaip sendiri.',
         roomNamePh: 'cth. Bilik Rawatan',
@@ -314,6 +323,11 @@ const I18N = {
         noCurrent: 'Tiada pesakit sedang dipanggil',
         recalling: 'Memanggil semula {name} (Panggilan #{n})',
         waitToCall: 'Sila tunggu {n}s sebelum panggilan seterusnya',
+        lock: 'Kunci',
+        locked: 'Dikunci',
+        lockRoom: 'Kunci bilik (F9): kekalkan bilik ini dan langkau semasa menaip',
+        roomLocked: 'Bilik dikunci: {room}. Taip nombor dan tekan Enter untuk memanggil.',
+        roomLockedName: 'Bilik dikunci: {room}. Ia dilangkau sehingga dibuka semula.',
         waitForVoice: 'Sila tunggu sehingga pengumuman selesai',
         markedArrived: '{name} ditandakan telah tiba (dipanggil {n} kali)',
         removed: '{name} dibuang daripada giliran',
@@ -711,6 +725,13 @@ class QueueManager {
         setTimeout(() => notification.remove(), duration);
     }
 
+    // After a button is used from the keyboard, go back to typing the next
+    // patient. The button itself is redrawn, which would lose the focus.
+    // (Not after a tap or click: that would open the keyboard on a phone.)
+    focusEntry(e) {
+        if (e.detail === 0) document.getElementById(showQueueNumber() ? 'queue-number' : 'patient-name').focus();
+    }
+
     bindEvents() {
         // Called list: recall button
         document.getElementById('called-list').addEventListener('click', (e) => {
@@ -721,6 +742,7 @@ class QueueManager {
                 speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
                 callCooldown.start();
                 this.updateUI();
+                this.focusEntry(e);
             }
         });
 
@@ -737,7 +759,8 @@ class QueueManager {
                 if (this.markNoResponse()) this.updateUI();
             } else if (e.target.closest('#patient-arrived')) {
                 if (this.markPatientArrived()) this.updateUI();
-            }
+            } else return;
+            this.focusEntry(e);
         });
     }
 
@@ -808,14 +831,14 @@ class QueueManager {
                 </div>
                 <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
                 <div class="calling-controls">
-                    <button id="patient-arrived" class="btn btn-success btn-arrived">
-                        <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))}
+                    <button id="patient-arrived" class="btn btn-success btn-arrived" aria-keyshortcuts="F4">
+                        <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))} <kbd aria-hidden="true">F4</kbd>
                     </button>
-                    <button id="recall-patient" class="btn btn-secondary">
-                        <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))}
+                    <button id="recall-patient" class="btn btn-secondary" aria-keyshortcuts="F2">
+                        <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
                     </button>
-                    <button id="no-response" class="btn btn-secondary btn-no-response">
-                        <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))}
+                    <button id="no-response" class="btn btn-secondary btn-no-response" aria-keyshortcuts="F8">
+                        <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))} <kbd aria-hidden="true">F8</kbd>
                     </button>
                 </div>
             `;
@@ -1669,6 +1692,8 @@ function initSettingsPage() {
     const roomStatus = document.getElementById('room-status');
     const roomListEl = document.getElementById('room-list');
     const renderRooms = () => {
+        // Only true while the recorded voice is the one selected
+        document.getElementById('number-voice-hint').hidden = !speechEngine.recorded;
         // Which voice says a room only differs when calls use the recordings
         const showVoice = speechEngine.recorded && callMode() === 'number';
         roomListEl.innerHTML = roomList().map(room => {
@@ -1824,7 +1849,6 @@ function initQueuePage() {
         select.options[0].dataset.i18n = 'chooseRoom';
         rooms.forEach(room => select.add(new Option(room, room)));
         document.getElementById('counter-name').replaceWith(select);
-        document.querySelector('.add-form').classList.add('room-picker');
     }
 
     const nameInput = document.getElementById('patient-name');
@@ -1863,6 +1887,43 @@ function initQueuePage() {
         document.querySelector('.add-form').classList.add('fewer-fields');
     }
 
+    if (useRoom()) document.querySelector('.add-form').classList.add('with-room');
+
+    // Locked room: kept as it is and skipped, so number + Enter calls
+    const LOCK_KEY = 'clinicRoomLocked';
+    const lockBtn = document.getElementById('lock-room');
+    const setLock = (on) => {
+        counterInput.disabled = on;
+        lockBtn.setAttribute('aria-pressed', String(on));
+        lockBtn.querySelector('i').className = `fas ${on ? 'fa-lock' : 'fa-lock-open'}`;
+        const label = lockBtn.querySelector('span');
+        label.dataset.i18n = on ? 'locked' : 'lock';
+        label.textContent = t(label.dataset.i18n);
+        try { localStorage.setItem(LOCK_KEY, on ? '1' : ''); } catch (e) { /* ignore */ }
+    };
+    let wasLocked = false;
+    try { wasLocked = localStorage.getItem(LOCK_KEY) === '1'; } catch (e) { /* ignore */ }
+    // A room that was removed from the list can't stay locked
+    setLock(useRoom() && wasLocked && !!counterInput.value.trim());
+    lockBtn.addEventListener('click', () => {
+        if (counterInput.disabled) {
+            setLock(false);
+            counterInput.focus();
+        } else if (!counterInput.value.trim()) {
+            counterInput.classList.add('input-error');
+            counterInput.setAttribute('aria-invalid', 'true');
+            counterInput.focus();
+            queueManager.showNotification(t('needRoom'), 'error');
+        } else {
+            setLock(true);
+            counterInput.classList.remove('input-error');
+            counterInput.removeAttribute('aria-invalid');
+            firstInput.focus();
+            queueManager.showNotification(
+                t(useName() ? 'roomLockedName' : 'roomLocked', { room: counterInput.value.trim() }), 'success');
+        }
+    });
+
     // Clear the red "missing" highlight as soon as the user types
     [nameInput, counterInput].forEach(input => {
         input.addEventListener('input', () => {
@@ -1893,13 +1954,27 @@ function initQueuePage() {
 
     // Enter moves to the next field in use, and calls the patient from the last one
     const fields = [numberOn && numberInput, useName() && nameInput, useRoom() && counterInput].filter(Boolean);
+    const showWait = () => {
+        const n = callCooldown.secondsLeft();
+        queueManager.showNotification(n ? t('waitToCall', { n }) : t('waitForVoice'), 'warning');
+    };
     fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
         if (e.key !== 'Enter') return;
-        if (fields[i + 1]) fields[i + 1].focus();
-        else if (callCooldown.active()) {
-            // What was typed stays, ready for Enter again
-            const n = callCooldown.secondsLeft();
-            queueManager.showNotification(n ? t('waitToCall', { n }) : t('waitForVoice'), 'warning');
-        } else document.getElementById('add-patient').click();
+        const next = fields.slice(i + 1).find(field => !field.disabled);
+        if (next) next.focus();
+        // What was typed stays, ready for Enter again
+        else if (callCooldown.active()) showWait();
+        else document.getElementById('add-patient').click();
     }));
+
+    // Shortcuts for the patient being called, and the room lock
+    const SHORTCUTS = { F2: 'recall-patient', F4: 'patient-arrived', F8: 'no-response', F9: 'lock-room' };
+    document.addEventListener('keydown', (e) => {
+        if (!Object.hasOwn(SHORTCUTS, e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        const button = document.getElementById(SHORTCUTS[e.key]);
+        if (e.repeat || !button || (e.key === 'F9' && !useRoom())) return;
+        if (button.disabled) showWait();
+        else button.click();
+    });
 }

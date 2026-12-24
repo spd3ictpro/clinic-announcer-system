@@ -99,6 +99,10 @@
                     <label for="counter-name" data-i18n="counter">Room / Counter *</label>
                     <input type="text" id="counter-name" maxlength="30" autocomplete="off"
                            placeholder="e.g. Room 1" data-i18n-placeholder="counterPh">
+                    <button type="button" id="lock-room" class="lock-room" aria-pressed="false" aria-keyshortcuts="F9"
+                            title="Lock room (F9): keep this room and skip it when typing" data-i18n-title="lockRoom">
+                        <i class="fas fa-lock-open" aria-hidden="true"></i><span data-i18n="lock">Lock</span>
+                    </button>
                 </div>
                 <button id="add-patient" class="btn btn-primary btn-icon" title="Add &amp; Call" data-i18n-title="addToQueue">
                     <i class="fas fa-plus" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span><span class="sr-only" data-i18n="addToQueue">Add &amp; Call</span>

@@ -77,7 +77,7 @@ Notes:
 
 ## Running locally with the Malay voices (Windows)
 
-Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin and Osman. They are fetched from Microsoft's online voice service through the unofficial `edge-tts` package, so they need internet access.
+Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin and Osman. If Yasmin takes longer than 4 seconds, Osman is tried for up to 4 seconds. If he doesn't answer either, an installed Malay or Indonesian voice speaks instead; without one, the recorded voice says the number (and the room, if it can). They are fetched from Microsoft's online voice service through the unofficial `edge-tts` package, so they need internet access.
 
 If you would rather use voices already on the PC, Settings has an installer guide for the Windows Malay voices.
 

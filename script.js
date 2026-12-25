@@ -967,6 +967,17 @@ function recordedCall(name, ticket, room) {
     return place && [number, place];
 }
 
+// What the recordings can say of a call when no other Malay voice can: the
+// number, and the room if it has clips. Null when the call has no number.
+function recordedBackup(name, ticket, room) {
+    if (!ticket || (name && callMode() === 'name')) return null;
+    const number = [...formatTicket(ticket)].map(d => RECORDED_DIGITS[+d]);
+    const place = room && recordedRoom(room);
+    return place ? [number, place] : [number];
+}
+
+const ONLINE_VOICE_LIMIT = 4000; // ms to wait for each online voice
+
 class SpeechEngine {
     constructor() {
         this.speechSynthesis = window.speechSynthesis;
@@ -1342,22 +1353,23 @@ class SpeechEngine {
         if (card) card.classList.toggle('speaking', on);
     }
 
-    // `phrases` are the recorded clips for the same sentence, or null
-    speak(text, phrases = null) {
+    // `phrases` are the recorded clips for the same sentence, or null.
+    // `backup` are clips for part of it, if the online voice fails.
+    speak(text, phrases = null, backup = phrases) {
         this.stopSpeech();
         this.announcing = true; // some voices take a moment to start
 
         if (this.recorded && phrases) {
-            this.speakRecorded(phrases, text);
+            this.speakRecorded(phrases, () => this.speakVoice(text, backup));
             return;
         }
-        this.speakVoice(text);
+        this.speakVoice(text, backup);
     }
 
-    speakVoice(text) {
+    speakVoice(text, backup) {
         this.announcing = true;
         if (this.helperVoice && this.helperAvailable) {
-            this.speakHelper(text, this.helperVoice);
+            this.speakHelper(text, this.helperVoice, backup);
             return;
         }
 
@@ -1376,7 +1388,8 @@ class SpeechEngine {
         }
     }
 
-    async speakRecorded(phrases, text) {
+    // `onFail` runs if a clip can't be played
+    async speakRecorded(phrases, onFail) {
         const run = this.recordedRun;
         const stopped = () => run !== this.recordedRun;
         try {
@@ -1393,7 +1406,7 @@ class SpeechEngine {
             if (stopped()) return; // stopped on purpose, or replaced by a newer call
             console.warn('Recorded voice failed, using another voice instead:', e);
             this.setSpeaking(false);
-            this.speakVoice(text);
+            onFail();
         }
     }
 
@@ -1409,12 +1422,18 @@ class SpeechEngine {
         });
     }
 
-    async speakHelper(text, voice) {
+    async speakHelper(text, voice, backup) {
+        const run = this.recordedRun;
+        const stopped = () => run !== this.recordedRun;
+        const limit = new AbortController();
+        const timer = setTimeout(() => limit.abort(), ONLINE_VOICE_LIMIT);
         try {
             const url = `tts?text=${encodeURIComponent(text)}&rate=${this.rate}&voice=${voice}`;
-            const res = await fetch(url, { cache: 'no-store' });
+            const res = await fetch(url, { cache: 'no-store', signal: limit.signal });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const blob = await res.blob();
+            clearTimeout(timer);
+            if (stopped()) return;
 
             const audio = new Audio(URL.createObjectURL(blob));
             audio.volume = this.volume;
@@ -1426,26 +1445,51 @@ class SpeechEngine {
             this.helperAudio = audio;
             await audio.play();
         } catch (e) {
-            console.warn(`${voice} voice failed, using browser voice instead:`, e);
+            clearTimeout(timer);
+            if (stopped()) return; // stopped on purpose, or replaced by a newer call
+            console.warn(`${voice} voice failed or was too slow, using a backup:`, e);
+            // Osman often answers when Yasmin is slow, and can say names too
+            if (voice === 'yasmin') this.speakHelper(text, 'osman', backup);
+            else this.speakBackup(text, backup);
+        }
+    }
+
+    // No online voice answered: an installed Malay voice, then Indonesian,
+    // then the recordings, and only then a voice in another language.
+    speakBackup(text, backup) {
+        const find = (code) => {
+            const matches = this.voices.filter(v => v.lang.toLowerCase().startsWith(code)
+                && (v.localService !== false || navigator.onLine !== false));
+            return this.voices.indexOf(matches.find(v => v.localService !== false) || matches[0]);
+        };
+        const malay = find('ms');
+        const index = malay !== -1 ? malay : find('id');
+        if (index !== -1) {
+            this.speakBrowser(text, index);
+        } else if (backup) {
+            this.loadClips();
+            this.speakRecorded(backup, () => this.speakBrowser(text));
+        } else {
             this.speakBrowser(text);
         }
     }
 
-    speakBrowser(text) {
+    speakBrowser(text, index = this.selectedVoiceIndex) {
+        this.announcing = true;
         if (!this.speechSynthesis) {
             console.warn('Speech synthesis not available');
             this.setSpeaking(false);
             return;
         }
 
-        if (this.selectedVoiceIndex < 0 || this.selectedVoiceIndex >= this.voices.length) {
+        if (index < 0 || index >= this.voices.length) {
             console.error('Invalid voice selection');
             this.setSpeaking(false);
             return;
         }
 
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.voice = this.voices[this.selectedVoiceIndex];
+        utterance.voice = this.voices[index];
         utterance.volume = this.volume;
         utterance.rate = this.rate;
         utterance.pitch = 1;
@@ -1493,7 +1537,8 @@ class SpeechEngine {
             // same as the first call; the call count is kept on screen.
             const go = this.announceLang === 'en' ? 'please proceed to' : 'sila ke';
             this.speak(where ? `${who}, ${go} ${where}.` : `${who}.`,
-                recordedCall(patientName, ticket, where));
+                recordedCall(patientName, ticket, where),
+                recordedBackup(patientName, ticket, where));
         }, 500);
     }
 

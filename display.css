@@ -210,6 +210,32 @@
 
 :fullscreen .pd-full { display: none; }
 
+/* ---- Shared queue: sound button and lost connection ---- */
+.pd-sound,
+.pd-offline {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--u) * 2);
+    z-index: 5;
+    transform: translateX(-50%);
+    padding: calc(var(--u) * 0.9) calc(var(--u) * 1.8);
+    font-size: calc(var(--u) * 1.6);
+}
+
+.pd-sound { cursor: pointer; }
+
+.pd-offline {
+    bottom: auto;
+    top: calc(var(--u) * 1);
+    margin: 0;
+    padding: calc(var(--u) * 0.4) calc(var(--u) * 1.4);
+    border-radius: 999px;
+    background: #b91c1c;
+    color: #fff;
+    font-size: calc(var(--u) * 1.2);
+    font-weight: 700;
+}
+
 /* A TV or tablet standing upright */
 @media (max-aspect-ratio: 1/1) {
     .pd { --u: min(1.6vw, 1vh); }

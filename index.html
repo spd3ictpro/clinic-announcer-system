@@ -67,6 +67,10 @@
                             <button type="button" data-lang="ms" aria-pressed="false">BM</button>
                         </span>
                     </div>
+                    <button type="button" class="menu-row menu-link" id="menu-staff" title="Change name" data-i18n-title="staffChange" hidden>
+                        <span class="menu-label"><i class="fas fa-user" aria-hidden="true"></i><span id="menu-staff-name"></span></span>
+                        <i class="fas fa-pen menu-chev" aria-hidden="true"></i>
+                    </button>
                     <a href="settings.html" class="menu-row menu-link">
                         <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="settings">Settings</span></span>
                         <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
@@ -75,6 +79,11 @@
             </div>
         </div>
     </header>
+
+    <!-- Shared queue: no connection or no speaker -->
+    <div class="shared-banner" id="shared-banner" role="alert" hidden>
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span></span>
+    </div>
 
     <main class="container workspace">
         <!-- Left column: everything the operator types or presses -->
@@ -149,6 +158,17 @@
         </div>
     </main>
 
+    <!-- Shared queue: who is using this PC -->
+    <dialog class="staff-dialog" id="staff-dialog" aria-labelledby="staff-label">
+        <form>
+            <label id="staff-label" for="staff-name" data-i18n="staffName">Your name</label>
+            <input type="text" id="staff-name" maxlength="20" autocomplete="off" placeholder="e.g. Aina" data-i18n-placeholder="staffNamePh" aria-describedby="staff-hint">
+            <p class="field-note" id="staff-hint" data-i18n="staffNameHint">Other staff see who called a patient. Patients do not see it.</p>
+            <p class="staff-error" id="staff-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary" data-i18n="staffSave">Start</button>
+        </form>
+    </dialog>
+
     <!-- Notifications (screen-reader friendly) -->
     <div id="toast-container" role="status" aria-live="polite"></div>
 
@@ -158,6 +178,7 @@
     </audio>
 
     <script src="config.js"></script>
+    <script src="shared.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

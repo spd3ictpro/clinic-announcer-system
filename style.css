@@ -2195,3 +2195,42 @@ kbd {
 
     .switch, .switch::after { transition: none; }
 }
+
+/* ============================================
+   Shared queue (server.py --shared)
+   ============================================ */
+.shared-banner {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 16px;
+    background: #b91c1c;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+}
+.shared-banner[hidden], .menu-row[hidden] { display: none; }
+#menu-staff { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.staff-tag { color: var(--muted); font-size: var(--fs-sm); }
+.staff-tag.is-serving { color: var(--accent-text); font-weight: 600; }
+.announce-state { margin-top: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.announce-state.is-waiting, .announce-state.is-playing { color: var(--accent-text); }
+.announce-state.is-missed { color: #b91c1c; }
+[data-theme="dark"] .announce-state.is-missed, [data-theme="dark"] .staff-error { color: #fca5a5; }
+.staff-dialog {
+    width: min(360px, calc(100vw - 32px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #fff;
+    color: var(--strong);
+}
+[data-theme="dark"] .staff-dialog { background: #1f2731; }
+.staff-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.staff-dialog form { display: grid; gap: 10px; }
+.staff-dialog label { font-weight: 700; }
+.staff-dialog input:not(:placeholder-shown) { text-transform: uppercase; }
+.staff-error { margin: 0; color: #b91c1c; font-size: var(--fs-sm); }
+.staff-error:empty { display: none; }
+.shared-addresses { margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.1rem; font-weight: 700; user-select: all; }

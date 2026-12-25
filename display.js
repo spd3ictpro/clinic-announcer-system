@@ -2,6 +2,8 @@
 // PATIENT DISPLAY (second screen in the waiting area)
 // Read-only: it follows what the staff page saves in this browser and never
 // writes anything. The staff page makes the sound, so this page is silent.
+// With a shared queue (server.py --shared) it follows the main PC instead, and
+// this is the page that makes the sound.
 // ============================================
 const TEXT = {
     ms: {
@@ -10,7 +12,9 @@ const TEXT = {
         recent: 'Panggilan Terdahulu',
         idleName: 'Sila tunggu nama anda dipanggil',
         idleNumber: 'Sila tunggu nombor anda dipanggil',
-        full: 'Skrin penuh'
+        full: 'Skrin penuh',
+        sound: 'Klik untuk hidupkan bunyi',
+        offline: 'Tiada sambungan ke PC utama'
     },
     en: {
         title: 'Clinic Calling System',
@@ -18,7 +22,9 @@ const TEXT = {
         recent: 'Previous Calls',
         idleName: 'Please wait for your name to be called',
         idleNumber: 'Please wait for your number to be called',
-        full: 'Full screen'
+        full: 'Full screen',
+        sound: 'Click to turn on the sound',
+        offline: 'Not connected to the main PC'
     }
 };
 const RECENT_MAX = 3;
@@ -34,8 +40,34 @@ function read(key) {
     }
 }
 
+// SHARED QUEUE: speaker.html, in a hidden frame, talks to the server and speaks
+const SHARED = !!(window.CLINIC_CONFIG && window.CLINIC_CONFIG.shared);
+let shared = { state: null, connected: false, sound: false };
+
+function startShared() {
+    const frame = document.createElement('iframe');
+    frame.src = 'speaker.html';
+    frame.hidden = true;
+    frame.allow = 'autoplay';
+    document.body.append(frame);
+    window.addEventListener('message', (e) => {
+        if (e.source !== frame.contentWindow) return;
+        shared = e.data;
+        update();
+    });
+    // Browsers allow sound after a click or key press on the page
+    const soundOn = () => frame.contentWindow.postMessage('sound-on', location.origin);
+    document.addEventListener('pointerup', soundOn);
+    document.addEventListener('keydown', soundOn);
+}
+
 function readState() {
-    const queue = read('clinicQueue');
+    const { state } = shared;
+    const queue = state ? {
+        currentlyCalling: state.display.current,
+        calledList: state.display.recent,
+        statsDate: new Date().toLocaleDateString('en-CA') // the server keeps today only
+    } : SHARED ? {} : read('clinicQueue');
     const display = read('clinicDisplaySettings');
     // Same rules as callMode() and showQueueNumber() in script.js
     const mode = ['name', 'number', 'mix'].includes(display.callMode) ? display.callMode : 'number';
@@ -44,6 +76,8 @@ function readState() {
     return {
         // Patients read this screen, so it uses the announcement language
         lang: read('clinicVoiceSettings').announceLang === 'en' ? 'en' : 'ms',
+        needsSound: SHARED && !!state && !shared.sound,
+        offline: SHARED && !!state && !shared.connected,
         mode,
         showNumber: mode !== 'name' || !!display.showQueueNumber,
         showRoom: display.useRoom === true,
@@ -97,6 +131,10 @@ function render() {
     $('pd-recent-label').textContent = text.recent;
     $('pd-idle-text').textContent = s.mode === 'name' ? text.idleName : text.idleNumber;
     $('pd-full-text').textContent = text.full;
+    $('pd-sound').hidden = !s.needsSound;
+    $('pd-sound-text').textContent = text.sound;
+    $('pd-offline').hidden = !s.offline;
+    $('pd-offline').textContent = text.offline;
 
     const p = s.current;
     $('pd-call').hidden = !p;
@@ -185,7 +223,7 @@ function toggleFullscreen() {
 }
 $('pd-full').addEventListener('click', toggleFullscreen);
 document.addEventListener('dblclick', (e) => {
-    if (!e.target.closest('#pd-full')) toggleFullscreen();
+    if (!e.target.closest('#pd-full, #pd-sound')) toggleFullscreen();
 });
 document.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen();
@@ -206,6 +244,7 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', keepAwake);
 
+if (SHARED) startShared();
 update();
 showControls();
 keepAwake();

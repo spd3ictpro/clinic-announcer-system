@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clinic-queue-v106';
+const CACHE_NAME = 'clinic-queue-v107';
 const urlsToCache = [
   './',
   './index.html',
@@ -12,6 +12,8 @@ const urlsToCache = [
   './assets/fontawesome/webfonts/fa-regular-400.woff2',
   './config.js',
   './style.css',
+  './shared.js',
+  './speaker.html',
   './script.js',
   './manifest.json',
   './assets/chimes.mp3',
@@ -63,8 +65,8 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
 
-  // Voice helper endpoints (server.py) are never cached
-  if (url.origin === self.location.origin && /\/tts(\/|$)/.test(url.pathname)) return;
+  // Voice helper and shared queue endpoints (server.py) are never cached
+  if (url.origin === self.location.origin && /\/(tts|api)(\/|$)/.test(url.pathname)) return;
 
   // The app's own files: network first (always up to date), cache when offline
   if (url.origin === self.location.origin) {

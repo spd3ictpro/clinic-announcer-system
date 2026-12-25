@@ -30,7 +30,21 @@
         </div>
     </header>
 
+    <div class="shared-banner" id="shared-banner" role="alert" hidden>
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span data-i18n="notConnected">Not connected to the main PC. Calls cannot be made until it is back.</span>
+    </div>
+
     <main class="container container-narrow settings-stack">
+        <!-- Shared queue (server.py --shared) -->
+        <section class="panel" id="shared-panel" hidden>
+            <div class="panel-head">
+                <h2 data-i18n="sharedTitle">Shared queue</h2>
+            </div>
+            <p class="field-note" data-i18n="sharedIntro">Several staff PCs share this queue. The settings on this page apply to all of them.</p>
+            <p class="field-note" id="shared-address"></p>
+            <ul class="shared-addresses" id="shared-addresses"></ul>
+        </section>
+
         <!-- Display -->
         <section class="panel">
             <div class="panel-head">
@@ -224,7 +238,7 @@
             <div class="setting-row">
                 <div class="setting-text">
                     <strong class="setting-title" data-i18n="resetData">Reset patient data</strong>
-                    <p class="field-note" data-i18n="resetDataHint">Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.</p>
+                    <p class="field-note" id="reset-hint" data-i18n="resetDataHint">Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.</p>
                 </div>
                 <button type="button" id="reset-data" class="btn btn-secondary btn-danger-outline" data-i18n="resetDataButton">Reset</button>
             </div>
@@ -238,6 +252,7 @@
     </audio>
 
     <script src="config.js"></script>
+    <script src="shared.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -18,6 +18,10 @@
 .PARAMETER NoShortcuts  Do not create shortcuts (used for testing).
 .PARAMETER ShortcutDir  Put the shortcut(s) in this folder instead of Desktop/Start Menu (used for testing).
 .PARAMETER Autostart    Also start the app when Windows starts.
+.PARAMETER Mode         Single: this PC only, runs from files. Shared: this is the main PC that holds one queue
+                        for several staff PCs. Asked when left out; an update keeps what was installed.
+.PARAMETER Port         Shared: the port the other PCs connect to (default 8080).
+.PARAMETER NoFirewall   Shared: do not add the Windows Firewall rule (used for testing).
 .PARAMETER Update       Same as a normal install; only changes the wording of the summary.
 #>
 [CmdletBinding()]
@@ -28,6 +32,9 @@ param(
     [switch]$NoShortcuts,
     [string]$ShortcutDir,
     [switch]$Autostart,
+    [ValidateSet('Single', 'Shared')][string]$Mode,
+    [int]$Port,
+    [switch]$NoFirewall,
     [switch]$Update
 )
 
@@ -42,6 +49,17 @@ $DataRoot  = Join-Path $env:LOCALAPPDATA 'ClinicCalling'
 $ProfileDir = Join-Path $DataRoot 'profile'
 if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\ClinicCalling' }
 $LogFile   = Join-Path $DataRoot 'install.log'
+
+# Shared queue: a small copy of Python from python.org runs server.py
+$PyName     = 'python-3.13.14-embed-amd64'
+$PyUrl      = "https://www.python.org/ftp/python/3.13.14/$PyName.zip"
+$PySha256   = '90b4e5b9898b72d744650524bff92377c367f44bd5fbd09e3148656c080ad907'
+$PyDir      = Join-Path $InstallDir 'python'
+$ServerDir  = Join-Path $DataRoot 'server'             # the queue database
+$ServerInfo = Join-Path $InstallDir 'server.json'      # only there when installed as Shared
+$RuleName   = 'Clinic Calling System (shared queue)'
+$ServerLnk  = 'Clinic Calling Server.lnk'
+$DisplayLnk = 'Clinic Patient Display.lnk'
 
 New-Item -ItemType Directory -Force -Path $DataRoot | Out-Null
 function Log([string]$m) {
@@ -109,9 +127,87 @@ function New-AppShortcut([string]$lnk, [string]$target, [string]$arguments, [str
     $s.Save()
 }
 
+# Only the server this installer started: the Python inside the app folder
+function Stop-ClinicServer {
+    $exe = Join-Path $PyDir 'pythonw.exe'
+    $running = @(Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe'" | Where-Object { $_.ExecutablePath -eq $exe })
+    foreach ($p in $running) {
+        Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+        Wait-Process -Id $p.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+    }
+}
+
+function Test-PortInUse([int]$p) {
+    return [bool](Get-NetTCPConnection -State Listen -LocalPort $p -ErrorAction SilentlyContinue)
+}
+
+function Install-Python([string]$source) {
+    if ((Test-Path (Join-Path $PyDir 'pythonw.exe')) -and (Test-Path (Join-Path $PyDir "$PyName.txt"))) { return }
+    # For a PC without internet: put the ZIP from python.org in the deploy folder
+    $zip = @((Join-Path $source "deploy\$PyName.zip"), (Join-Path $PSScriptRoot "$PyName.zip")) |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    $downloaded = $null
+    if (-not $zip) {
+        Log 'Downloading Python for the shared queue (11 MB, once)...'
+        $downloaded = Join-Path ([IO.Path]::GetTempPath()) ("$PyName-" + [guid]::NewGuid().ToString('N') + '.zip')
+        try { Invoke-WebRequest -Uri $PyUrl -OutFile $downloaded -UseBasicParsing }
+        catch {
+            Log "Download failed: $($_.Exception.Message)"
+            throw "Could not download Python. Connect to the internet, or download $PyUrl on another PC and put it in the deploy folder."
+        }
+        $zip = $downloaded
+    }
+    try {
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $PySha256) { throw "The Python download is damaged or not the expected file: $zip" }
+        if (Test-Path $PyDir) { Remove-Item -Recurse -Force $PyDir }
+        Expand-Archive -Path $zip -DestinationPath $PyDir -Force
+        Set-Content -Path (Join-Path $PyDir "$PyName.txt") -Value $PyUrl
+    } finally {
+        if ($downloaded) { Remove-Item -Force -ErrorAction SilentlyContinue $downloaded }
+    }
+}
+
+# Lets the PCs on the same network reach the server. Needs administrator rights, so Windows asks.
+function Add-ServerFirewallRule([int]$p) {
+    $exe = Join-Path $PyDir 'pythonw.exe'
+    $rule = Get-NetFirewallRule -DisplayName $RuleName -ErrorAction SilentlyContinue
+    if ($rule -and ($rule | Get-NetFirewallPortFilter).LocalPort -eq "$p" -and ($rule | Get-NetFirewallApplicationFilter).Program -eq $exe) { return $true }
+    $q = { param($s) "'" + $s.Replace("'", "''") + "'" }
+    $command = "Remove-NetFirewallRule -DisplayName $(& $q $RuleName) -ErrorAction SilentlyContinue; " +
+        "New-NetFirewallRule -DisplayName $(& $q $RuleName) -Direction Inbound -Action Allow -Protocol TCP -LocalPort $p " +
+        "-Program $(& $q $exe) -Profile Private,Domain -RemoteAddress LocalSubnet -ErrorAction Stop"
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
+    Write-Host 'Windows will ask for permission to let the other staff PCs connect. Choose Yes.' -ForegroundColor Yellow
+    try {
+        $admin = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-EncodedCommand', $encoded
+        return ($admin.ExitCode -eq 0)
+    } catch { return $false }
+}
+
 Write-Host ''
-Write-Host "== $AppName - offline install ==" -ForegroundColor Cyan
+Write-Host "== $AppName - install ==" -ForegroundColor Cyan
 Log "Install started (FromGitHub=$FromGitHub, InstallDir=$InstallDir)"
+
+# ---- 0. This PC only, or the main PC of a shared queue ----
+$installed = $null
+if (Test-Path $ServerInfo) { $installed = Get-Content -Raw $ServerInfo | ConvertFrom-Json }
+if (-not $Mode) {
+    $choice = $(if ($installed) { 'Shared' } else { 'Single' })
+    if (-not $Update) {
+        Write-Host ''
+        Write-Host '  1  This PC only (works without internet)'
+        Write-Host '  2  Main PC for several staff PCs (shared queue on the clinic network)'
+        Write-Host ''
+        $default = $(if ($installed) { '2' } else { '1' })
+        try { $answer = Read-Host "Choose 1 or 2 (Enter = $default)" } catch { $answer = '' }
+        if (-not $answer) { $answer = $default }
+        $choice = $(if ($answer.Trim() -eq '2') { 'Shared' } else { 'Single' })
+    }
+    $Mode = $choice
+}
+$shared = $Mode -eq 'Shared'
+if (-not $Port) { $Port = $(if ($installed) { [int]$installed.port } else { 8080 }) }
+Log "Mode: $Mode"
 
 # ---- 1. Find the app files ----
 $tempDir = $null
@@ -139,7 +235,12 @@ if (-not $srcDir) {
 Log "Using app files from: $srcDir"
 
 # ---- 2. Copy the app (only the files the app needs) ----
-$files = 'index.html', 'settings.html', 'display.html', 'style.css', 'display.css', 'script.js', 'display.js', 'sw.js', 'manifest.json'
+$files = 'index.html', 'settings.html', 'display.html', 'style.css', 'display.css', 'shared.js', 'script.js', 'display.js', 'speaker.html', 'sw.js', 'manifest.json'
+if ($shared) { $files += 'server.py', 'shared.py' }
+Stop-ClinicServer
+if ($shared -and (Test-PortInUse $Port)) {
+    throw "Port $Port is used by another program on this PC. Close it (for example start.bat), or install again with -Port 8090."
+}
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 foreach ($f in $files) {
     $from = Join-Path $srcDir $f
@@ -160,6 +261,28 @@ Set-Content -Path (Join-Path $InstallDir 'version.txt') -Encoding UTF8 -Value ("
 Get-ChildItem -Path $InstallDir -Recurse -File | ForEach-Object { try { Unblock-File -Path $_.FullName } catch { } }
 Log "Copied the app to: $InstallDir"
 
+# ---- Shared queue: Python, permission for the other PCs, then start the server ----
+$serverExe  = Join-Path $PyDir 'pythonw.exe'
+$serverArgs = '"{0}" --shared --port {1} --data "{2}"' -f (Join-Path $InstallDir 'server.py'), $Port, $ServerDir
+$firewallOk = $true
+$addresses = @()
+if ($shared) {
+    Install-Python $srcDir
+    Set-Content -Path $ServerInfo -Encoding UTF8 -Value (ConvertTo-Json @{ port = $Port })
+    if (-not $NoFirewall) { $firewallOk = Add-ServerFirewallRule $Port }
+    Start-Process -FilePath $serverExe -ArgumentList $serverArgs -WorkingDirectory $InstallDir
+    $up = $false
+    foreach ($i in 1..40) {
+        try { $addresses = @((Invoke-RestMethod "http://127.0.0.1:$Port/api/info" -TimeoutSec 2).addresses); $up = $true; break }
+        catch { Start-Sleep -Milliseconds 250 }
+    }
+    if (-not $up) { throw "The shared queue did not start. Details: $(Join-Path $ServerDir 'server.log')" }
+    Log "Shared queue started on port $Port"
+} else {
+    foreach ($f in 'server.py', 'shared.py', 'server.json') { Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $InstallDir $f) }
+    if (Test-Path $PyDir) { Remove-Item -Recurse -Force $PyDir }
+}
+
 # ---- 3. Shortcuts ----
 $browser = $null
 if (-not $NoShortcuts) {
@@ -175,8 +298,12 @@ if (-not $NoShortcuts) {
     $icoPath = Join-Path $assetsTo 'clinic.ico'
     try { New-IconFromPng (Join-Path $assetsTo 'icon.png') $icoPath } catch { $icoPath = $null }
 
-    $appUri = ([Uri](Join-Path $InstallDir 'index.html')).AbsoluteUri
-    $shortcutArgs = '--app={0} --user-data-dir="{1}" --no-first-run --no-default-browser-check' -f $appUri, $ProfileDir
+    $appUri = $(if ($shared) { "http://localhost:$Port/" } else { ([Uri](Join-Path $InstallDir 'index.html')).AbsoluteUri })
+    $browserArgs = '--app={0} --user-data-dir="{1}" --no-first-run --no-default-browser-check'
+    # The patient display may speak without a click first. Both shortcuts share one browser, so both need it.
+    if ($shared) { $browserArgs += ' --autoplay-policy=no-user-gesture-required' }
+    $displayArgs = $browserArgs -f "http://localhost:$Port/display.html", $ProfileDir
+    $shortcutArgs = $browserArgs -f $appUri, $ProfileDir
     $name = "$AppName.lnk"
 
     if ($ShortcutDir) {
@@ -193,6 +320,19 @@ if (-not $NoShortcuts) {
         New-AppShortcut $lnk $browser $shortcutArgs $icoPath $InstallDir
         Log "Shortcut: $lnk"
     }
+
+    # Shared queue: the display on the Desktop, and the server when Windows starts
+    if ($ShortcutDir) { $displayTo = $startTo = $ShortcutDir }
+    else { $displayTo = [Environment]::GetFolderPath('Desktop'); $startTo = [Environment]::GetFolderPath('Startup') }
+    $displayLink = Join-Path $displayTo $DisplayLnk
+    $serverLink = Join-Path $startTo $ServerLnk
+    if ($shared) {
+        New-AppShortcut $displayLink $browser $displayArgs $icoPath $InstallDir
+        New-AppShortcut $serverLink $serverExe $serverArgs $icoPath $InstallDir
+        Log "Shortcuts: $displayLink, $serverLink"
+    } else {
+        Remove-Item -Force -ErrorAction SilentlyContinue $displayLink, $serverLink
+    }
 }
 
 if ($tempDir) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempDir }
@@ -200,8 +340,25 @@ if ($tempDir) { Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $tempD
 Write-Host ''
 Write-Host ($(if ($Update) { 'Updated.' } else { 'Installed.' })) -ForegroundColor Green
 Write-Host "  App folder : $InstallDir"
-Write-Host "  Your data  : $ProfileDir (kept when you update)"
+Write-Host "  Your data  : $(if ($shared) { $ServerDir } else { $ProfileDir }) (kept when you update)"
 Write-Host "  Open it from the '$AppName' shortcut on the Desktop or Start Menu."
+if ($shared) {
+    Write-Host ''
+    Write-Host 'Shared queue' -ForegroundColor Cyan
+    Write-Host "  1. On this PC, open 'Clinic Patient Display' and drag it to the TV. It makes the sound."
+    Write-Host '  2. On the other staff PCs, open this address in Chrome:'
+    foreach ($a in $addresses) { Write-Host "       $a" -ForegroundColor Green }
+    Write-Host '  Keep this PC on and signed in. Ask your IT to give it a fixed network address.'
+    Write-Host '  There is no password: use the staff network only, not the patient Wi-Fi.'
+    if (-not $firewallOk) {
+        Write-Host '  The firewall permission was not given, so other PCs cannot connect. Run this installer again and choose Yes.' -ForegroundColor Red
+        Log 'Firewall rule not added'
+    }
+    if (@(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object { $_.NetworkCategory -eq 'Public' }).Count) {
+        Write-Host '  Windows treats this network as Public, which blocks the other PCs. If this is the staff network, set it' -ForegroundColor Red
+        Write-Host '  to Private: Windows Settings > Network & internet > (your network) > Private network.' -ForegroundColor Red
+    }
+}
 Write-Host ''
 Write-Host 'Voice: queue numbers and common rooms use the recorded Malay voice, included in the app.' -ForegroundColor Yellow
 Write-Host '  To announce patient names, add the Malay voice once (Windows Settings > Time & language >'

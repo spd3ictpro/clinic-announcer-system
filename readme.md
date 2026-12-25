@@ -19,6 +19,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
+- **Shared queue (optional)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-staff-pcs).
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.
 - **Look and feel**: Liquid-glass interface in light and dark themes, English and Malay interface, responsive from phone to desktop.
@@ -50,14 +51,37 @@ The gear menu also switches the light/dark theme and the interface language.
 2. Press the screen button next to the gear. A new window opens.
 3. Drag it onto the TV, then double-click it (or press F) for full screen. Esc leaves full screen.
 
+- This describes a single PC. With a [shared queue](#shared-queue-several-staff-pcs) the display works on any PC and makes the sound itself.
 - It follows the staff page in the same browser on the same PC. It does not work on a separate computer or a smart TV's own browser.
 - It is silent: the chime and voice come from the staff page, so keep that open.
 - It uses the announcement language and the app's light or dark theme.
 - It shows what the chosen way of calling uses. For privacy, **Number only** keeps names off the screen.
 
+## Shared queue (several staff PCs)
+
+One **main PC** holds the queue. The other PCs open it in Chrome over the clinic network, with nothing to install and no internet needed.
+
+**Set up**
+1. On the main PC, run `deploy\install.bat` and choose **2**. Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect. The first install downloads a small copy of Python (11 MB) from python.org. For a PC without internet, put `python-3.13.14-embed-amd64.zip` from python.org in the `deploy` folder first.
+2. Open **Clinic Patient Display** on the PC with the speaker and TV. It shows and speaks every call.
+3. On the other PCs, open the address the installer shows, such as `http://192.168.1.10:8080/` (also in Settings), and enter a staff name.
+
+The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change. To try it without installing, run `start-shared.bat` (needs Python, and Windows may ask to allow it).
+
+**How it works**
+- Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
+- Each staff member has their own current patient. Recall, Arrived and No response only affect that patient. Called Today is shared and shows who called.
+- A number can be called once a day across all PCs. A patient another staff member is still serving can't be recalled, unless that person has closed the page.
+- The display keeps the last announced number until the next one.
+- Settings apply to every PC.
+- Without a connection to the main PC, or without a display that has its sound on, calls are refused and a red bar says why.
+- If the display is opened in an ordinary browser window, click it once to allow sound. A display on another PC than the main one can't stop that PC from going to sleep; change that in Windows.
+
+**Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the main PC and are deleted when the next day starts.
+
 ## Offline installation (Windows)
 
-For a clinic PC with no internet. The app runs straight from files (no server, no Python). Numbers and common rooms use the recorded Yasmin voice; names use the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
+For a clinic PC with no internet (choose **1** when the installer asks). The app runs straight from files (no server, no Python). Numbers and common rooms use the recorded Yasmin voice; names use the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
 
 Three ways to get it (also on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html)):
 
@@ -73,7 +97,7 @@ Notes:
 - Windows may warn about downloaded scripts: choose **More info → Run anyway**. The scripts are plain text. SHA-256 hashes are in `deploy/hashes.json` (regenerate with `deploy\make-hashes.ps1`).
 - **Malay voice for names:** the recorded voice can't say names. Windows provides only one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the offline install.
 - **Updating:** run `deploy\update.bat` (internet needed). **Removing:** `deploy\uninstall.bat`.
-- **Data** is kept per PC in `%LOCALAPPDATA%\ClinicCalling\profile` (a separate Chrome profile, so clearing normal browsing data does not delete it). There is no automatic update or sync between PCs.
+- **Data** is kept per PC in `%LOCALAPPDATA%\ClinicCalling\profile` (a separate Chrome profile, so clearing normal browsing data does not delete it). There is no automatic update, and no sync between PCs unless you install the shared queue.
 
 ## Running locally with the Malay voices (Windows)
 
@@ -83,6 +107,7 @@ If you would rather use voices already on the PC, Settings has an installer guid
 
 ## Data and privacy
 
+- This is for a single PC. For the shared queue, see [above](#shared-queue-several-staff-pcs).
 - Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. There is no database or account.
 - Data does not sync between computers or browsers, and Called Today is cleared automatically each new day.
 - Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** when needed.

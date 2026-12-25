@@ -169,7 +169,35 @@ const I18N = {
         compatTitle: 'Browser Compatibility Notice:',
         noSpeech: 'Your browser does not support voice announcements. The app will work without voice features.',
         noStorage: 'Your browser does not support saving data. Queue data will not persist.',
-        voiceUnsupported: 'Voice synthesis is not supported in your browser.'
+        voiceUnsupported: 'Voice synthesis is not supported in your browser.',
+        // Shared queue
+        staffName: 'Your name',
+        staffNameHint: 'Other staff see who called a patient. Patients do not see it.',
+        staffNamePh: 'e.g. Aina',
+        staffSave: 'Start',
+        staffChange: 'Change name',
+        staffInUse: 'This name is in use on another PC. Choose a different one.',
+        notConnected: 'Not connected to the main PC. Calls cannot be made until it is back.',
+        noSpeaker: 'No speaker. Open the patient display on the PC with the speaker and turn on its sound.',
+        numberTakenBy: 'Queue number {n} was already called by {staff}',
+        servedBy: 'With {staff}',
+        servedByToast: '{staff} is still serving this patient',
+        calledBy: 'By {staff}',
+        stillAnnouncing: 'This patient is still waiting to be announced',
+        notYours: 'This patient is no longer with you',
+        requestFailed: 'That did not work. Please try again.',
+        announceWaiting: 'Waiting to announce',
+        announceWaitingBehind: 'Waiting to announce ({n} before this)',
+        announcePlaying: 'Announcing now',
+        announceDone: 'Announced',
+        announceMissed: 'Not announced. Recall the patient.',
+        sharedTitle: 'Shared queue',
+        sharedIntro: 'Several staff PCs share this queue. The settings on this page apply to all of them.',
+        sharedAddress: 'On the other staff PCs, open this address in Chrome:',
+        sharedNoAddress: 'This PC is not on a network, so other PCs cannot connect.',
+        cooldownHintShared: 'Shortest time from the start of one announcement to the next. Calls made meanwhile wait their turn. 0 to 60 seconds.',
+        resetDataHintShared: "Clears every staff member's patients, Called Today, today's counts and queue numbers on the main PC. Settings are kept.",
+        resetConfirmShared: 'Clear all patient data for every staff PC?'
     },
     ms: {
         title: 'Sistem Panggilan Klinik',
@@ -338,7 +366,35 @@ const I18N = {
         compatTitle: 'Notis Keserasian Pelayar:',
         noSpeech: 'Pelayar anda tidak menyokong pengumuman suara. Aplikasi masih berfungsi tanpa suara.',
         noStorage: 'Pelayar anda tidak menyokong penyimpanan data. Data giliran tidak akan disimpan.',
-        voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.'
+        voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.',
+        // Shared queue
+        staffName: 'Nama anda',
+        staffNameHint: 'Kakitangan lain melihat siapa yang memanggil pesakit. Pesakit tidak melihatnya.',
+        staffNamePh: 'cth. Aina',
+        staffSave: 'Mula',
+        staffChange: 'Tukar nama',
+        staffInUse: 'Nama ini sedang digunakan pada PC lain. Pilih nama lain.',
+        notConnected: 'Tiada sambungan ke PC utama. Panggilan tidak boleh dibuat sehingga ia pulih.',
+        noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC yang ada pembesar suara dan hidupkan bunyinya.',
+        numberTakenBy: 'Nombor giliran {n} sudah dipanggil oleh {staff}',
+        servedBy: 'Bersama {staff}',
+        servedByToast: '{staff} masih melayan pesakit ini',
+        calledBy: 'Oleh {staff}',
+        stillAnnouncing: 'Pesakit ini masih menunggu untuk diumumkan',
+        notYours: 'Pesakit ini tidak lagi bersama anda',
+        requestFailed: 'Tidak berjaya. Sila cuba lagi.',
+        announceWaiting: 'Menunggu untuk diumumkan',
+        announceWaitingBehind: 'Menunggu untuk diumumkan ({n} sebelum ini)',
+        announcePlaying: 'Sedang diumumkan',
+        announceDone: 'Sudah diumumkan',
+        announceMissed: 'Tidak diumumkan. Panggil semula pesakit.',
+        sharedTitle: 'Giliran dikongsi',
+        sharedIntro: 'Beberapa PC kakitangan berkongsi giliran ini. Tetapan di halaman ini digunakan untuk semuanya.',
+        sharedAddress: 'Pada PC kakitangan lain, buka alamat ini dalam Chrome:',
+        sharedNoAddress: 'PC ini tiada rangkaian, jadi PC lain tidak boleh bersambung.',
+        cooldownHintShared: 'Masa terpendek dari permulaan satu pengumuman ke pengumuman seterusnya. Panggilan lain menunggu giliran. 0 hingga 60 saat.',
+        resetDataHintShared: 'Memadam pesakit semua kakitangan, Dipanggil Hari Ini, kiraan dan nombor giliran hari ini pada PC utama. Tetapan dikekalkan.',
+        resetConfirmShared: 'Padam semua data pesakit untuk semua PC kakitangan?'
     }
 };
 
@@ -533,9 +589,15 @@ class QueueManager {
         this.saveToStorage();
     }
 
-    addPatient(name, counter, number = '') {
-        this.rolloverIfNewDay();
+    markField(el, select = false) {
+        el.classList.add('input-error');
+        el.setAttribute('aria-invalid', 'true');
+        el.focus();
+        if (select) el.select();
+    }
 
+    // What staff typed, checked, or null with the missing fields marked
+    readEntry(name, counter, number) {
         const nameEl = document.getElementById('patient-name');
         const counterEl = document.getElementById('counter-name');
         const cleanName = !useName() ? '' : name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
@@ -562,16 +624,23 @@ class QueueManager {
                 : only === nameEl ? 'needName'
                 : only === counterEl ? 'needRoom'
                 : missing.includes(numberEl) ? 'needFields' : 'needBoth'), 'error');
-            return false;
+            return null;
         }
+        return { ticket, name: cleanName, counter: cleanCounter };
+    }
+
+    addPatient(name, counter, number = '') {
+        this.rolloverIfNewDay();
+
+        const entry = this.readEntry(name, counter, number);
+        if (!entry) return false;
+        const { ticket } = entry;
+        const manualNumber = showQueueNumber();
 
         if (manualNumber) {
             const used = [this.currentlyCalling, ...this.calledList].some(p => p && p.ticket === ticket);
             if (used) {
-                numberEl.classList.add('input-error');
-                numberEl.setAttribute('aria-invalid', 'true');
-                numberEl.focus();
-                numberEl.select();
+                this.markField(document.getElementById('queue-number'), true);
                 this.showNotification(t('numberTaken', { n: formatTicket(ticket) }), 'error');
                 return false;
             }
@@ -580,8 +649,8 @@ class QueueManager {
         const patient = {
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             ticket: manualNumber ? ticket : ++this.ticketCounter,
-            name: cleanName,
-            counter: cleanCounter,
+            name: entry.name,
+            counter: entry.counter,
             addedTime: new Date().toLocaleTimeString(),
             callCount: 0
         };
@@ -790,12 +859,13 @@ class QueueManager {
                         <div class="queue-meta">
                             ${room ? `<span class="room-tag counter-name"><i class="fas fa-door-open" aria-hidden="true"></i> ${escapeHtml(room)}</span>` : ''}
                             <span class="queue-time">${escapeHtml(t('calledAt', { time: patient.lastCalledTime || '' }))}${calls > 1 ? ' &middot; ' + escapeHtml(t('calledTimes', { n: calls })) : ''}</span>
+                            ${patient.staff ? `<span class="staff-tag${patient.serving ? ' is-serving' : ''}">${escapeHtml(t(patient.serving ? 'servedBy' : 'calledBy', { staff: patient.staff }))}</span>` : ''}
                             ${patient.noResponse ? `<span class="cna-tag" title="${escapeHtml(t('cnaTitle'))}"><i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('cnaTag'))}</span>` : ''}
                             ${patient.arrived ? `<span class="arrived-tag"><i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrivedTag'))}</span>` : ''}
                         </div>
                     </div>
                     <div class="queue-actions">
-                        <button class="icon-btn call-btn recall-btn" title="${escapeHtml(t('recallThis'))}" aria-label="${escapeHtml(t('recallThis'))}: ${name}">
+                        <button class="icon-btn call-btn recall-btn"${patient.serving || patient.busy ? ' data-blocked' : ''} title="${escapeHtml(t('recallThis'))}" aria-label="${escapeHtml(t('recallThis'))}: ${name}">
                             <i class="fas fa-redo" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -830,11 +900,12 @@ class QueueManager {
                     </div>` : ''}
                 </div>
                 <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
+                ${SHARED ? `<div class="announce-state is-${escapeHtml(p.announce)}">${escapeHtml(this.announceText(p))}</div>` : ''}
                 <div class="calling-controls">
                     <button id="patient-arrived" class="btn btn-success btn-arrived" aria-keyshortcuts="F4">
                         <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))} <kbd aria-hidden="true">F4</kbd>
                     </button>
-                    <button id="recall-patient" class="btn btn-secondary" aria-keyshortcuts="F2">
+                    <button id="recall-patient" class="btn btn-secondary"${p.busy ? ' data-blocked' : ''} aria-keyshortcuts="F2">
                         <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
                     </button>
                     <button id="no-response" class="btn btn-secondary btn-no-response" aria-keyshortcuts="F8">
@@ -858,6 +929,169 @@ class QueueManager {
         callCooldown.render();
     }
 }
+
+// Several staff PCs, one queue (server.py --shared). The server holds the
+// data; this shows it from the side of the staff member using this PC.
+class SharedQueueManager extends QueueManager {
+    loadFromStorage() { }
+    saveToStorage() { }
+    rolloverIfNewDay() { }
+
+    // Copy the server's state into what updateUI() draws
+    show(state, connected) {
+        const staff = sharedLink.staff();
+        const online = new Set(state ? state.online.map(o => o.staff) : []);
+        const calls = (state ? state.calls : []).map(c => {
+            const mine = c.staff === staff;
+            const busy = c.announce === 'waiting' || c.announce === 'playing';
+            const serving = c.status === 'current' && !mine && online.has(c.staff);
+            return {
+                ...c,
+                lastCalledTime: new Date(c.lastCalled).toLocaleTimeString(),
+                arrived: c.status === 'arrived',
+                noResponse: c.status === 'cna',
+                mine, busy, serving,
+                ahead: state.waiting.indexOf(c.id)
+            };
+        });
+        this.currentlyCalling = calls.find(c => c.mine && c.status === 'current') || null;
+        this.calledList = calls.filter(c => c !== this.currentlyCalling);
+        this.totalCalled = state ? state.totals.called : 0;
+        this.totalRecalls = state ? state.totals.recalls : 0;
+
+        const banner = document.getElementById('shared-banner');
+        const problem = !connected ? 'notConnected' : !state.ready ? 'noSpeaker' : '';
+        banner.hidden = !problem;
+        if (problem) {
+            const text = banner.querySelector('span');
+            text.dataset.i18n = problem;
+            text.textContent = t(problem);
+        }
+
+        // Redrawing takes the focus away from a button that is being used
+        const focused = document.activeElement && document.activeElement.closest('#calling-display button');
+        this.updateUI();
+        const again = focused && document.getElementById(focused.id);
+        if (again) again.focus();
+    }
+
+    async send(action, body) {
+        if (this.sending) return false;
+        this.sending = true;
+        try {
+            await sharedLink.post(action, { staff: sharedLink.staff(), ...body });
+            return true;
+        } catch (e) {
+            const { error, staff, number } = e.info;
+            const messages = {
+                offline: 'notConnected', no_speaker: 'noSpeaker', number_taken: 'numberTakenBy',
+                served_by: 'servedByToast', still_announcing: 'stillAnnouncing', not_yours: 'notYours'
+            };
+            this.showNotification(t(messages[error] || 'requestFailed',
+                { staff, n: number ? formatTicket(number) : '' }), 'error', null, 5000);
+            if (error === 'number_taken') this.markField(document.getElementById('queue-number'), true);
+            return false;
+        } finally {
+            this.sending = false;
+        }
+    }
+
+    async addPatient(name, counter, number = '') {
+        const entry = this.readEntry(name, counter, number);
+        if (!entry) return null;
+        const called = await this.send('call', {
+            name: entry.name, counter: entry.counter, number: showQueueNumber() ? entry.ticket : null
+        });
+        if (!called) return null;
+        this.showNotification(t('nowCallingPlain', { name: this.currentlyCalling ? patientLabel(this.currentlyCalling) : '' }), 'success');
+        return this.currentlyCalling || entry;
+    }
+
+    async recall(patient) {
+        if (!patient) return;
+        if (await this.send('recall', { id: patient.id })) {
+            this.showNotification(t('recalling', { name: patientLabel(patient), n: patient.callCount + 1 }), 'warning');
+        }
+    }
+
+    async finish(outcome) {
+        const patient = this.currentlyCalling;
+        if (patient && await this.send('outcome', { id: patient.id, outcome })) {
+            this.showNotification(t(outcome === 'cna' ? 'markedCna' : 'markedArrived',
+                { name: patientLabel(patient), n: patient.callCount }), outcome === 'cna' ? 'warning' : 'success');
+        }
+    }
+
+    bindEvents() {
+        document.getElementById('called-list').addEventListener('click', (e) => {
+            const item = e.target.closest('.queue-item');
+            if (!item || !e.target.closest('.recall-btn')) return;
+            this.recall(this.calledList.find(p => String(p.id) === item.dataset.id));
+            this.focusEntry(e);
+        });
+        document.getElementById('calling-display').addEventListener('click', (e) => {
+            if (e.target.closest('#recall-patient')) this.recall(this.currentlyCalling);
+            else if (e.target.closest('#no-response')) this.finish('cna');
+            else if (e.target.closest('#patient-arrived')) this.finish('arrived');
+            else return;
+            this.focusEntry(e);
+        });
+    }
+
+    // Has this patient's call been heard yet?
+    announceText(p) {
+        if (p.announce === 'waiting') {
+            return p.ahead > 0 ? t('announceWaitingBehind', { n: p.ahead }) : t('announceWaiting');
+        }
+        return t({ playing: 'announcePlaying', missed: 'announceMissed' }[p.announce] || 'announceDone');
+    }
+}
+
+// Speaks the waiting announcements one after another (speaker.html)
+const announcer = {
+    running: false,
+    lastStart: -Infinity,
+
+    async run() {
+        if (this.running) return;
+        this.running = true;
+        try {
+            for (;;) {
+                const gap = this.lastStart + cooldownSeconds() * 1000 - performance.now();
+                if (gap > 0) await new Promise(resolve => setTimeout(resolve, gap));
+
+                const { state, connected, page } = sharedLink;
+                const next = state && state.next;
+                if (!next || !connected || state.speaker !== page) return;
+                try {
+                    await sharedLink.post('announce', { page, id: next.id, event: 'start' });
+                } catch (e) {
+                    return; // the next update from the server tries again
+                }
+                this.lastStart = performance.now();
+                const quiet = speechEngine.whenQuiet();
+                speechEngine.callPatient(next.name, next.counter, next.ticket);
+                await quiet;
+                await this.finished(page, next.id);
+                await new Promise(resolve => setTimeout(resolve, 600));
+            }
+        } finally {
+            this.running = false;
+        }
+    },
+
+    // The server must know, or the call would stay "Announcing now"
+    async finished(page, id) {
+        for (;;) {
+            try {
+                return await sharedLink.post('announce', { page, id, event: 'done' });
+            } catch (e) {
+                if (e.info.error !== 'offline') return undefined;
+                await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+        }
+    }
+};
 
 // ============================================
 // CALL COOLDOWN: after any call, new calls and recalls wait
@@ -899,7 +1133,7 @@ const callCooldown = {
         const active = this.active();
         if (!active) clearInterval(this.timer);
         document.querySelectorAll('#add-patient, #recall-patient, .recall-btn').forEach(btn => {
-            btn.disabled = active;
+            btn.disabled = active || 'blocked' in btn.dataset;
         });
         document.querySelectorAll('#add-patient, #recall-patient').forEach(btn => {
             btn.classList.toggle('cooling', active);
@@ -1010,7 +1244,7 @@ class SpeechEngine {
         if (!this.settings.recordedMoved) {
             this.settings.voice = RECORDED_OPTION;
             this.settings.recordedMoved = true;
-            this.saveSettings();
+            this.saveSettings(false);
         }
 
         this.init();
@@ -1024,18 +1258,31 @@ class SpeechEngine {
         }
     }
 
-    saveSettings() {
+    saveSettings(share = true) {
+        const saved = {
+            voice: this.settings.voice,
+            voiceEn: this.settings.voiceEn,
+            recordedMoved: this.settings.recordedMoved,
+            announceLang: this.announceLang,
+            volume: this.volume,
+            chimeVolume: this.chimeVolume,
+            rate: this.rate
+        };
         try {
-            localStorage.setItem('clinicVoiceSettings', JSON.stringify({
-                voice: this.settings.voice,
-                voiceEn: this.settings.voiceEn,
-                recordedMoved: this.settings.recordedMoved,
-                announceLang: this.announceLang,
-                volume: this.volume,
-                chimeVolume: this.chimeVolume,
-                rate: this.rate
-            }));
+            localStorage.setItem('clinicVoiceSettings', JSON.stringify(saved));
         } catch (e) { /* storage unavailable */ }
+        if (share) shareSettings('voice', saved);
+    }
+
+    // Shared queue: another PC changed the voice settings
+    reloadSettings() {
+        this.settings = this.loadSettings();
+        const number = (value, normal) => typeof value === 'number' ? value : normal;
+        this.announceLang = this.settings.announceLang === 'en' ? 'en' : 'ms';
+        this.volume = number(this.settings.volume, 1);
+        this.rate = number(this.settings.rate, 1);
+        this.chimeVolume = number(this.settings.chimeVolume, 0.5);
+        this.loadVoices();
     }
 
     voiceKey(voice) {
@@ -1351,6 +1598,21 @@ class SpeechEngine {
         this.announcing = on;
         const card = document.getElementById('currently-calling');
         if (card) card.classList.toggle('speaking', on);
+        // Stopping one voice to start another is not the end of the call
+        if (!on && this.onQuiet) queueMicrotask(() => { if (!this.announcing && this.onQuiet) this.onQuiet(); });
+    }
+
+    // Resolves when the call that starts now has been spoken
+    whenQuiet() {
+        return new Promise(resolve => {
+            const done = () => {
+                clearTimeout(timer);
+                this.onQuiet = null;
+                resolve();
+            };
+            const timer = setTimeout(done, VOICE_WAIT_MAX); // some voices never report the end
+            this.onQuiet = done;
+        });
     }
 
     // `phrases` are the recorded clips for the same sentence, or null.
@@ -1562,7 +1824,9 @@ class SpeechEngine {
 // ============================================
 initDisplaySettings();
 const isSettingsPage = document.body.dataset.page === 'settings';
-const queueManager = isSettingsPage ? null : new QueueManager();
+const isSpeakerPage = document.body.dataset.page === 'speaker';
+const queueManager = isSettingsPage || isSpeakerPage ? null
+    : SHARED ? new SharedQueueManager() : new QueueManager();
 const speechEngine = new SpeechEngine();
 
 // How patients are called and shown (Settings -> Display)
@@ -1578,6 +1842,32 @@ function writeDisplaySettings(patch) {
     try {
         localStorage.setItem('clinicDisplaySettings', JSON.stringify({ ...readDisplaySettings(), ...patch }));
     } catch (e) { /* storage unavailable */ }
+    shareSettings('display', patch);
+}
+
+// Shared queue: send changed settings to the main PC, for every PC. Only the
+// settings page changes them; sliders send many changes, so wait for a pause.
+const unsent = {};
+let unsentTimer;
+function shareSettings(kind, patch) {
+    if (!SHARED || document.body.dataset.page !== 'settings' || !sharedLink.state) return;
+    unsent[kind] = { ...unsent[kind], ...patch };
+    clearTimeout(unsentTimer);
+    unsentTimer = setTimeout(sendSettings, 300);
+}
+
+async function sendSettings() {
+    clearTimeout(unsentTimer);
+    if (!unsent.display && !unsent.voice) return;
+    const patch = { ...unsent };
+    delete unsent.display;
+    delete unsent.voice;
+    try {
+        await sharedLink.post('settings', patch);
+        document.getElementById('shared-banner').hidden = true;
+    } catch (e) {
+        document.getElementById('shared-banner').hidden = false;
+    }
 }
 
 // How patients are called: 'name', 'number' or 'mix' (number, then name).
@@ -1666,6 +1956,10 @@ function spokenPatient(name, ticket, lang) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (isSpeakerPage) {
+        initSpeakerPage();
+        return;
+    }
     applyTheme();
     applyLanguage();
     checkBrowserCompatibility();
@@ -1696,12 +1990,83 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Inside the patient display: passes the state on to it, and speaks once the
+// browser allows sound (a click on the display, or the installed shortcut)
+function initSpeakerPage() {
+    let voiceSettings = '';
+    sharedLink.onChange((state, connected) => {
+        window.parent.postMessage({ state, connected, sound: sharedLink.role === 'speaker' }, location.origin);
+        const now = JSON.stringify(state && state.settings.voice);
+        if (now !== voiceSettings) {
+            voiceSettings = now;
+            speechEngine.reloadSettings();
+        }
+        announcer.run();
+    });
+    sharedLink.start('display');
+
+    const context = new AudioContext();
+    const allowed = () => {
+        if (context.state !== 'running' || sharedLink.role === 'speaker') return;
+        sharedLink.role = 'speaker';
+        sharedLink.open();
+    };
+    context.addEventListener('statechange', allowed);
+    context.resume();
+    allowed();
+    window.addEventListener('message', (e) => {
+        if (e.source === window.parent && e.data === 'sound-on') context.resume();
+    });
+}
+
+// Shared queue: settings come from the main PC and apply to every PC
+async function initSharedSettings() {
+    document.getElementById('shared-panel').hidden = false;
+    for (const [id, key] of [['cooldown-hint', 'cooldownHintShared'], ['reset-hint', 'resetDataHintShared']]) {
+        const hint = document.getElementById(id);
+        hint.dataset.i18n = key;
+        hint.textContent = t(key);
+    }
+    window.addEventListener('pagehide', sendSettings);
+    const saved = () => localStorage.getItem('clinicDisplaySettings') + localStorage.getItem('clinicVoiceSettings');
+    try {
+        const before = saved();
+        await sharedLink.load();
+        if (saved() !== before) {
+            window.location.reload(); // draw the page again with the main PC's settings
+            return;
+        }
+        const { addresses } = await (await fetch('api/info', { cache: 'no-store' })).json();
+        const label = document.getElementById('shared-address');
+        label.dataset.i18n = addresses.length ? 'sharedAddress' : 'sharedNoAddress';
+        label.textContent = t(label.dataset.i18n);
+        document.getElementById('shared-addresses').replaceChildren(...addresses.map(address => {
+            const li = document.createElement('li');
+            li.textContent = address;
+            return li;
+        }));
+    } catch (e) {
+        document.getElementById('shared-banner').hidden = false;
+    }
+}
+
 function initSettingsPage() {
+    if (SHARED) initSharedSettings();
     // Language and theme are changed from the gear menu on the queue page.
     const resetBtn = document.getElementById('reset-data');
     if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-            if (!window.confirm(t('resetConfirm'))) return;
+        resetBtn.addEventListener('click', async () => {
+            if (!window.confirm(t(SHARED ? 'resetConfirmShared' : 'resetConfirm'))) return;
+            if (SHARED) {
+                const status = document.getElementById('reset-status');
+                try {
+                    await sharedLink.post('reset', {});
+                    status.textContent = t('resetDone');
+                } catch (e) {
+                    status.textContent = t('notConnected');
+                }
+                return;
+            }
             try { localStorage.removeItem('clinicQueue'); } catch (e) { /* ignore */ }
             document.getElementById('reset-status').textContent = t('resetDone');
         });
@@ -1859,6 +2224,42 @@ function initQuickMenu() {
     });
 }
 
+// Shared queue: who is using this PC
+function initStaffName() {
+    const dialog = document.getElementById('staff-dialog');
+    const input = document.getElementById('staff-name');
+    const error = document.getElementById('staff-error');
+    const row = document.getElementById('menu-staff');
+    const showName = () => { document.getElementById('menu-staff-name').textContent = sharedLink.staff(); };
+    const ask = () => {
+        input.value = sharedLink.staff();
+        error.textContent = '';
+        dialog.showModal();
+        input.select();
+    };
+
+    row.hidden = false;
+    row.addEventListener('click', ask);
+    // A name is needed before anything can be called
+    dialog.addEventListener('cancel', (e) => { if (!sharedLink.staff()) e.preventDefault(); });
+    dialog.querySelector('form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = input.value.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
+        const online = sharedLink.state ? sharedLink.state.online : [];
+        if (!name || online.some(o => o.staff === name && o.pc !== sharedLink.pc)) {
+            error.textContent = name ? t('staffInUse') : '';
+            input.focus();
+            return;
+        }
+        sharedLink.setStaff(name);
+        showName();
+        dialog.close();
+        document.getElementById(showQueueNumber() ? 'queue-number' : 'patient-name').focus();
+    });
+    showName();
+    if (!sharedLink.staff()) ask();
+}
+
 function initQueuePage() {
     // Data cleared from Settings in another tab: reload so nothing stale gets saved back
     // Same when Settings adds or removes a field on this page
@@ -1868,6 +2269,15 @@ function initQueuePage() {
         if (e.key === 'clinicQueue' && e.newValue === null) window.location.reload();
         if (e.key === 'clinicDisplaySettings' && fieldsInUse() !== fieldsAtLoad) window.location.reload();
     });
+
+    if (SHARED) {
+        sharedLink.onChange((state, connected) => {
+            if (fieldsInUse() !== fieldsAtLoad) window.location.reload();
+            else queueManager.show(state, connected);
+        });
+        sharedLink.start('staff');
+        initStaffName();
+    }
 
     initClock();
     initQuickMenu();
@@ -1984,11 +2394,15 @@ function initQueuePage() {
         });
     });
 
-    document.getElementById('add-patient').addEventListener('click', () => {
-        const patient = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
+    document.getElementById('add-patient').addEventListener('click', async () => {
+        const added = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
+        const patient = SHARED ? await added : added;
         if (patient) {
-            speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
-            callCooldown.start();
+            // Shared: the patient display speaks, and calls wait their turn there
+            if (!SHARED) {
+                speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
+                callCooldown.start();
+            }
             // Room is kept for the next patient; name (and number) start empty again
             nameInput.value = '';
             numberInput.value = '';

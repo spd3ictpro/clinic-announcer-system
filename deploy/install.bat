@@ -1,5 +1,6 @@
 @echo off
-rem Installs the Clinic Calling System so it runs without internet.
+rem Installs the Clinic Calling System: on this PC only (no internet needed), or as
+rem the main PC for several staff PCs. It asks which.
 rem Double-click this file. Needs no administrator rights.
 rem - Next to the app files (ZIP / USB): installs from this folder, no internet needed.
 rem - On its own (downloaded alone): downloads the latest version from GitHub first.

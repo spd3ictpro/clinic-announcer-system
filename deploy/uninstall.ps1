@@ -19,16 +19,32 @@ if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Clin
 
 Write-Host "== $AppName - uninstall ==" -ForegroundColor Cyan
 
-$name = "$AppName.lnk"
+# Shared queue: stop its server (only the one in the app folder) and remove its firewall rule
+$serverExe = Join-Path $InstallDir 'python\pythonw.exe'
+Get-CimInstance Win32_Process -Filter "Name = 'pythonw.exe'" | Where-Object { $_.ExecutablePath -eq $serverExe } | ForEach-Object {
+    Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
+    Wait-Process -Id $_.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+}
+$ruleName = 'Clinic Calling System (shared queue)'
+$rule = Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+if ($rule -and ($rule | Get-NetFirewallApplicationFilter).Program -eq $serverExe) {
+    Write-Host 'Windows will ask for permission to remove the firewall rule.'
+    try { Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "Remove-NetFirewallRule -DisplayName '$ruleName'" }
+    catch { Write-Host "The firewall rule '$ruleName' was not removed." -ForegroundColor Yellow }
+}
+
 foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Startup'))) {
-    $lnk = Join-Path $dir $name
-    if (Test-Path $lnk) { Remove-Item -Force $lnk; Write-Host "Removed shortcut: $lnk" }
+    foreach ($name in "$AppName.lnk", 'Clinic Patient Display.lnk', 'Clinic Calling Server.lnk') {
+        $lnk = Join-Path $dir $name
+        if (Test-Path $lnk) { Remove-Item -Force $lnk; Write-Host "Removed shortcut: $lnk" }
+    }
 }
 
 if (Test-Path $InstallDir) { Remove-Item -Recurse -Force $InstallDir; Write-Host "Removed: $InstallDir" }
 
 $profileDir = Join-Path $DataRoot 'profile'
-if (Test-Path $profileDir) {
+$serverDir = Join-Path $DataRoot 'server'
+if ((Test-Path $profileDir) -or (Test-Path $serverDir)) {
     $delete = $false
     if ($DeleteData) { $delete = $true }
     elseif (-not $KeepData) {
@@ -38,5 +54,5 @@ if (Test-Path $profileDir) {
     if ($delete) { Remove-Item -Recurse -Force $DataRoot; Write-Host 'Deleted the saved data.' }
     else { Write-Host "Kept the saved data in $DataRoot" }
 }
-if ((Test-Path $DataRoot) -and -not (Test-Path $profileDir)) { Remove-Item -Recurse -Force $DataRoot }   # only the install log is left
+if ((Test-Path $DataRoot) -and -not (Test-Path $profileDir) -and -not (Test-Path $serverDir)) { Remove-Item -Recurse -Force $DataRoot }   # only the install log is left
 Write-Host 'Done.' -ForegroundColor Green

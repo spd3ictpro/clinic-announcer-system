@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0e7490">
-    <title>Install on Windows - Clinic Calling System</title>
+    <title>Installer build for Windows - Clinic Calling System</title>
     <script>
         (function () {
             try {
@@ -36,14 +36,14 @@
             <a href="./" class="btn btn-secondary settings-link">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-i18n="back">Back to queue</span>
             </a>
-            <h1 class="page-title" data-i18n="title">Install on Windows</h1>
+            <h1 class="page-title" data-i18n="title">Installer build for Windows</h1>
             <button type="button" class="btn btn-secondary lang-switch" id="lang-btn" aria-label="English / Bahasa Melayu">BM</button>
         </div>
     </header>
 
     <main class="container container-narrow settings-stack">
         <section class="panel">
-            <p class="install-lead" data-i18n="lead">Install the Clinic Calling System on a Windows 10/11 PC so it opens from a desktop shortcut and works without internet. It uses the voices already installed in Windows. Pick one of the three options.</p>
+            <p class="install-lead" data-i18n="lead">The installer build runs on your own Windows 10/11 PC, opens from a desktop shortcut and works without internet. The installer asks if it is for one PC or several PCs sharing a queue. Pick one of the three ways to get it.</p>
             <p class="install-meta" data-i18n="smart">Windows may show “Windows protected your PC” for downloaded scripts. Choose “More info” → “Run anyway”. The scripts are plain text, so you can open and read them first.</p>
         </section>
 
@@ -86,8 +86,8 @@
         </section>
 
         <section class="panel">
-            <div class="panel-head"><h2><i class="fas fa-users" aria-hidden="true"></i> <span data-i18n="sq">Several staff PCs, one queue</span></h2></div>
-            <p class="install-lead" data-i18n="sq0">Run any option above on the main PC and choose 2 when the installer asks. Windows asks for permission once, so the other PCs can connect. The first install downloads a small copy of Python (11 MB).</p>
+            <div class="panel-head"><h2><i class="fas fa-users" aria-hidden="true"></i> <span data-i18n="sq">Several PCs (shared queue)</span></h2></div>
+            <p class="install-lead" data-i18n="sq0">Run any option above on the main PC and choose 2, “Several PCs”, when the installer asks. Windows asks for permission once, so the other PCs can connect. The first install downloads a small copy of Python (11 MB).</p>
             <ul class="install-steps">
                 <li data-i18n="sq1">On the main PC, open “Clinic Patient Display” and drag it to the TV. It shows and speaks every call.</li>
                 <li data-i18n="sq2">On the other staff PCs, install nothing: open the address the installer shows (also in Settings) in Chrome.</li>
@@ -117,26 +117,26 @@
     (function () {
         var T = {
             en: {
-                back: 'Back to queue', title: 'Install on Windows',
-                lead: 'Install the Clinic Calling System on a Windows 10/11 PC so it opens from a desktop shortcut and works without internet. It uses the voices already installed in Windows. Pick one of the three options.',
+                back: 'Back to queue', title: 'Installer build for Windows',
+                lead: 'The installer build runs on your own Windows 10/11 PC, opens from a desktop shortcut and works without internet. The installer asks if it is for one PC or several PCs sharing a queue. Pick one of the three ways to get it.',
                 smart: 'Windows may show “Windows protected your PC” for downloaded scripts. Choose “More info” → “Run anyway”. The scripts are plain text, so you can open and read them first.',
                 o1t: '1 · ZIP (best for offline / USB)', o1a: 'Download the ZIP (or copy it to the clinic PC with a USB drive).', o1b: 'Right-click → Extract All.', o1c: 'Open the “deploy” folder and double-click install.bat.', o1n: 'Needs no internet on the clinic PC.', dlZip: 'Download ZIP',
                 o2t: '2 · install.bat (easiest, internet needed once)', o2a: 'Download install.bat and double-click it.', o2b: 'It downloads the latest app from GitHub and installs it.', o2n: 'Needs internet during installation only.', dlBat: 'Download install.bat',
                 o3t: '3 · PowerShell (for IT / terminal users)', o3a: 'Open PowerShell and run these two lines. The script is saved first so you can read it before it runs.', o3n: 'Needs internet during installation only.', copy: 'Copy commands', dlPs: 'Download install.ps1', copied: 'Copied.', copyFail: 'Copy failed — select the text and copy it manually.',
-                sq: 'Several staff PCs, one queue', sq0: 'Run any option above on the main PC and choose 2 when the installer asks. Windows asks for permission once, so the other PCs can connect. The first install downloads a small copy of Python (11 MB).', sq1: 'On the main PC, open “Clinic Patient Display” and drag it to the TV. It shows and speaks every call.', sq2: 'On the other staff PCs, install nothing: open the address the installer shows (also in Settings) in Chrome.', sq3: 'Keep the main PC on and signed in, and give it a fixed network address.', sq4: 'There is no password. Use the staff network only, not the patient Wi-Fi.',
+                sq: 'Several PCs (shared queue)', sq0: 'Run any option above on the main PC and choose 2, “Several PCs”, when the installer asks. Windows asks for permission once, so the other PCs can connect. The first install downloads a small copy of Python (11 MB).', sq1: 'On the main PC, open “Clinic Patient Display” and drag it to the TV. It shows and speaks every call.', sq2: 'On the other staff PCs, install nothing: open the address the installer shows (also in Settings) in Chrome.', sq3: 'Keep the main PC on and signed in, and give it a fixed network address.', sq4: 'There is no password. Use the staff network only, not the patient Wi-Fi.',
                 after: 'After installing', af1: 'Open “Clinic Calling System” from the desktop or Start menu. It opens in Chrome (or Edge if Chrome is missing).',
                 af2: 'Malay voice: Windows only offers “Rizwan” (male). If Settings says it is missing, add it in Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once).',
                 af3: 'To update later, run update.bat from the deploy folder. To remove, run uninstall.bat. Patient data stays on that PC.',
                 verify: 'Verify downloads (SHA-256)', verifyHow: 'Check with:', loading: 'Loading…', updated: 'Scripts last updated: ', unavailable: 'Hashes are not available.'
             },
             ms: {
-                back: 'Kembali ke giliran', title: 'Pasang pada Windows',
-                lead: 'Pasang Sistem Panggilan Klinik pada PC Windows 10/11 supaya boleh dibuka dari pintasan desktop dan berfungsi tanpa internet. Ia menggunakan suara yang sudah ada dalam Windows. Pilih satu daripada tiga pilihan.',
+                back: 'Kembali ke giliran', title: 'Versi pemasang untuk Windows',
+                lead: 'Versi pemasang berjalan pada PC Windows 10/11 anda sendiri, dibuka dari pintasan desktop dan berfungsi tanpa internet. Pemasang bertanya sama ada untuk satu PC atau beberapa PC yang berkongsi giliran. Pilih satu daripada tiga cara untuk mendapatkannya.',
                 smart: 'Windows mungkin memaparkan “Windows protected your PC” untuk skrip yang dimuat turun. Pilih “More info” → “Run anyway”. Skrip ini teks biasa, jadi anda boleh membukanya dahulu.',
                 o1t: '1 · ZIP (terbaik untuk luar talian / USB)', o1a: 'Muat turun ZIP (atau salin ke PC klinik dengan pemacu USB).', o1b: 'Klik kanan → Extract All.', o1c: 'Buka folder “deploy” dan klik dua kali install.bat.', o1n: 'Tidak perlu internet pada PC klinik.', dlZip: 'Muat turun ZIP',
                 o2t: '2 · install.bat (paling mudah, perlu internet sekali)', o2a: 'Muat turun install.bat dan klik dua kali.', o2b: 'Ia memuat turun aplikasi terkini dari GitHub dan memasangnya.', o2n: 'Perlu internet semasa pemasangan sahaja.', dlBat: 'Muat turun install.bat',
                 o3t: '3 · PowerShell (untuk IT / pengguna terminal)', o3a: 'Buka PowerShell dan jalankan dua baris ini. Skrip disimpan dahulu supaya anda boleh membacanya sebelum dijalankan.', o3n: 'Perlu internet semasa pemasangan sahaja.', copy: 'Salin arahan', dlPs: 'Muat turun install.ps1', copied: 'Disalin.', copyFail: 'Salin gagal — pilih teks dan salin secara manual.',
-                sq: 'Beberapa PC kakitangan, satu giliran', sq0: 'Jalankan mana-mana pilihan di atas pada PC utama dan pilih 2 apabila ditanya. Windows meminta kebenaran sekali supaya PC lain boleh bersambung. Pemasangan pertama memuat turun salinan kecil Python (11 MB).', sq1: 'Pada PC utama, buka “Clinic Patient Display” dan seret ke TV. Ia memaparkan dan menyebut setiap panggilan.', sq2: 'Pada PC kakitangan lain, tidak perlu memasang apa-apa: buka alamat yang ditunjukkan oleh pemasang (juga dalam Tetapan) dalam Chrome.', sq3: 'Pastikan PC utama sentiasa hidup dan log masuk, dan berikan alamat rangkaian tetap.', sq4: 'Tiada kata laluan. Gunakan rangkaian kakitangan sahaja, bukan Wi-Fi pesakit.',
+                sq: 'Beberapa PC (giliran dikongsi)', sq0: 'Jalankan mana-mana pilihan di atas pada PC utama dan pilih 2, “Several PCs”, apabila ditanya. Windows meminta kebenaran sekali supaya PC lain boleh bersambung. Pemasangan pertama memuat turun salinan kecil Python (11 MB).', sq1: 'Pada PC utama, buka “Clinic Patient Display” dan seret ke TV. Ia memaparkan dan menyebut setiap panggilan.', sq2: 'Pada PC kakitangan lain, tidak perlu memasang apa-apa: buka alamat yang ditunjukkan oleh pemasang (juga dalam Tetapan) dalam Chrome.', sq3: 'Pastikan PC utama sentiasa hidup dan log masuk, dan berikan alamat rangkaian tetap.', sq4: 'Tiada kata laluan. Gunakan rangkaian kakitangan sahaja, bukan Wi-Fi pesakit.',
                 after: 'Selepas pemasangan', af1: 'Buka “Clinic Calling System” dari desktop atau menu Start. Ia dibuka dalam Chrome (atau Edge jika tiada Chrome).',
                 af2: 'Suara Melayu: Windows hanya menawarkan “Rizwan” (lelaki). Jika Tetapan menyatakan ia tiada, tambah dalam Windows Settings → Time & language → Language & region → Malay → Text-to-speech (perlu internet sekali).',
                 af3: 'Untuk kemas kini, jalankan update.bat dari folder deploy. Untuk membuang, jalankan uninstall.bat. Data pesakit kekal pada PC itu.',

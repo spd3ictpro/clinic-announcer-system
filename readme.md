@@ -19,17 +19,28 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
-- **Shared queue (optional)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-staff-pcs).
+- **Shared queue (installer build)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-pcs).
 - **Statistics**: Called and recalls today, reset automatically each day.
 - **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.
 - **Look and feel**: Liquid-glass interface in light and dark themes, English and Malay interface, responsive from phone to desktop.
 - **Accessible**: Keyboard friendly, screen-reader announcements, 44px touch targets, and layouts that hold up with large text or reduced motion and transparency.
 
-## Live Demo
+## Web app or installer build
+
+| | Web app | Installer build |
+|---|---|---|
+| Where it runs | Opened from a [link](https://spd3ictpro.github.io/clinic-announcer-system/), nothing to install | On your own Windows PC |
+| PCs | One | One, or several with a [shared queue](#shared-queue-several-pcs) |
+| Internet | Needed for the first visit | Not needed after installing |
+| Best for | Trying it out, or one PC | Clinic use |
+
+With a shared queue, only the **main PC** needs the installer. The other **staff PCs** open the main PC's address in Chrome.
+
+### Web app
 
 [View on GitHub Pages](https://spd3ictpro.github.io/clinic-announcer-system/)
 
-The demo is the static app only. The recorded Yasmin voice works there. The online Yasmin and Osman voices need the local helper (see below); for names, the demo uses the voices already available in the visitor's browser.
+The web app is static files only. The recorded Yasmin voice works there. The online Yasmin and Osman voices need the local helper (see below); for names, the web app uses the voices already available in the visitor's browser.
 
 ## How to Use
 
@@ -51,22 +62,24 @@ The gear menu also switches the light/dark theme and the interface language.
 2. Press the screen button next to the gear. A new window opens.
 3. Drag it onto the TV, then double-click it (or press F) for full screen. Esc leaves full screen.
 
-- This describes a single PC. With a [shared queue](#shared-queue-several-staff-pcs) the display works on any PC and makes the sound itself.
+- This describes a single PC. With a [shared queue](#shared-queue-several-pcs) the display works on any PC and makes the sound itself.
 - It follows the staff page in the same browser on the same PC. It does not work on a separate computer or a smart TV's own browser.
 - It is silent: the chime and voice come from the staff page, so keep that open.
 - It uses the announcement language and the app's light or dark theme.
 - It shows what the chosen way of calling uses. For privacy, **Number only** keeps names off the screen.
 
-## Shared queue (several staff PCs)
+## Shared queue (several PCs)
+
+Part of the [installer build](#installer-build-windows).
 
 One **main PC** holds the queue. The other PCs open it in Chrome over the clinic network, with nothing to install and no internet needed.
 
 **Set up**
-1. On the main PC, run `deploy\install.bat` and choose **2**. Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect. The first install downloads a small copy of Python (11 MB) from python.org. For a PC without internet, put `python-3.13.14-embed-amd64.zip` from python.org in the `deploy` folder first.
+1. On the main PC, run `deploy\install.bat` and choose **2** (Several PCs). Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect. The first install downloads a small copy of Python (11 MB) from python.org. For a PC without internet, put `python-3.13.14-embed-amd64.zip` from python.org in the `deploy` folder first.
 2. Open **Clinic Patient Display** on the PC with the speaker and TV. It shows and speaks every call.
 3. On the other PCs, open the address the installer shows, such as `http://192.168.1.10:8080/` (also in Settings), and enter a staff name.
 
-The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change. To try it without installing, run `start-shared.bat` (needs Python, and Windows may ask to allow it).
+The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change. `start-shared.bat` is for testing only: it runs the shared queue without installing, while its window is open (needs Python, and Windows may ask to allow it).
 
 **How it works**
 - Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
@@ -79,9 +92,11 @@ The server starts when someone signs in to Windows on the main PC. Give that PC 
 
 **Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the main PC and are deleted when the next day starts.
 
-## Offline installation (Windows)
+## Installer build (Windows)
 
-For a clinic PC with no internet (choose **1** when the installer asks). The app runs straight from files (no server, no Python). Numbers and common rooms use the recorded Yasmin voice; names use the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
+For clinic use, with or without internet. The installer asks if it is for **1** One PC or **2** Several PCs. For several PCs, see [Shared queue](#shared-queue-several-pcs).
+
+With **One PC**, the app runs straight from files (no server, no Python). Numbers and common rooms use the recorded Yasmin voice; names use the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
 
 Three ways to get it (also on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html)):
 
@@ -107,7 +122,7 @@ If you would rather use voices already on the PC, Settings has an installer guid
 
 ## Data and privacy
 
-- This is for a single PC. For the shared queue, see [above](#shared-queue-several-staff-pcs).
+- This is for a single PC. For the shared queue, see [above](#shared-queue-several-pcs).
 - Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. There is no database or account.
 - Data does not sync between computers or browsers, and Called Today is cleared automatically each new day.
 - Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** when needed.

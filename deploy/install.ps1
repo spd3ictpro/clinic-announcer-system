@@ -18,7 +18,7 @@
 .PARAMETER NoShortcuts  Do not create shortcuts (used for testing).
 .PARAMETER ShortcutDir  Put the shortcut(s) in this folder instead of Desktop/Start Menu (used for testing).
 .PARAMETER Autostart    Also start the app when Windows starts.
-.PARAMETER Mode         Single: this PC only, runs from files. Shared: this is the main PC that holds one queue
+.PARAMETER Mode         Single: one PC, runs from files. Shared: this is the main PC that holds one queue
                         for several staff PCs. Asked when left out; an update keeps what was installed.
 .PARAMETER Port         Shared: the port the other PCs connect to (default 8080).
 .PARAMETER NoFirewall   Shared: do not add the Windows Firewall rule (used for testing).
@@ -188,15 +188,15 @@ Write-Host ''
 Write-Host "== $AppName - install ==" -ForegroundColor Cyan
 Log "Install started (FromGitHub=$FromGitHub, InstallDir=$InstallDir)"
 
-# ---- 0. This PC only, or the main PC of a shared queue ----
+# ---- 0. One PC, or the main PC of a shared queue ----
 $installed = $null
 if (Test-Path $ServerInfo) { $installed = Get-Content -Raw $ServerInfo | ConvertFrom-Json }
 if (-not $Mode) {
     $choice = $(if ($installed) { 'Shared' } else { 'Single' })
     if (-not $Update) {
         Write-Host ''
-        Write-Host '  1  This PC only (works without internet)'
-        Write-Host '  2  Main PC for several staff PCs (shared queue on the clinic network)'
+        Write-Host '  1  One PC'
+        Write-Host '  2  Several PCs (shared queue): install on the main PC only'
         Write-Host ''
         $default = $(if ($installed) { '2' } else { '1' })
         try { $answer = Read-Host "Choose 1 or 2 (Enter = $default)" } catch { $answer = '' }

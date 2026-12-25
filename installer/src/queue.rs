@@ -237,6 +237,8 @@ impl SharedQueue {
 
     pub fn recall(&self, body: &Value) -> Outcome {
         let (staff, call) = (staff_name(body)?, id(body)?);
+        // Sent by a PC with its own counter: the patient must go there, not to the counter that called first
+        let counter = text(&body["counter"], 30)?;
         self.change(|q| {
             q.need_speaker()?;
             let (owner, status): (String, String) = q
@@ -261,9 +263,9 @@ impl SharedQueue {
                 q.finish_current(&staff)?;
             }
             q.db.execute(
-                "UPDATE calls SET staff = ?, status = 'current', call_count = call_count + 1, last_called = ?
-                 WHERE id = ?",
-                params![staff, now(), call],
+                "UPDATE calls SET staff = ?1, status = 'current', call_count = call_count + 1, last_called = ?2,
+                 counter = CASE WHEN ?3 = '' THEN counter ELSE ?3 END WHERE id = ?4",
+                params![staff, now(), counter, call],
             )?;
             q.announce(call)
         })

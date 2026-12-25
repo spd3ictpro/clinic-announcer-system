@@ -1,6 +1,6 @@
 [package]
 name = "clinic-calling"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "Clinic Calling System: installer and shared queue for Windows"
 license = "MIT"

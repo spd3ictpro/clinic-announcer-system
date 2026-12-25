@@ -5,7 +5,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 ## Features
 
 - **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
-- **Voice announcements**: Spoken in Malay or English (Settings → Announcement language). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
+- **Voice announcements**: Spoken in Malay or English (Settings → Voice). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
 - **Recorded Malay voice (default)**: Yasmin, recorded as separate words in `assets/voice-yasmin`, works without internet. It says "kosong kosong kosong satu, sila ke bilik satu". It knows digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to it once when they are updated; a voice chosen after that is kept.
 - **Other Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
 - **Three ways to call**: Choose in Settings.
@@ -13,10 +13,10 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
   - **Name only**: the voice says the name. **Show queue number** can add a number on screen; it is not announced.
   - **Mix**: number and name are both shown, and the voice says the number, then the name.
 - **Queue numbers** can't be reused on the same day.
-- **Rooms (optional, off by default)**: Switch on **Use rooms** to type and show a room. The voice then adds "sila ke…" / "please proceed to…". Add your rooms to the **Room list** in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say.
+- **Rooms (optional, off by default)**: Switch on **Use rooms or counters** to type and show a room. The voice then adds "sila ke…" / "please proceed to…". Add your rooms to the room list in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say.
 - Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
-- **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Display (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
+- **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Calling (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Shared queue (installer build)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-pcs).
@@ -34,7 +34,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 | Internet | Needed for the first visit | Not needed after installing |
 | Best for | Trying it out, or one PC | Clinic use |
 
-With a shared queue, only the **main PC** needs the installer. The other **staff PCs** open the main PC's address in Chrome.
+With a shared queue, only the **host PC** needs the installer. The other **staff PCs** open the host PC's address in Chrome.
 
 ### Web app
 
@@ -50,9 +50,10 @@ The web app is static files only. The recorded Yasmin voice works there. The onl
 4. **Recall later**: Use the recall button next to anyone in Called Today.
 5. **Patient display**: See [Patient display](#patient-display) below.
 6. **Settings** (gear menu → Settings):
-   - **Display**: how to call patients (name, number or mix), show queue number, use rooms.
-   - **Voice Settings**: announcement language, voice, volumes, speech rate, Test Voice.
-   - **Stored data**: reset patient data.
+   - **Calling**: how to call patients (number, name or mix), show queue number, rooms or counters, wait between calls.
+   - **Voice**: announcement language, voice, volumes, speech rate, Test Voice.
+   - **Staff PCs** (shared queue only): the address for the other PCs.
+   - **System**: version or installer download, reset patient data.
 
 The gear menu also switches the light/dark theme and the interface language.
 
@@ -72,25 +73,27 @@ The gear menu also switches the light/dark theme and the interface language.
 
 Part of the [installer build](#installer-build-windows).
 
-One **main PC** holds the queue. The other PCs open it in Chrome over the clinic network, with nothing to install and no internet needed.
+One **host PC** holds the queue. The other PCs open it in Chrome over the clinic network, with nothing to install and no internet needed.
 
 **Set up**
-1. On the main PC, run `ClinicCallingSetup.exe` and choose **Several PCs (shared queue)**. Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect.
-2. Open **Clinic Patient Display** on the PC with the speaker and TV. It shows and speaks every call.
+1. On the host PC, run `ClinicCallingSetup.exe` and choose **Several PCs (shared queue)**. Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect.
+2. Connect the speaker and TV to the host PC, open **Clinic Patient Display** on it and drag it to the TV. It shows and speaks every call, and opens by itself when someone signs in to Windows.
 3. On the other PCs, open the address the installer shows, such as `http://192.168.1.10:8080/` (also in Settings), and enter a staff name.
 
-The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change.
+The server starts when someone signs in to Windows on the host PC. Give that PC a fixed network address, or the address may change.
 
 **How it works**
 - Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
 - Each staff member has their own current patient. Recall, Arrived and No response only affect that patient. Called Today is shared and shows who called.
+- For a counter per staff member, such as Kaunter Farmasi 1 and 2: switch on **Use rooms or counters** and add the counters to the room list in Settings. Each PC then asks for its counter once and remembers it. Recalling a patient sends them to the counter that recalls them.
 - A number can be called once a day across all PCs. A patient another staff member is still serving can't be recalled, unless that person has closed the page.
 - The display keeps the last announced number until the next one.
-- Settings apply to every PC.
-- Without a connection to the main PC, or without a display that has its sound on, calls are refused and a red bar says why.
-- If the display is opened in an ordinary browser window, click it once to allow sound. A display on another PC than the main one can't stop that PC from going to sleep; change that in Windows.
+- Settings apply to every PC and can only be changed on the host PC, as can **Reset patient data**. Staff PCs keep their own name, counter, theme and screen language.
+- Only a display on the host PC makes sound. Other PCs can open the display too, but it stays silent.
+- Without a connection to the host PC, or without a display that has its sound on, calls are refused and a red bar says why.
+- If the display is opened in an ordinary browser window, click it once to allow sound.
 
-**Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the main PC and are deleted when the next day starts.
+**Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the host PC and are deleted when the next day starts.
 
 ## Installer build (Windows)
 
@@ -102,7 +105,7 @@ For clinic use, with or without internet. It is one file: [`ClinicCallingSetup.e
 
 - **Warning from Windows:** the program is not code-signed, so Windows may show "Windows protected your PC": choose **More info → Run anyway**. Its SHA-256 is in `deploy/hashes.json` and on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html).
 - **Voice:** numbers and common rooms use the recorded Yasmin voice. It can't say names; those use a voice installed in Windows, which has one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the installer build.
-- **Updating:** run the newest `ClinicCallingSetup.exe`. Data and settings are kept. Settings shows when a newer version is on GitHub (needs internet; nothing about the clinic is sent), but nothing is installed by itself. With several PCs, update the main PC only: open staff pages and the patient display reload themselves. Put the display back to full screen afterwards, and click it if it asks to turn on the sound.
+- **Updating:** run the newest `ClinicCallingSetup.exe`. Data and settings are kept. Settings shows when a newer version is on GitHub (needs internet; nothing about the clinic is sent), but nothing is installed by itself. With several PCs, update the host PC only: open staff pages and the patient display reload themselves. Put the display back to full screen afterwards, and click it if it asks to turn on the sound.
 - **Removing:** Windows Settings → Apps → Installed apps → Clinic Calling System. It asks whether to keep the patient data.
 - **Files:** the app is in `%LOCALAPPDATA%\Programs\ClinicCalling`. With **One PC**, data is in `%LOCALAPPDATA%\ClinicCalling\profile`, a separate Chrome profile, so clearing normal browsing data does not delete it.
 - **Installed with the older `install.bat`?** Run `ClinicCallingSetup.exe` once. It replaces the old files and keeps the data.

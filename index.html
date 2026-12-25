@@ -67,11 +67,11 @@
                             <button type="button" data-lang="ms" aria-pressed="false">BM</button>
                         </span>
                     </div>
-                    <button type="button" class="menu-row menu-link" id="menu-staff" title="Change name" data-i18n-title="staffChange" hidden>
+                    <button type="button" class="menu-row menu-link" id="menu-staff" title="Change name or counter" data-i18n-title="staffChange" hidden>
                         <span class="menu-label"><i class="fas fa-user" aria-hidden="true"></i><span id="menu-staff-name"></span></span>
                         <i class="fas fa-pen menu-chev" aria-hidden="true"></i>
                     </button>
-                    <a href="settings.html" class="menu-row menu-link">
+                    <a href="settings.html" class="menu-row menu-link" id="menu-settings">
                         <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="settings">Settings</span></span>
                         <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
                     </a>
@@ -164,8 +164,14 @@
             <label id="staff-label" for="staff-name" data-i18n="staffName">Your name</label>
             <input type="text" id="staff-name" maxlength="20" autocomplete="off" placeholder="e.g. Aina" data-i18n-placeholder="staffNamePh" aria-describedby="staff-hint">
             <p class="field-note" id="staff-hint" data-i18n="staffNameHint">Other staff see who called a patient. Patients do not see it.</p>
+            <div class="staff-counter" id="staff-counter-field" hidden>
+                <label for="staff-counter" data-i18n="staffCounter">Your counter</label>
+                <input type="text" id="staff-counter" maxlength="30" autocomplete="off" placeholder="e.g. Kaunter 1. Empty = type it for each call" data-i18n-placeholder="staffCounterPh" aria-describedby="staff-counter-hint">
+                <p class="field-note" id="staff-counter-hint" data-i18n="staffCounterHint">Patients you call are sent here. This PC remembers it.</p>
+            </div>
             <p class="staff-error" id="staff-error" role="alert"></p>
             <button type="submit" class="btn btn-primary" data-i18n="staffSave">Start</button>
+            <a href="settings.html" class="btn btn-secondary" id="staff-settings" data-i18n="staffSettings" hidden>Open Settings instead</a>
         </form>
     </dialog>
 

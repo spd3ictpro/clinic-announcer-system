@@ -26,64 +26,56 @@
             <a href="./" class="btn btn-secondary settings-link">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-i18n="backToQueue">Back to queue</span>
             </a>
-            <h1 class="page-title" data-i18n="settings">Settings</h1>
+            <h1 class="page-title" id="settings-title" data-i18n="settings">Settings</h1>
         </div>
     </header>
 
     <div class="shared-banner" id="shared-banner" role="alert" hidden>
-        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span data-i18n="notConnected">Not connected to the main PC. Calls cannot be made until it is back.</span>
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span data-i18n="notConnected">Not connected to the host PC. Calls cannot be made until it is back.</span>
     </div>
 
-    <main class="container container-narrow settings-stack">
-        <!-- Shared queue (installer build, several PCs) -->
-        <section class="panel" id="shared-panel" hidden>
-            <div class="panel-head">
-                <h2 data-i18n="sharedTitle">Shared queue</h2>
-            </div>
-            <p class="field-note" data-i18n="sharedIntro">Several staff PCs share this queue. The settings on this page apply to all of them.</p>
-            <p class="field-note" id="shared-address"></p>
-            <ul class="shared-addresses" id="shared-addresses"></ul>
+    <main class="container settings-page">
+        <!-- Shared queue, on a staff PC -->
+        <section class="panel" id="host-only" hidden>
+            <p data-i18n="hostOnly">Settings can only be changed on the host PC.</p>
         </section>
 
-        <!-- Display -->
-        <section class="panel">
-            <div class="panel-head">
-                <h2 data-i18n="displaySettings">Display</h2>
+        <div class="settings-nav" id="settings-nav">
+            <div role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
+                <button type="button" role="tab" id="tab-calling" aria-controls="calling" aria-selected="true"><i class="fas fa-bullhorn" aria-hidden="true"></i> <span data-i18n="tabCalling">Calling</span></button>
+                <button type="button" role="tab" id="tab-voice" aria-controls="voice" aria-selected="false" tabindex="-1"><i class="fas fa-volume-high" aria-hidden="true"></i> <span data-i18n="tabVoice">Voice</span></button>
+                <button type="button" role="tab" id="tab-staff" aria-controls="staff" aria-selected="false" tabindex="-1" hidden><i class="fas fa-desktop" aria-hidden="true"></i> <span data-i18n="tabStaff">Staff PCs</span></button>
+                <button type="button" role="tab" id="tab-system" aria-controls="system" aria-selected="false" tabindex="-1"><i class="fas fa-sliders" aria-hidden="true"></i> <span data-i18n="tabSystem">System</span></button>
             </div>
-            <fieldset class="mode-group" id="call-mode">
+            <p class="field-note" data-i18n="autoSaved">Changes are saved automatically.</p>
+        </div>
+
+        <section class="panel settings-tab" id="calling" role="tabpanel" aria-labelledby="tab-calling">
+            <fieldset class="mode-group" id="call-mode" aria-describedby="mode-hint">
                 <legend data-i18n="callMode">How to call patients</legend>
-                <label class="mode-option">
-                    <input type="radio" name="call-mode" value="number">
-                    <span class="mode-text">
-                        <strong data-i18n="modeNumber">Number only</strong>
-                        <span class="field-note" data-i18n="modeNumberHint">Staff type a queue number. No names are shown or announced.</span>
-                        <span class="field-note mode-voice" id="number-voice-hint" data-i18n="voiceRecordedHint">Voice: pre-recorded (Malay), no internet needed.</span>
-                    </span>
-                    <span class="mode-example" aria-hidden="true">0001</span>
-                </label>
-                <label class="mode-option">
-                    <input type="radio" name="call-mode" value="name">
-                    <span class="mode-text">
-                        <strong data-i18n="modeName">Name only</strong>
-                        <span class="field-note" data-i18n="modeNameHint">Staff type the name. The voice says the name.</span>
-                        <span class="field-note mode-voice" data-i18n="voiceOtherHint">Voice: online AI voice, or a voice installed on this computer.</span>
-                    </span>
-                    <span class="mode-example" aria-hidden="true">ALI</span>
-                </label>
-                <label class="mode-option">
-                    <input type="radio" name="call-mode" value="mix">
-                    <span class="mode-text">
-                        <strong data-i18n="modeMix">Mix</strong>
-                        <span class="field-note" data-i18n="modeMixHint">Staff type both. The voice says the number, then the name.</span>
-                        <span class="field-note mode-voice" data-i18n="voiceOtherHint">Voice: online AI voice, or a voice installed on this computer.</span>
-                    </span>
-                    <span class="mode-example" aria-hidden="true">0001 + ALI</span>
-                </label>
+                <div class="mode-cards">
+                    <label class="mode-card">
+                        <input type="radio" name="call-mode" value="number">
+                        <span class="mode-example" aria-hidden="true">0001</span>
+                        <span data-i18n="modeNumber">Number only</span>
+                    </label>
+                    <label class="mode-card">
+                        <input type="radio" name="call-mode" value="name">
+                        <span class="mode-example" aria-hidden="true">ALI</span>
+                        <span data-i18n="modeName">Name only</span>
+                    </label>
+                    <label class="mode-card">
+                        <input type="radio" name="call-mode" value="mix">
+                        <span class="mode-example" aria-hidden="true">0001 + ALI</span>
+                        <span data-i18n="modeMix">Mix</span>
+                    </label>
+                </div>
+                <p class="field-note" id="mode-hint" aria-live="polite"></p>
             </fieldset>
             <div class="setting-row" id="queue-number-row">
                 <div class="setting-text">
                     <label id="queue-number-label" for="queue-number-toggle" data-i18n="showQueueNumber">Show queue number</label>
-                    <p class="field-note" data-i18n="showQueueNumberHint">Staff also type a queue number, shown with the name on screen. The voice still says only the name.</p>
+                    <p class="field-note" data-i18n="showQueueNumberHint">Shown on screen with the name, not spoken.</p>
                 </div>
                 <button type="button" class="menu-switch" id="queue-number-toggle" role="switch" aria-checked="false" aria-labelledby="queue-number-label">
                     <span class="switch" aria-hidden="true"></span>
@@ -91,19 +83,17 @@
             </div>
             <div class="setting-row">
                 <div class="setting-text">
-                    <label id="use-room-label" for="use-room-toggle" data-i18n="useRoom">Use rooms</label>
-                    <p class="field-note" data-i18n="useRoomHint">Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.</p>
+                    <label id="use-room-label" for="use-room-toggle" data-i18n="useRoom">Use rooms or counters</label>
+                    <p class="field-note" data-i18n="useRoomHint">Tells patients where to go, on screen and by voice.</p>
                 </div>
                 <button type="button" class="menu-switch" id="use-room-toggle" role="switch" aria-checked="false" aria-labelledby="use-room-label">
                     <span class="switch" aria-hidden="true"></span>
                 </button>
             </div>
-            <div class="setting-row room-list-row" id="room-list-row" hidden>
-                <div class="setting-text">
-                    <label for="room-type" data-i18n="rooms">Room list</label>
-                    <p class="field-note" id="rooms-hint" data-i18n="roomsHint">Staff choose from this list instead of typing. Leave it empty to let staff type any room.</p>
-                </div>
+            <div class="room-list-row" id="room-list-row" hidden>
+                <ul class="room-list" id="room-list"></ul>
                 <div class="room-add">
+                    <label class="sr-only" for="room-type" data-i18n="rooms">Room list</label>
                     <select id="room-type" aria-describedby="rooms-hint">
                         <option value="" data-i18n="roomOther">Other (type a name)</option>
                     </select>
@@ -116,145 +106,116 @@
                     <button type="button" id="add-room" class="btn btn-secondary" data-i18n="addRoom">Add</button>
                 </div>
                 <p class="field-note room-status" id="room-status" role="status" aria-live="polite"></p>
-                <ul class="room-list" id="room-list"></ul>
+                <p class="field-note" id="rooms-hint" data-i18n="roomsHint">Staff choose from this list. If it is empty, they type the room.</p>
             </div>
             <div class="setting-row">
                 <div class="setting-text">
                     <label for="call-cooldown" data-i18n="cooldown">Wait between calls (seconds)</label>
-                    <p class="field-note" id="cooldown-hint" data-i18n="cooldownHint">After each call, staff wait this long before the next call or recall, and until the voice has finished. 0 to 60 seconds; 0 turns it off.</p>
+                    <p class="field-note" id="cooldown-hint" data-i18n="cooldownHint">Before the next call or recall. 0 to 60, 0 = off.</p>
                 </div>
                 <input type="text" id="call-cooldown" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="cooldown-hint">
             </div>
         </section>
 
-        <!-- Voice -->
-        <section class="panel">
-            <div class="panel-head">
-                <h2 data-i18n="voiceSettings">Voice Settings</h2>
-            </div>
-
-            <div class="field">
+        <section class="panel settings-tab" id="voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
+            <div class="setting-row select-row">
                 <label for="announce-lang" data-i18n="announceLang">Announcement language</label>
                 <select id="announce-lang">
                     <option value="ms" data-i18n="announceMs">Malay (Bahasa Melayu)</option>
                     <option value="en" data-i18n="announceEn">English</option>
                 </select>
-                <p class="field-note" data-i18n="announceHint">The language spoken to patients. It is separate from the interface language.</p>
             </div>
-
-            <div class="field">
-                <label for="voice-select" data-i18n="selectVoice">Select Voice</label>
+            <div class="setting-row select-row">
+                <label for="voice-select" data-i18n="selectVoice">Voice</label>
                 <select id="voice-select">
                     <option value="" data-i18n="loadingVoices">Loading voices...</option>
                 </select>
             </div>
             <p class="field-note" id="recorded-voice-note" role="status" hidden></p>
             <p class="voice-warning" id="voice-lang-note" role="status" hidden></p>
-
-            <div class="voice-controls">
-                <div class="field">
-                    <label for="volume"><span data-i18n="volume">Volume</span>: <output id="volume-value" for="volume">100%</output></label>
-                    <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
-                </div>
-                <div class="field">
-                    <label for="chime-volume"><span data-i18n="chimeVolume">Chime Volume</span>: <output id="chime-volume-value" for="chime-volume">50%</output></label>
-                    <input type="range" id="chime-volume" min="0" max="1" step="0.05" value="0.5">
-                </div>
-                <div class="field">
-                    <label for="rate"><span data-i18n="speechRate">Speech Rate</span>: <output id="rate-value" for="rate">1.0&times;</output></label>
-                    <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
-                </div>
+            <div class="setting-row range-row">
+                <label for="volume" data-i18n="volume">Voice Volume</label>
+                <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+                <output id="volume-value" for="volume">100%</output>
             </div>
-
-            <div class="controls-row">
-                <button id="test-voice" class="btn btn-primary">
+            <div class="setting-row range-row">
+                <label for="chime-volume" data-i18n="chimeVolume">Chime Volume</label>
+                <input type="range" id="chime-volume" min="0" max="1" step="0.05" value="0.5">
+                <output id="chime-volume-value" for="chime-volume">50%</output>
+            </div>
+            <div class="setting-row range-row">
+                <label for="rate" data-i18n="speechRate">Speech Rate</label>
+                <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+                <output id="rate-value" for="rate">1.0&times;</output>
+            </div>
+            <div class="setting-row controls-row">
+                <button type="button" id="test-voice" class="btn btn-primary">
                     <i class="fas fa-play" aria-hidden="true"></i> <span data-i18n="testVoice">Test Voice</span>
                 </button>
-                <button id="stop-voice" class="btn btn-secondary">
+                <button type="button" id="stop-voice" class="btn btn-secondary">
                     <i class="fas fa-stop" aria-hidden="true"></i> <span data-i18n="stop">Stop</span>
                 </button>
             </div>
-        </section>
 
-        <!-- Installer build: newer version on GitHub -->
-        <section class="panel" id="update-panel" hidden>
-            <div class="panel-head">
-                <h2 data-i18n="updateTitle">Version</h2>
-            </div>
-            <p class="field-note" id="update-status" role="status"></p>
-            <div id="update-more" hidden>
-                <p class="field-note" id="update-how"></p>
-                <a class="btn btn-primary" target="_blank" rel="noopener" href="https://github.com/spd3ictpro/clinic-announcer-system/releases/latest/download/ClinicCallingSetup.exe"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="updateDownload">Download the update</span></a>
-            </div>
-        </section>
+            <!-- Offline build: voices that are already in Windows -->
+            <details class="setting-more" id="offline-voice-panel" hidden>
+                <summary data-i18n="offlineVoiceSection">Malay voice for patient names</summary>
+                <p class="yasmin-status" id="offline-voice-status" role="status"></p>
+                <p class="field-note" data-i18n="offlineVoiceHow"></p>
+            </details>
 
-        <!-- Install on Windows (hidden in the installed build) -->
-        <section class="panel" id="install-panel" hidden>
-            <div class="panel-head">
-                <h2 data-i18n="installSection">Installer build for Windows</h2>
-            </div>
-            <p class="field-note" data-i18n="installIntro">You are using the web app, which is for one PC. For the clinic, get the installer build: it works without internet, for one PC or several PCs sharing a queue.</p>
-            <a class="btn btn-secondary" href="install.html"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="installOpen">Installation options</span></a>
-        </section>
-
-        <!-- Offline build: voices that are already in Windows -->
-        <section class="panel" id="offline-voice-panel" hidden>
-            <div class="panel-head">
-                <h2 data-i18n="offlineVoiceSection">Voice for offline use</h2>
-            </div>
-            <p class="field-note" data-i18n="offlineVoiceIntro">This installed copy works without internet. It speaks numbers and common rooms with the recorded Yasmin voice, and everything else with the voices already installed in Windows.</p>
-            <p class="yasmin-status" id="offline-voice-status" role="status"></p>
-            <p class="field-note" data-i18n="offlineVoiceHow">To add one: Windows Settings &rarr; Time &amp; language &rarr; Language &amp; region &rarr; add Malay and tick Text-to-speech. This needs internet once; after that it works offline. Then close and reopen this app.</p>
-        </section>
-
-        <!-- Yasmin voice -->
-        <section class="panel" id="yasmin-panel">
-            <div class="panel-head">
-                <h2 data-i18n="yasminSection">Malay voices (Yasmin &amp; Osman)</h2>
-                <span class="pick-badge"><i class="fas fa-star" aria-hidden="true"></i> <span data-i18n="authorsPick">Author's pick</span></span>
-            </div>
-
-            <p class="reco" data-i18n="yasminRecoText">Recommended by the author for Malay announcements.</p>
-
-            <p id="yasmin-status" class="yasmin-status" hidden></p>
-
-            <div id="yasmin-install" class="yasmin-install" hidden>
-                <p><strong data-i18n="yasminAsk">Want the Malay voices "Yasmin" and "Osman"?</strong>
-                   <span data-i18n="yasminMissing">It isn't installed on this computer yet.</span></p>
-                <a href="assets/install-yasmin.bat" download="install-yasmin.bat" class="btn btn-primary">
-                    <i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="yasminButton">Install Malay voices (Windows)</span>
-                </a>
-                <details>
-                    <summary data-i18n="howToInstall">How to install</summary>
+            <!-- Online Yasmin and Osman voices -->
+            <details class="setting-more" id="yasmin-panel">
+                <summary data-i18n="yasminSection">More Malay voices (Yasmin &amp; Osman)</summary>
+                <p id="yasmin-status" class="yasmin-status" hidden></p>
+                <div id="yasmin-install" class="yasmin-install" hidden>
                     <ol>
-                        <li data-i18n-html="yasminStep1">Click the button above and open the downloaded <code>install-yasmin.bat</code>.
-                            If Windows says it "protected your PC", click <em>More info</em> &rarr; <em>Run anyway</em>.</li>
-                        <li data-i18n-html="yasminStep2">In the window that opens, click <em>Install</em> for both 32-bit and 64-bit,
-                            and allow the administrator prompt.</li>
-                        <li data-i18n="yasminStep3">Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).</li>
+                        <li data-i18n-html="yasminStep1"></li>
+                        <li data-i18n-html="yasminStep2"></li>
+                        <li data-i18n="yasminStep3"></li>
                     </ol>
-                    <p class="yasmin-note" data-i18n="yasminNote">This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that
-                        makes Microsoft Edge's online voices available to Windows. The voices need internet access,
-                        and the add-on may stop working after a Windows update.</p>
-                </details>
-            </div>
-
-            <p class="field-note" id="yasmin-windows-only" hidden data-i18n="yasminWindowsOnly">The Yasmin installer is for Windows computers only.</p>
+                    <a href="assets/install-yasmin.bat" download="install-yasmin.bat" class="btn btn-secondary">
+                        <i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="yasminButton">Install Malay voices (Windows)</span>
+                    </a>
+                    <p class="field-note" data-i18n="yasminNote"></p>
+                </div>
+                <p class="field-note" id="yasmin-windows-only" hidden data-i18n="yasminWindowsOnly">The Yasmin installer is for Windows computers only.</p>
+            </details>
         </section>
 
-        <!-- Stored data -->
-        <section class="panel">
-            <div class="panel-head">
-                <h2 data-i18n="dataSettings">Stored data</h2>
+        <!-- Shared queue (installer build, several PCs) -->
+        <section class="panel settings-tab" id="staff" role="tabpanel" aria-labelledby="tab-staff" hidden>
+            <p id="shared-address"></p>
+            <ul class="shared-addresses" id="shared-addresses"></ul>
+            <p class="field-note" data-i18n="sharedIntro">These settings apply to every staff PC and can only be changed here.</p>
+        </section>
+
+        <section class="panel settings-tab" id="system" role="tabpanel" aria-labelledby="tab-system" hidden>
+            <!-- Installer build: newer version on GitHub -->
+            <div class="setting-row" id="update-panel" hidden>
+                <div class="setting-text">
+                    <strong class="setting-title" data-i18n="updateTitle">Version</strong>
+                    <p class="field-note" id="update-status" role="status"></p>
+                    <p class="field-note" id="update-how" hidden></p>
+                </div>
+                <a class="btn btn-primary" id="update-more" hidden target="_blank" rel="noopener" href="https://github.com/spd3ictpro/clinic-announcer-system/releases/latest/download/ClinicCallingSetup.exe"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="updateDownload">Download</span></a>
+            </div>
+            <!-- Web app only -->
+            <div class="setting-row" id="install-panel" hidden>
+                <div class="setting-text">
+                    <strong class="setting-title" data-i18n="installSection">Installer build for Windows</strong>
+                    <p class="field-note" data-i18n="installIntro">For the clinic: works without internet, for one PC or several.</p>
+                </div>
+                <a class="btn btn-secondary" href="install.html" data-i18n="installOpen">Get it</a>
             </div>
             <div class="setting-row">
                 <div class="setting-text">
                     <strong class="setting-title" data-i18n="resetData">Reset patient data</strong>
-                    <p class="field-note" id="reset-hint" data-i18n="resetDataHint">Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.</p>
+                    <p class="field-note" id="reset-hint" data-i18n="resetDataHint">Clears today's patients and counts on this PC. Settings are kept.</p>
+                    <p class="field-note reset-status" id="reset-status" role="status" aria-live="polite"></p>
                 </div>
                 <button type="button" id="reset-data" class="btn btn-secondary btn-danger-outline" data-i18n="resetDataButton">Reset</button>
             </div>
-            <p class="field-note reset-status" id="reset-status" role="status" aria-live="polite"></p>
         </section>
     </main>
 

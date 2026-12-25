@@ -66,7 +66,7 @@ pub fn message(title: &str, heading: &str, text: &str, error: bool) {
 pub fn choose_mode(title: &str, shared_now: bool) -> Option<bool> {
     let buttons = [
         (101, "One PC\nOne person calls from this PC."),
-        (102, "Several PCs (shared queue)\nInstall on the main PC only. The other staff PCs open it in Chrome."),
+        (102, "Several PCs (shared queue)\nInstall on the host PC only. The other staff PCs open it in Chrome."),
     ];
     let text = "Patient data and settings from an earlier installation are kept.";
     let default = if shared_now { 102 } else { 101 };

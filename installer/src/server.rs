@@ -1,8 +1,9 @@
-//! The web server on the main PC: the app's pages and the shared queue.
+//! The web server on the host PC: the app's pages and the shared queue.
 //!
 //!   GET  /api/state, /api/events (live updates), /api/info
 //!   POST /api/call, /api/recall, /api/outcome, /api/announce, /api/settings, /api/reset
 //!
+//! Settings, reset and sound belong to the host PC, the one this runs on.
 //! There are no passwords: use it on the staff network only.
 
 use std::collections::HashMap;
@@ -14,7 +15,7 @@ use std::time::Duration;
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Path as UrlPath, Query, Request, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Path as UrlPath, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::sse::{Event, Sse};
@@ -29,6 +30,17 @@ const HEARTBEAT: Duration = Duration::from_secs(5);
 const MAX_BODY: usize = 64 * 1024;
 
 type Shared = Arc<SharedQueue>;
+type Client = ConnectInfo<SocketAddr>;
+
+/// Is the page open on this PC itself? Only an address of this PC can be bound here.
+fn on_host(client: &Client) -> bool {
+    let ip = client.0.ip();
+    // Lets a test on one PC act as another one; not part of the released program
+    if cfg!(debug_assertions) && std::env::var_os("CLINIC_TEST_REMOTE").is_some() {
+        return ip.is_loopback();
+    }
+    ip.is_loopback() || TcpListener::bind((ip, 0)).is_ok()
+}
 
 pub fn port_in_use(port: u16) -> bool {
     let local = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
@@ -67,7 +79,8 @@ pub fn lan_addresses(port: u16) -> Vec<String> {
     addresses
 }
 
-pub fn run(port: u16, data: &Path) -> Result<(), String> {
+/// `ready` runs once pages can be opened
+pub fn run(port: u16, data: &Path, ready: impl FnOnce()) -> Result<(), String> {
     if port_in_use(port) {
         return Err(format!("Port {port} is already in use. Is the server already running?"));
     }
@@ -85,7 +98,9 @@ pub fn run(port: u16, data: &Path) -> Result<(), String> {
         let listener = tokio::net::TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await;
         let listener = listener.map_err(|e| e.to_string())?;
         crate::log(&format!("Shared queue started on port {port}"));
-        axum::serve(listener, app(queue, port)).await.map_err(|e| e.to_string())
+        ready();
+        let app = app(queue, port).into_make_service_with_connect_info::<SocketAddr>();
+        axum::serve(listener, app).await.map_err(|e| e.to_string())
     })
 }
 
@@ -100,9 +115,9 @@ fn app(queue: Shared, port: u16) -> Router {
         .with_state(queue);
     Router::new()
         .nest("/api", api)
-        .route("/config.js", get(async || {
+        .route("/config.js", get(async |client: Client| {
             let headers = [(header::CONTENT_TYPE, "text/javascript"), (header::CACHE_CONTROL, "no-cache")];
-            (headers, crate::page_config(true))
+            (headers, crate::page_config(true, on_host(&client)))
         }))
         .fallback(get(page))
 }
@@ -135,7 +150,16 @@ fn answer(state: Result<String, Refused>) -> Response {
     }
 }
 
-async fn change(State(queue): State<Shared>, UrlPath(action): UrlPath<String>, headers: HeaderMap, body: Bytes) -> Response {
+async fn change(
+    State(queue): State<Shared>,
+    client: Client,
+    UrlPath(action): UrlPath<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    if ["settings", "reset", "announce"].contains(&action.as_str()) && !on_host(&client) {
+        return answer(Err(Refused::new(403, "host_only")));
+    }
     // Other websites can't send this type here without permission
     let kind = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("");
     if kind.split(';').next().unwrap_or("").trim() != "application/json" {
@@ -174,11 +198,13 @@ impl Drop for Connected {
 
 async fn events(
     State(queue): State<Shared>,
+    client: Client,
     Query(query): Query<HashMap<String, String>>,
 ) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     let value = |key: &str| query.get(key).map(|v| v.chars().take(60).collect::<String>()).unwrap_or_default();
     let role = match value("role").as_str() {
-        role @ ("staff" | "speaker") => role.to_string(),
+        "staff" => "staff".to_string(),
+        "speaker" if on_host(&client) => "speaker".to_string(),
         _ => "display".to_string(),
     };
     let id = queue.connect(&role, &value("pc"), &value("page"), &value("staff"));

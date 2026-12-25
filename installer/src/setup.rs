@@ -2,7 +2,7 @@
 //! once to let the other staff PCs through the firewall.
 //!
 //! One PC: the pages are copied to the PC and open straight from files.
-//! Several PCs: this program stays on the main PC as the shared queue's server.
+//! Several PCs: this program stays on the host PC as the shared queue's server.
 //! Patient data is kept outside the app folder, so an update never touches it.
 
 use std::fs;
@@ -20,6 +20,8 @@ const APP: &str = "Clinic Calling System";
 const DISPLAY: &str = "Clinic Patient Display";
 const SERVER: &str = "Clinic Calling Server";
 const EXE: &str = "ClinicCalling.exe";
+// The patient display may speak without a click first. Its shortcuts share one browser with the app, so all need it.
+const SOUND: &str = " --autoplay-policy=no-user-gesture-required";
 const DEFAULT_PORT: u16 = 8080;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -165,6 +167,18 @@ impl Setup {
         )
     }
 
+    fn display_args(&self, port: u16) -> String {
+        self.browser_args(&format!("http://localhost:{port}/display.html"), SOUND)
+    }
+
+    /// When someone signs in to Windows on the host PC
+    pub fn open_display(&self) {
+        let opened = win::find_browser(&self.local).map(|b| win::start(&b, &self.display_args(self.port())));
+        if !matches!(opened, Some(Ok(()))) {
+            log("Could not open the patient display");
+        }
+    }
+
     fn app_shortcuts(&self, browser: &Path, exe: &Path, args: &str) -> Done {
         for folder in [win::Folder::Desktop, win::Folder::Programs] {
             self.make_shortcut(folder, APP, browser, args, exe)?;
@@ -196,7 +210,7 @@ impl Setup {
             }
             fs::write(&path, body).map_err(because("Could not copy the app"))?;
         }
-        fs::write(app.join("config.js"), crate::page_config(false)).map_err(because("Could not copy the app"))?;
+        fs::write(app.join("config.js"), crate::page_config(false, true)).map_err(because("Could not copy the app"))?;
         self.remove_shortcuts(&[DISPLAY, SERVER]);
         self.app_shortcuts(browser, exe, &self.browser_args(&win::file_address(&app.join("index.html")), ""))?;
         Ok(format!(
@@ -235,13 +249,10 @@ impl Setup {
             return Err(format!("The shared queue did not start. Details: {}", log.display()));
         }
 
-        // The patient display may speak without a click first. Both shortcuts share one browser, so both need it.
-        let sound = " --autoplay-policy=no-user-gesture-required";
-        let local = format!("http://localhost:{port}/");
-        self.app_shortcuts(browser, exe, &self.browser_args(&local, sound))?;
-        let display = self.browser_args(&format!("{local}display.html"), sound);
-        self.make_shortcut(win::Folder::Desktop, DISPLAY, browser, &display, exe)?;
-        self.make_shortcut(win::Folder::Startup, SERVER, exe, &serve_args, exe)?;
+        self.app_shortcuts(browser, exe, &self.browser_args(&format!("http://localhost:{port}/"), SOUND))?;
+        self.make_shortcut(win::Folder::Desktop, DISPLAY, browser, &self.display_args(port), exe)?;
+        // Nobody may be at the host PC to open the display, and without it no one can call
+        self.make_shortcut(win::Folder::Startup, SERVER, exe, &format!("{serve_args} --open-display"), exe)?;
 
         let addresses = server::lan_addresses(port);
         let addresses = if addresses.is_empty() {
@@ -250,9 +261,10 @@ impl Setup {
             addresses.iter().map(|a| format!("    {a}")).collect::<Vec<_>>().join("\n")
         };
         let mut message = format!(
-            "1. On this PC, open “{DISPLAY}” and drag it to the TV. It makes the sound.\n\n\
+            "1. On this PC, open “{DISPLAY}” and drag it to the TV. It makes the sound, \
+             and opens by itself when someone signs in to Windows.\n\n\
              2. On the other staff PCs, open this address in Chrome:\n{addresses}\n\n\
-             Keep this PC on and signed in, and ask your IT to give it a fixed network address. \
+             Settings can only be changed on this PC. Keep it on and signed in, and ask your IT to give it a fixed network address. \
              There is no password: use the staff network only, not the patient Wi-Fi."
         );
         if !allowed {

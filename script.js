@@ -1,9 +1,11 @@
 // ============================================
 // SHARED QUEUE LINK (installer build, several PCs)
-// Keeps this page in step with the queue on the main PC. On its own, or in the
+// Keeps this page in step with the queue on the host PC. On its own, or in the
 // offline install, SHARED is false and nothing here runs.
 // ============================================
 const SHARED = !!(window.CLINIC_CONFIG && window.CLINIC_CONFIG.shared);
+// Only the host PC changes settings and makes sound. The server refuses the others.
+const IS_HOST = !SHARED || !!window.CLINIC_CONFIG.host;
 
 const sharedLink = {
     STAFF_KEY: 'clinicStaffName',
@@ -44,7 +46,7 @@ const sharedLink = {
             }
         } catch (e) { this.pc = this.page; }
         this.open();
-        // A main PC that was switched off doesn't close the connection
+        // A host PC that was switched off doesn't close the connection
         setInterval(() => {
             const lost = performance.now() - this.lastSeen > 15000;
             if (lost || this.source.readyState === EventSource.CLOSED) {
@@ -75,7 +77,7 @@ const sharedLink = {
         this.notify();
     },
 
-    // The main PC was updated while this page was open
+    // The host PC was updated while this page was open
     outdated() {
         return !!this.state && this.app !== undefined && this.state.app !== this.app;
     },
@@ -150,12 +152,10 @@ const I18N = {
         darkTheme: 'Dark theme',
         settingsTitle: 'Settings - Clinic Calling System',
         backToQueue: 'Back to queue',
-        yasminSection: 'Malay voices (Yasmin & Osman)',
-        authorsPick: "Author's pick",
+        yasminSection: 'More Malay voices (Yasmin & Osman)',
         recommended: 'Recommended',
-        yasminRecoText: 'Recommended by the author for Malay announcements.',
         yasminInstalled: 'The Yasmin voice is installed and ready to use.',
-        yasminViaHelper: 'Yasmin and Osman are available through the local voice helper (server.py).',
+        yasminViaHelper: 'Yasmin and Osman are ready to use. Choose them under Voice.',
         yasminWindowsOnly: 'The Yasmin installer is for Windows computers only.',
         addPatient: 'Add Patient',
         patientName: 'Patient Name *',
@@ -170,15 +170,13 @@ const I18N = {
         announceLang: 'Announcement language',
         announceMs: 'Malay (Bahasa Melayu)',
         announceEn: 'English',
-        announceHint: 'The language spoken to patients. It is separate from the interface language.',
         noVoiceForLang: 'No {lang} voice is installed on this computer, so another voice is used and may sound wrong.',
         langNameMs: 'Malay',
         langNameEn: 'English',
         installSection: 'Installer build for Windows',
-        installIntro: 'You are using the web app, which is for one PC. For the clinic, get the installer build: it works without internet, for one PC or several PCs sharing a queue.',
-        installOpen: 'Installation options',
-        offlineVoiceSection: 'Voice for offline use',
-        offlineVoiceIntro: 'This installed copy works without internet. It speaks numbers and common rooms with the recorded Yasmin voice, and everything else with the voices already installed in Windows.',
+        installIntro: 'For the clinic: works without internet, for one PC or several.',
+        installOpen: 'Get it',
+        offlineVoiceSection: 'Malay voice for patient names',
         offlineVoiceFound: 'Malay voice found: {name}.',
         offlineVoiceMissing: 'No Malay voice is installed on this computer yet.',
         offlineVoiceHow: 'To add one: Windows Settings \u2192 Time & language \u2192 Language & region \u2192 add Malay and tick Text-to-speech. This needs internet once; after that it works offline. Then close and reopen this app.',
@@ -187,25 +185,23 @@ const I18N = {
         displaySettings: 'Display',
         dataSettings: 'Stored data',
         resetData: 'Reset patient data',
-        resetDataHint: "Clears the patient being called, Called Today, today's counts and queue numbers saved in this browser. Your settings are kept.",
+        resetDataHint: 'Clears today\'s patients and counts on this PC. Settings are kept.',
         resetDataButton: 'Reset',
         resetConfirm: 'Reset all patient data stored in this browser? This cannot be undone.',
         resetDone: 'Patient data has been cleared.',
         callMode: 'How to call patients',
         modeName: 'Name only',
-        modeNameHint: 'Staff type the name. The voice says the name.',
+        modeNameHint: 'Staff type the name and the voice says it. Uses an online voice or one installed in Windows.',
         modeNumber: 'Number only',
-        modeNumberHint: 'Staff type a queue number. No names are shown or announced.',
+        modeNumberHint: 'Staff type a number. Names are never shown or spoken, and the recorded voice needs no internet.',
         modeMix: 'Mix',
         modeMixHint: 'Staff type both. The voice says the number, then the name.',
         showQueueNumber: 'Show queue number',
-        showQueueNumberHint: 'Staff also type a queue number, shown with the name on screen. The voice still says only the name.',
+        showQueueNumberHint: 'Shown on screen with the name, not spoken.',
         nowCallingPlain: 'Calling {name}',
-        useRoom: 'Use rooms',
-        voiceRecordedHint: 'Voice: pre-recorded (Malay), no internet needed.',
-        voiceOtherHint: 'Voice: online AI voice, or a voice installed on this computer.',
+        useRoom: 'Use rooms or counters',
         rooms: 'Room list',
-        roomsHint: 'Staff choose from this list instead of typing. Leave it empty to let staff type any room.',
+        roomsHint: 'Staff choose from this list. If it is empty, they type the room.',
         roomNamePh: 'e.g. Bilik Rawatan',
         roomOther: 'Other (type a name)',
         roomNumber: 'Room number (optional)',
@@ -214,12 +210,11 @@ const I18N = {
         addRoom: 'Add',
         removeRoom: 'Remove {room}',
         roomExists: '{room} is already in the list',
-        roomRecorded: 'Recorded voice',
         roomOtherVoice: 'Other voice',
         chooseRoom: 'Choose\u2026',
         cooldown: 'Wait between calls (seconds)',
-        cooldownHint: 'After each call, staff wait this long before the next call or recall, and until the voice has finished. 0 to 60 seconds; 0 turns it off.',
-        useRoomHint: 'Turn this on to send patients to a room: staff type it, it is shown on screen, and the voice adds “please proceed to…”.',
+        cooldownHint: 'Before the next call or recall. 0 to 60, 0 = off.',
+        useRoomHint: 'Tells patients where to go, on screen and by voice.',
         openDisplay: 'Open patient display',
         displayBlocked: 'The browser blocked the patient display. Allow pop-ups for this page and try again.',
         noCalled: 'No patients called yet',
@@ -236,7 +231,7 @@ const I18N = {
         currentlyCalling: 'Currently Calling',
         noneCalling: 'Add a patient to start calling',
         voiceSettings: 'Voice Settings',
-        selectVoice: 'Select Voice',
+        selectVoice: 'Voice',
         loadingVoices: 'Loading voices...',
         voiceNotSupported: 'Voice not supported',
         noVoices: 'No voices available',
@@ -248,13 +243,10 @@ const I18N = {
         yasminOption: 'Microsoft Yasmin (Natural) - Malay (ms-MY), female',
         osmanOption: 'Microsoft Osman (Natural) - Malay (ms-MY), male',
         recordedOption: 'Yasmin (recorded) - Malay, female, works offline',
-        recordedNote: 'The recorded voice says queue numbers and common rooms, such as Bilik 1, Kaunter 2 or Farmasi. Calls with a name or any other room use: {voice}.',
-        recordedNoteNoVoice: 'The recorded voice says queue numbers and common rooms, such as Bilik 1, Kaunter 2 or Farmasi. Calls with a name or any other room are not spoken, because this computer has no other voice.',
-        yasminAsk: 'Want the Malay voices "Yasmin" and "Osman"?',
-        yasminMissing: "It isn't installed on this computer yet.",
+        recordedNote: 'Says numbers and common rooms. Names and other rooms use: {voice}.',
+        recordedNoteNoVoice: 'Says numbers and common rooms. Names and other rooms are not spoken, because this computer has no other voice.',
         yasminButton: 'Install Malay voices (Windows)',
-        howToInstall: 'How to install',
-        yasminStep1: 'Click the button above and open the downloaded <code>install-yasmin.bat</code>. If Windows says it "protected your PC", click <em>More info</em> &rarr; <em>Run anyway</em>.',
+        yasminStep1: 'Download the file below and open it. If Windows says it "protected your PC", click <em>More info</em> &rarr; <em>Run anyway</em>.',
         yasminStep2: 'In the window that opens, click <em>Install</em> for both 32-bit and 64-bit, and allow the administrator prompt.',
         yasminStep3: 'Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).',
         yasminNote: "This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that makes Microsoft Edge's online voices available to Windows. The voices need internet access, and the add-on may stop working after a Windows update.",
@@ -300,23 +292,37 @@ const I18N = {
         noSpeech: 'Your browser does not support voice announcements. The app will work without voice features.',
         noStorage: 'Your browser does not support saving data. Queue data will not persist.',
         voiceUnsupported: 'Voice synthesis is not supported in your browser.',
+        tabCalling: 'Calling',
+        tabVoice: 'Voice',
+        tabStaff: 'Staff PCs',
+        tabSystem: 'System',
+        autoSaved: 'Changes are saved automatically.',
+        copyAddress: 'Copy',
+        copiedAddress: 'Copied',
         updateTitle: 'Version',
         updateChecking: 'Version {v}. Checking for a newer one…',
         updateLatest: 'Version {v}. This is the latest version.',
         updateFailed: 'Version {v}. Could not check for a newer one. This needs internet.',
         updateAvailable: 'Version {n} is available. This is version {v}.',
         updateHow: 'Download it, then double-click the file and choose the same option as before. Patient data and settings are kept. Do this when the clinic is closed.',
-        updateHowShared: 'Download and run it on the main PC only, and choose “Several PCs”. Patient data and settings are kept. Calling stops for a moment, so do this when the clinic is closed.',
-        updateDownload: 'Download the update',
+        updateHowShared: 'Download and run it on the host PC only, and choose “Several PCs”. Patient data and settings are kept. Calling stops for a moment, so do this when the clinic is closed.',
+        updateDownload: 'Download',
         // Shared queue
         staffName: 'Your name',
         staffNameHint: 'Other staff see who called a patient. Patients do not see it.',
         staffNamePh: 'e.g. Aina',
         staffSave: 'Start',
-        staffChange: 'Change name',
+        staffChange: 'Change name or counter',
+        staffCounter: 'Your counter',
+        staffCounterHint: 'Patients you call are sent here. This PC remembers it.',
+        staffCounterChoose: 'Choose your counter',
+        staffCounterNone: 'No fixed counter (choose for each call)',
+        staffCounterPh: 'e.g. Kaunter 1. Empty = type it for each call',
         staffInUse: 'This name is in use on another PC. Choose a different one.',
-        notConnected: 'Not connected to the main PC. Calls cannot be made until it is back.',
-        noSpeaker: 'No speaker. Open the patient display on the PC with the speaker and turn on its sound.',
+        notConnected: 'Not connected to the host PC. Calls cannot be made until it is back.',
+        noSpeaker: 'No speaker. Open the patient display on the host PC and turn on its sound.',
+        hostOnly: 'Settings can only be changed on the host PC.',
+        staffSettings: 'Open Settings instead',
         numberTakenBy: 'Queue number {n} was already called by {staff}',
         servedBy: 'With {staff}',
         servedByToast: '{staff} is still serving this patient',
@@ -330,11 +336,11 @@ const I18N = {
         announceDone: 'Announced',
         announceMissed: 'Not announced. Recall the patient.',
         sharedTitle: 'Shared queue',
-        sharedIntro: 'Several staff PCs share this queue. The settings on this page apply to all of them.',
-        sharedAddress: 'On the other staff PCs, open this address in Chrome:',
+        sharedIntro: 'These settings apply to every staff PC and can only be changed here.',
+        sharedAddress: 'Open this address in Chrome on the other staff PCs:',
         sharedNoAddress: 'This PC is not on a network, so other PCs cannot connect.',
-        cooldownHintShared: 'Shortest time from the start of one announcement to the next. Calls made meanwhile wait their turn. 0 to 60 seconds.',
-        resetDataHintShared: "Clears every staff member's patients, Called Today, today's counts and queue numbers on the main PC. Settings are kept.",
+        cooldownHintShared: 'From the start of one announcement to the next. 0 to 60.',
+        resetDataHintShared: 'Clears today\'s patients and counts for every staff PC. Settings are kept.',
         resetConfirmShared: 'Clear all patient data for every staff PC?'
     },
     ms: {
@@ -355,12 +361,10 @@ const I18N = {
         darkTheme: 'Tema gelap',
         settingsTitle: 'Tetapan - Sistem Panggilan Klinik',
         backToQueue: 'Kembali ke giliran',
-        yasminSection: 'Suara Melayu (Yasmin & Osman)',
-        authorsPick: 'Pilihan pembangun',
+        yasminSection: 'Lagi suara Melayu (Yasmin & Osman)',
         recommended: 'Disyorkan',
-        yasminRecoText: 'Disyorkan oleh pembangun untuk pengumuman Bahasa Melayu.',
         yasminInstalled: 'Suara Yasmin telah dipasang dan sedia digunakan.',
-        yasminViaHelper: 'Yasmin dan Osman tersedia melalui pembantu suara setempat (server.py).',
+        yasminViaHelper: 'Yasmin dan Osman sedia digunakan. Pilih di bahagian Suara.',
         yasminWindowsOnly: 'Pemasang Yasmin hanya untuk komputer Windows.',
         addPatient: 'Tambah Pesakit',
         patientName: 'Nama Pesakit *',
@@ -375,15 +379,13 @@ const I18N = {
         announceLang: 'Bahasa pengumuman',
         announceMs: 'Bahasa Melayu',
         announceEn: 'Bahasa Inggeris',
-        announceHint: 'Bahasa yang dituturkan kepada pesakit. Ia berasingan daripada bahasa antara muka.',
         noVoiceForLang: 'Tiada suara {lang} dipasang pada komputer ini, jadi suara lain digunakan dan mungkin kedengaran tidak betul.',
         langNameMs: 'Melayu',
         langNameEn: 'Inggeris',
         installSection: 'Versi pemasang untuk Windows',
-        installIntro: 'Anda menggunakan aplikasi web, untuk satu PC. Untuk klinik, dapatkan versi pemasang: ia berfungsi tanpa internet, untuk satu PC atau beberapa PC yang berkongsi giliran.',
-        installOpen: 'Pilihan pemasangan',
-        offlineVoiceSection: 'Suara untuk kegunaan luar talian',
-        offlineVoiceIntro: 'Salinan yang dipasang ini berfungsi tanpa internet. Nombor dan bilik biasa dituturkan dengan suara rakaman Yasmin, dan yang lain dengan suara yang sudah dipasang dalam Windows.',
+        installIntro: 'Untuk klinik: berfungsi tanpa internet, untuk satu PC atau beberapa PC.',
+        installOpen: 'Dapatkan',
+        offlineVoiceSection: 'Suara Melayu untuk nama pesakit',
         offlineVoiceFound: 'Suara Melayu ditemui: {name}.',
         offlineVoiceMissing: 'Belum ada suara Melayu dipasang pada komputer ini.',
         offlineVoiceHow: 'Untuk menambah: Tetapan Windows \u2192 Masa & bahasa \u2192 Bahasa & wilayah \u2192 tambah Bahasa Melayu dan tandakan Text-to-speech. Ini memerlukan internet sekali; selepas itu ia berfungsi tanpa internet. Kemudian tutup dan buka semula aplikasi ini.',
@@ -392,25 +394,23 @@ const I18N = {
         displaySettings: 'Paparan',
         dataSettings: 'Data disimpan',
         resetData: 'Set semula data pesakit',
-        resetDataHint: 'Memadam pesakit yang sedang dipanggil, senarai Telah Dipanggil Hari Ini, kiraan hari ini dan nombor giliran yang disimpan dalam pelayar ini. Tetapan anda dikekalkan.',
+        resetDataHint: 'Memadam pesakit dan kiraan hari ini pada PC ini. Tetapan dikekalkan.',
         resetDataButton: 'Set semula',
         resetConfirm: 'Set semula semua data pesakit yang disimpan dalam pelayar ini? Tindakan ini tidak boleh dibatalkan.',
         resetDone: 'Data pesakit telah dipadam.',
         callMode: 'Cara memanggil pesakit',
         modeName: 'Nama sahaja',
-        modeNameHint: 'Kakitangan menaip nama. Suara menyebut nama.',
+        modeNameHint: 'Kakitangan menaip nama dan suara menyebutnya. Menggunakan suara dalam talian atau yang dipasang dalam Windows.',
         modeNumber: 'Nombor sahaja',
-        modeNumberHint: 'Kakitangan menaip nombor giliran. Tiada nama dipaparkan atau diumumkan.',
+        modeNumberHint: 'Kakitangan menaip nombor. Nama tidak dipaparkan atau disebut, dan suara rakaman tidak perlu internet.',
         modeMix: 'Gabungan',
         modeMixHint: 'Kakitangan menaip kedua-duanya. Suara menyebut nombor, kemudian nama.',
         showQueueNumber: 'Papar nombor giliran',
-        showQueueNumberHint: 'Kakitangan juga menaip nombor giliran, dipaparkan bersama nama pada skrin. Suara tetap menyebut nama sahaja.',
+        showQueueNumberHint: 'Dipaparkan bersama nama pada skrin, tidak disebut.',
         nowCallingPlain: 'Memanggil {name}',
-        useRoom: 'Guna bilik',
-        voiceRecordedHint: 'Suara: rakaman (Bahasa Melayu), tidak perlu internet.',
-        voiceOtherHint: 'Suara: suara AI dalam talian, atau suara yang dipasang pada komputer ini.',
+        useRoom: 'Guna bilik atau kaunter',
         rooms: 'Senarai bilik',
-        roomsHint: 'Kakitangan memilih daripada senarai ini dan tidak perlu menaip. Biarkan kosong jika kakitangan perlu menaip sendiri.',
+        roomsHint: 'Kakitangan memilih daripada senarai ini. Jika kosong, mereka menaip bilik.',
         roomNamePh: 'cth. Bilik Rawatan',
         roomOther: 'Lain-lain (taip nama)',
         roomNumber: 'Nombor bilik (pilihan)',
@@ -419,12 +419,11 @@ const I18N = {
         addRoom: 'Tambah',
         removeRoom: 'Buang {room}',
         roomExists: '{room} sudah ada dalam senarai',
-        roomRecorded: 'Suara rakaman',
         roomOtherVoice: 'Suara lain',
         chooseRoom: 'Pilih\u2026',
         cooldown: 'Tempoh menunggu antara panggilan (saat)',
-        cooldownHint: 'Selepas setiap panggilan, kakitangan menunggu selama ini, dan sehingga suara selesai, sebelum panggilan atau panggilan semula seterusnya. 0 hingga 60 saat; 0 untuk mematikannya.',
-        useRoomHint: 'Hidupkan untuk mengarahkan pesakit ke bilik: kakitangan menaip bilik, ia dipaparkan pada skrin, dan suara menambah “sila ke…”.',
+        cooldownHint: 'Sebelum panggilan atau panggilan semula seterusnya. 0 hingga 60, 0 = tutup.',
+        useRoomHint: 'Memberitahu pesakit ke mana perlu pergi, pada skrin dan melalui suara.',
         openDisplay: 'Buka paparan pesakit',
         displayBlocked: 'Pelayar menyekat paparan pesakit. Benarkan tetingkap timbul untuk halaman ini dan cuba lagi.',
         noCalled: 'Belum ada pesakit dipanggil',
@@ -441,7 +440,7 @@ const I18N = {
         currentlyCalling: 'Sedang Dipanggil',
         noneCalling: 'Tambah pesakit untuk mula memanggil',
         voiceSettings: 'Tetapan Suara',
-        selectVoice: 'Pilih Suara',
+        selectVoice: 'Suara',
         loadingVoices: 'Memuatkan suara...',
         voiceNotSupported: 'Suara tidak disokong',
         noVoices: 'Tiada suara tersedia',
@@ -453,13 +452,10 @@ const I18N = {
         yasminOption: 'Microsoft Yasmin (Natural) - Melayu (ms-MY), wanita',
         osmanOption: 'Microsoft Osman (Natural) - Melayu (ms-MY), lelaki',
         recordedOption: 'Yasmin (rakaman) - Melayu, wanita, tanpa internet',
-        recordedNote: 'Suara rakaman menyebut nombor giliran dan bilik biasa, seperti Bilik 1, Kaunter 2 atau Farmasi. Panggilan dengan nama atau bilik lain menggunakan: {voice}.',
-        recordedNoteNoVoice: 'Suara rakaman menyebut nombor giliran dan bilik biasa, seperti Bilik 1, Kaunter 2 atau Farmasi. Panggilan dengan nama atau bilik lain tidak dituturkan kerana komputer ini tiada suara lain.',
-        yasminAsk: 'Mahu suara Melayu "Yasmin" dan "Osman"?',
-        yasminMissing: 'Suara-suara ini belum dipasang pada komputer ini.',
+        recordedNote: 'Menyebut nombor dan bilik biasa. Nama dan bilik lain menggunakan: {voice}.',
+        recordedNoteNoVoice: 'Menyebut nombor dan bilik biasa. Nama dan bilik lain tidak disebut kerana komputer ini tiada suara lain.',
         yasminButton: 'Pasang suara Melayu (Windows)',
-        howToInstall: 'Cara memasang',
-        yasminStep1: 'Klik butang di atas dan buka fail <code>install-yasmin.bat</code> yang dimuat turun. Jika Windows memaparkan "protected your PC", klik <em>More info</em> &rarr; <em>Run anyway</em>.',
+        yasminStep1: 'Muat turun fail di bawah dan buka. Jika Windows memaparkan "protected your PC", klik <em>More info</em> &rarr; <em>Run anyway</em>.',
         yasminStep2: 'Dalam tetingkap yang terbuka, klik <em>Install</em> untuk kedua-dua 32-bit dan 64-bit, dan benarkan permintaan pentadbir.',
         yasminStep3: 'Tutup dan buka semula pelayar anda. Yasmin akan dipilih secara automatik.',
         yasminNote: 'Ini menggunakan NaturalVoiceSAPIAdapter, alat tambahan percuma yang tidak rasmi untuk menjadikan suara dalam talian Microsoft Edge tersedia kepada Windows. Suara-suara ini memerlukan akses internet, dan alat ini mungkin berhenti berfungsi selepas kemas kini Windows.',
@@ -505,6 +501,13 @@ const I18N = {
         noSpeech: 'Pelayar anda tidak menyokong pengumuman suara. Aplikasi masih berfungsi tanpa suara.',
         noStorage: 'Pelayar anda tidak menyokong penyimpanan data. Data giliran tidak akan disimpan.',
         voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.',
+        tabCalling: 'Panggilan',
+        tabVoice: 'Suara',
+        tabStaff: 'PC kakitangan',
+        tabSystem: 'Sistem',
+        autoSaved: 'Perubahan disimpan secara automatik.',
+        copyAddress: 'Salin',
+        copiedAddress: 'Disalin',
         updateTitle: 'Versi',
         updateChecking: 'Versi {v}. Menyemak versi baharu…',
         updateLatest: 'Versi {v}. Ini versi terkini.',
@@ -512,16 +515,23 @@ const I18N = {
         updateAvailable: 'Versi {n} sudah ada. Ini versi {v}.',
         updateHow: 'Muat turun, kemudian klik dua kali fail itu dan pilih pilihan yang sama seperti dahulu. Data pesakit dan tetapan dikekalkan. Lakukan semasa klinik tutup.',
         updateHowShared: 'Muat turun dan jalankan pada PC utama sahaja, dan pilih “Several PCs”. Data pesakit dan tetapan dikekalkan. Panggilan terhenti seketika, jadi lakukan semasa klinik tutup.',
-        updateDownload: 'Muat turun kemas kini',
+        updateDownload: 'Muat turun',
         // Shared queue
         staffName: 'Nama anda',
         staffNameHint: 'Kakitangan lain melihat siapa yang memanggil pesakit. Pesakit tidak melihatnya.',
         staffNamePh: 'cth. Aina',
         staffSave: 'Mula',
-        staffChange: 'Tukar nama',
+        staffChange: 'Tukar nama atau kaunter',
+        staffCounter: 'Kaunter anda',
+        staffCounterHint: 'Pesakit yang anda panggil akan ke sini. PC ini mengingatinya.',
+        staffCounterChoose: 'Pilih kaunter anda',
+        staffCounterNone: 'Tiada kaunter tetap (pilih setiap panggilan)',
+        staffCounterPh: 'cth. Kaunter 1. Kosong = taip setiap panggilan',
         staffInUse: 'Nama ini sedang digunakan pada PC lain. Pilih nama lain.',
         notConnected: 'Tiada sambungan ke PC utama. Panggilan tidak boleh dibuat sehingga ia pulih.',
-        noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC yang ada pembesar suara dan hidupkan bunyinya.',
+        noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC utama dan hidupkan bunyinya.',
+        hostOnly: 'Tetapan hanya boleh diubah pada PC utama.',
+        staffSettings: 'Buka Tetapan sahaja',
         numberTakenBy: 'Nombor giliran {n} sudah dipanggil oleh {staff}',
         servedBy: 'Bersama {staff}',
         servedByToast: '{staff} masih melayan pesakit ini',
@@ -535,11 +545,11 @@ const I18N = {
         announceDone: 'Sudah diumumkan',
         announceMissed: 'Tidak diumumkan. Panggil semula pesakit.',
         sharedTitle: 'Giliran dikongsi',
-        sharedIntro: 'Beberapa PC kakitangan berkongsi giliran ini. Tetapan di halaman ini digunakan untuk semuanya.',
-        sharedAddress: 'Pada PC kakitangan lain, buka alamat ini dalam Chrome:',
+        sharedIntro: 'Tetapan ini digunakan untuk semua PC kakitangan dan hanya boleh diubah di sini.',
+        sharedAddress: 'Buka alamat ini dalam Chrome pada PC kakitangan lain:',
         sharedNoAddress: 'PC ini tiada rangkaian, jadi PC lain tidak boleh bersambung.',
-        cooldownHintShared: 'Masa terpendek dari permulaan satu pengumuman ke pengumuman seterusnya. Panggilan lain menunggu giliran. 0 hingga 60 saat.',
-        resetDataHintShared: 'Memadam pesakit semua kakitangan, Dipanggil Hari Ini, kiraan dan nombor giliran hari ini pada PC utama. Tetapan dikekalkan.',
+        cooldownHintShared: 'Dari permulaan satu pengumuman ke pengumuman seterusnya. 0 hingga 60.',
+        resetDataHintShared: 'Memadam pesakit dan kiraan hari ini untuk semua PC kakitangan. Tetapan dikekalkan.',
         resetConfirmShared: 'Padam semua data pesakit untuk semua PC kakitangan?'
     }
 };
@@ -1003,7 +1013,7 @@ class QueueManager {
                     <div class="queue-info">
                         ${nameShown ? `<div class="patient-name">${name}</div>` : ''}
                         <div class="queue-meta">
-                            ${room ? `<span class="room-tag counter-name"><i class="fas fa-door-open" aria-hidden="true"></i> ${escapeHtml(room)}</span>` : ''}
+                            ${room ? `<span class="room-tag counter-name">${escapeHtml(room)}</span>` : ''}
                             <span class="queue-time">${escapeHtml(t('calledAt', { time: patient.lastCalledTime || '' }))}${calls > 1 ? ' &middot; ' + escapeHtml(t('calledTimes', { n: calls })) : ''}</span>
                             ${patient.staff ? `<span class="staff-tag${patient.serving ? ' is-serving' : ''}">${escapeHtml(t(patient.serving ? 'servedBy' : 'calledBy', { staff: patient.staff }))}</span>` : ''}
                             ${patient.noResponse ? `<span class="cna-tag" title="${escapeHtml(t('cnaTitle'))}"><i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('cnaTag'))}</span>` : ''}
@@ -1041,7 +1051,6 @@ class QueueManager {
                 <div class="calling-body">
                     <div class="calling-name${nameSize}" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
                     ${room ? `<div class="calling-room">
-                        <i class="fas fa-door-open" aria-hidden="true"></i>
                         <span><span class="sr-only">${escapeHtml(t('goTo'))} </span>${escapeHtml(room)}</span>
                     </div>` : ''}
                 </div>
@@ -1155,7 +1164,10 @@ class SharedQueueManager extends QueueManager {
 
     async recall(patient) {
         if (!patient) return;
-        if (await this.send('recall', { id: patient.id })) {
+        // Only a locked room is this PC's own counter; otherwise it is the last patient's
+        const room = document.getElementById('counter-name');
+        const counter = useRoom() && room.disabled ? cleanRoom(room.value) : null;
+        if (await this.send('recall', { id: patient.id, counter })) {
             this.showNotification(t('recalling', { name: patientLabel(patient), n: patient.callCount + 1 }), 'warning');
         }
     }
@@ -1565,7 +1577,7 @@ class SpeechEngine {
         if (OFFLINE_BUILD) return;
 
         // Offer the Windows installer when Windows has no Yasmin voice
-        if (prompt) prompt.hidden = !isWindows || systemHasYasmin;
+        if (prompt) prompt.hidden = !isWindows || systemHasYasmin || helperHasVoices;
         if (windowsOnly) windowsOnly.hidden = isWindows;
         if (status) {
             status.hidden = !(systemHasYasmin || helperHasVoices);
@@ -1996,7 +2008,7 @@ function writeDisplaySettings(patch) {
     shareSettings('display', patch);
 }
 
-// Shared queue: send changed settings to the main PC, for every PC. Only the
+// Shared queue: send changed settings to the host PC, for every PC. Only the
 // settings page changes them; sliders send many changes, so wait for a pause.
 const unsent = {};
 let unsentTimer;
@@ -2158,7 +2170,7 @@ function initSpeakerPage() {
 
     const context = new AudioContext();
     const allowed = () => {
-        if (context.state !== 'running' || sharedLink.role === 'speaker') return;
+        if (!IS_HOST || context.state !== 'running' || sharedLink.role === 'speaker') return;
         sharedLink.role = 'speaker';
         sharedLink.open();
     };
@@ -2170,9 +2182,8 @@ function initSpeakerPage() {
     });
 }
 
-// Shared queue: settings come from the main PC and apply to every PC
+// Shared queue: settings come from the host PC and apply to every PC
 async function initSharedSettings() {
-    document.getElementById('shared-panel').hidden = false;
     for (const [id, key] of [['cooldown-hint', 'cooldownHintShared'], ['reset-hint', 'resetDataHintShared']]) {
         const hint = document.getElementById(id);
         hint.dataset.i18n = key;
@@ -2184,7 +2195,7 @@ async function initSharedSettings() {
         const before = saved();
         await sharedLink.load();
         if (saved() !== before) {
-            window.location.reload(); // draw the page again with the main PC's settings
+            window.location.reload(); // draw the page again with the host PC's settings
             return;
         }
         const { addresses } = await (await fetch('api/info', { cache: 'no-store' })).json();
@@ -2193,7 +2204,22 @@ async function initSharedSettings() {
         label.textContent = t(label.dataset.i18n);
         document.getElementById('shared-addresses').replaceChildren(...addresses.map(address => {
             const li = document.createElement('li');
-            li.textContent = address;
+            const text = document.createElement('span');
+            const copy = document.createElement('button');
+            text.textContent = address;
+            copy.type = 'button';
+            copy.className = 'btn btn-secondary';
+            copy.textContent = t('copyAddress');
+            copy.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(address);
+                    copy.textContent = t('copiedAddress');
+                    setTimeout(() => { copy.textContent = t('copyAddress'); }, 2000);
+                } catch (e) {
+                    window.getSelection().selectAllChildren(text); // ready for Ctrl+C
+                }
+            });
+            li.append(text, copy);
             return li;
         }));
     } catch (e) {
@@ -2221,13 +2247,53 @@ async function checkForUpdate() {
         const newer = latest.localeCompare(version, 'en', { numeric: true }) > 0;
         show('update-status', newer ? 'updateAvailable' : 'updateLatest', { n: latest, v: version });
         show('update-how', SHARED ? 'updateHowShared' : 'updateHow');
+        document.getElementById('update-how').hidden = !newer;
         document.getElementById('update-more').hidden = !newer;
     } catch (e) {
         show('update-status', 'updateFailed', { v: version });
     }
 }
 
+// One part of the settings at a time. The address remembers which (#voice).
+function initSettingsTabs() {
+    const tabs = [...document.querySelectorAll('#settings-nav [role="tab"]')];
+    document.getElementById('tab-staff').hidden = !SHARED;
+    const shown = tabs.filter(tab => !tab.hidden);
+    const select = (tab) => {
+        tabs.forEach(other => {
+            const on = other === tab;
+            other.setAttribute('aria-selected', String(on));
+            other.tabIndex = on ? 0 : -1;
+            document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+        });
+    };
+    const fromAddress = () => select(shown.find(tab => `#${tab.getAttribute('aria-controls')}` === location.hash) || shown[0]);
+    const open = (tab) => {
+        select(tab);
+        history.replaceState(null, '', `#${tab.getAttribute('aria-controls')}`);
+    };
+    shown.forEach((tab, i) => {
+        tab.addEventListener('click', () => open(tab));
+        tab.addEventListener('keydown', (e) => {
+            const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+            const next = step ? shown[(i + step + shown.length) % shown.length]
+                : e.key === 'Home' ? shown[0] : e.key === 'End' ? shown[shown.length - 1] : null;
+            if (!next) return;
+            e.preventDefault();
+            open(next);
+            next.focus();
+        });
+    });
+    window.addEventListener('hashchange', fromAddress);
+    fromAddress();
+}
+
 function initSettingsPage() {
+    if (!IS_HOST) {
+        document.querySelectorAll('.settings-page > *').forEach(part => { part.hidden = part.id !== 'host-only'; });
+        return;
+    }
+    initSettingsTabs();
     checkForUpdate();
     if (SHARED) initSharedSettings();
     // Language and theme are changed from the gear menu on the queue page.
@@ -2255,6 +2321,7 @@ function initSettingsPage() {
     const sync = () => {
         const mode = callMode();
         modeInputs.forEach(input => { input.checked = input.value === mode; });
+        document.getElementById('mode-hint').textContent = t({ number: 'modeNumberHint', name: 'modeNameHint', mix: 'modeMixHint' }[mode]);
         // Only a choice in "Name only": the other two always use the number
         document.getElementById('queue-number-row').hidden = mode !== 'name';
         numberToggle.setAttribute('aria-checked', String(showQueueNumber()));
@@ -2280,8 +2347,6 @@ function initSettingsPage() {
     const roomStatus = document.getElementById('room-status');
     const roomListEl = document.getElementById('room-list');
     const renderRooms = () => {
-        // Only true while the recorded voice is the one selected
-        document.getElementById('number-voice-hint').hidden = !speechEngine.recorded;
         // Which voice says a room only differs when calls use the recordings
         const showVoice = speechEngine.recorded && callMode() === 'number';
         roomListEl.innerHTML = roomList().map(room => {
@@ -2289,8 +2354,8 @@ function initSettingsPage() {
             return `
             <li class="room-item" data-room="${escapeHtml(room)}">
                 <span class="room-item-name">${escapeHtml(room)}</span>
-                ${showVoice ? `<span class="room-voice${recorded ? '' : ' is-other'}">${escapeHtml(t(recorded ? 'roomRecorded' : 'roomOtherVoice'))}</span>` : ''}
-                <button type="button" class="icon-btn room-remove" title="${escapeHtml(t('removeRoom', { room }))}" aria-label="${escapeHtml(t('removeRoom', { room }))}">
+                ${showVoice && !recorded ? `<span class="room-voice">${escapeHtml(t('roomOtherVoice'))}</span>` : ''}
+                <button type="button" class="room-remove" title="${escapeHtml(t('removeRoom', { room }))}" aria-label="${escapeHtml(t('removeRoom', { room }))}">
                     <i class="fas fa-xmark" aria-hidden="true"></i>
                 </button>
             </li>`;
@@ -2402,15 +2467,43 @@ function initQuickMenu() {
     });
 }
 
-// Shared queue: who is using this PC
-function initStaffName() {
+// Shared queue: who is using this PC, and at which counter. `room` reads and
+// changes the locked room next to the queue number.
+function initStaffName(room) {
     const dialog = document.getElementById('staff-dialog');
     const input = document.getElementById('staff-name');
     const error = document.getElementById('staff-error');
     const row = document.getElementById('menu-staff');
-    const showName = () => { document.getElementById('menu-staff-name').textContent = sharedLink.staff(); };
+    const showName = () => {
+        document.getElementById('menu-staff-name').textContent =
+            [sharedLink.staff(), useRoom() && room.locked()].filter(Boolean).join(' \u00b7 ');
+    };
+
+    // The counter: from the room list in Settings, or typed when there is no list
+    const NO_COUNTER = '*';
+    const rooms = roomList();
+    let counter = document.getElementById('staff-counter');
+    document.getElementById('staff-counter-field').hidden = !useRoom();
+    if (rooms.length > 0) {
+        const select = document.createElement('select');
+        select.id = counter.id;
+        select.required = useRoom();
+        select.setAttribute('aria-describedby', 'staff-counter-hint');
+        const option = (key, value) => {
+            const el = new Option(t(key), value);
+            el.dataset.i18n = key;
+            return el;
+        };
+        select.append(option('staffCounterChoose', ''), ...rooms.map(name => new Option(name, name)),
+            option('staffCounterNone', NO_COUNTER));
+        counter.replaceWith(select);
+        counter = select;
+    }
+
     const ask = () => {
         input.value = sharedLink.staff();
+        const none = rooms.length > 0 && room.declined() ? NO_COUNTER : '';
+        counter.value = room.locked() || none;
         error.textContent = '';
         dialog.showModal();
         input.select();
@@ -2418,6 +2511,8 @@ function initStaffName() {
 
     row.hidden = false;
     row.addEventListener('click', ask);
+    // The host PC may only be there for the settings and the display
+    document.getElementById('staff-settings').hidden = !IS_HOST;
     // A name is needed before anything can be called
     dialog.addEventListener('cancel', (e) => { if (!sharedLink.staff()) e.preventDefault(); });
     dialog.querySelector('form').addEventListener('submit', (e) => {
@@ -2430,12 +2525,15 @@ function initStaffName() {
             return;
         }
         sharedLink.setStaff(name);
+        if (useRoom()) room.set(counter.value === NO_COUNTER ? '' : cleanRoom(counter.value));
         showName();
         dialog.close();
         document.getElementById(showQueueNumber() ? 'queue-number' : 'patient-name').focus();
     });
     showName();
-    if (!sharedLink.staff()) ask();
+    document.addEventListener('roomlockchange', showName);
+    // Also when rooms were switched on, or this counter was removed, in Settings
+    if (!sharedLink.staff() || (useRoom() && !room.locked() && !room.declined())) ask();
 }
 
 function initQueuePage() {
@@ -2448,6 +2546,7 @@ function initQueuePage() {
         if (e.key === 'clinicDisplaySettings' && fieldsInUse() !== fieldsAtLoad) window.location.reload();
     });
 
+    document.getElementById('menu-settings').hidden = !IS_HOST;
     if (SHARED) {
         sharedLink.onChange((state, connected) => {
             // After an update, wait until staff have finished typing
@@ -2457,7 +2556,6 @@ function initQueuePage() {
             else queueManager.show(state, connected);
         });
         sharedLink.start('staff');
-        initStaffName();
     }
 
     initClock();
@@ -2559,6 +2657,33 @@ function initQueuePage() {
                 t(useName() ? 'roomLockedName' : 'roomLocked', { room: counterInput.value.trim() }), 'success');
         }
     });
+
+    if (SHARED) {
+        // Remembered when staff chose to have no fixed counter
+        const DECLINED_KEY = 'clinicNoCounter';
+        const decline = (on) => {
+            try { localStorage.setItem(DECLINED_KEY, on ? '1' : ''); } catch (e) { /* ignore */ }
+        };
+        // Runs after the click above has changed the lock
+        lockBtn.addEventListener('click', () => {
+            decline(!counterInput.disabled);
+            document.dispatchEvent(new Event('roomlockchange'));
+        });
+        initStaffName({
+            locked: () => counterInput.disabled ? counterInput.value : '',
+            declined: () => {
+                try { return localStorage.getItem(DECLINED_KEY) === '1'; } catch (e) { return false; }
+            },
+            set: (name) => {
+                if (name) {
+                    counterInput.value = name;
+                    counterInput.dispatchEvent(new Event('input')); // saves it
+                }
+                setLock(!!name);
+                decline(!name);
+            }
+        });
+    }
 
     // Clear the red "missing" highlight as soon as the user types
     [nameInput, counterInput].forEach(input => {

@@ -1,11 +1,12 @@
 //! Clinic Calling System for Windows: one program that installs the app, runs
-//! the shared queue on the main PC, updates and uninstalls.
+//! the shared queue on the host PC, updates and uninstalls.
 //!
 //!   ClinicCalling.exe                 asks: one PC, or several PCs
 //!   --install single|shared           installs without asking
 //!   --update                          installs this version the way it was set up before
 //!   --uninstall [--keep-data | --delete-data]
 //!   --serve [--port N] [--data DIR]   runs the shared queue (started by the shortcut)
+//!           [--open-display]          and opens the patient display
 //!
 //! Options: --port N, --quiet (no windows; used by scripts), and
 //! --test-dir DIR (keeps everything inside DIR; no registry or firewall changes)
@@ -24,9 +25,10 @@ use std::sync::OnceLock;
 include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
 /// config.js: tells the pages which version they are
-pub fn page_config(shared: bool) -> String {
+/// (`host`: this page is open on the host PC, which alone may change settings and make sound)
+pub fn page_config(shared: bool, host: bool) -> String {
     let version = env!("CARGO_PKG_VERSION");
-    format!("window.CLINIC_CONFIG = {{ offline: true, shared: {shared}, version: \"{version}\" }};\n")
+    format!("window.CLINIC_CONFIG = {{ offline: true, shared: {shared}, host: {host}, version: \"{version}\" }};\n")
 }
 
 static LOG_FILE: OnceLock<PathBuf> = OnceLock::new();
@@ -73,6 +75,7 @@ fn run() -> Result<(), String> {
     let mut data = None;
     let mut keep_data = None;
     let mut rule = Vec::new();
+    let mut open_display = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -94,6 +97,7 @@ fn run() -> Result<(), String> {
             "--port" => options.port = Some(value()?.parse().map_err(|_| "Wrong port number")?),
             "--data" => data = Some(PathBuf::from(value()?)),
             "--test-dir" => options.test_dir = Some(PathBuf::from(value()?)),
+            "--open-display" => open_display = true,
             "--quiet" => options.quiet = true,
             "--keep-data" => keep_data = Some(true),
             "--delete-data" => keep_data = Some(false),
@@ -117,7 +121,11 @@ fn run() -> Result<(), String> {
     if action == "--serve" {
         let data = data.unwrap_or_else(|| setup.server_data());
         log_to(data.join("server.log"));
-        return server::run(setup.port(), &data);
+        return server::run(setup.port(), &data, || {
+            if open_display {
+                setup.open_display();
+            }
+        });
     }
     log_to(setup.data_root().join("install.log"));
     match action.as_str() {

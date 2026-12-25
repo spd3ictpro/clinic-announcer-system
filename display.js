@@ -2,7 +2,7 @@
 // PATIENT DISPLAY (second screen in the waiting area)
 // Read-only: it follows what the staff page saves in this browser and never
 // writes anything. The staff page makes the sound, so this page is silent.
-// With a shared queue (installer build, several PCs) it follows the main PC instead, and
+// With a shared queue (installer build, several PCs) it follows the host PC instead, and
 // this is the page that makes the sound.
 // ============================================
 const TEXT = {
@@ -24,7 +24,7 @@ const TEXT = {
         idleNumber: 'Please wait for your number to be called',
         full: 'Full screen',
         sound: 'Click to turn on the sound',
-        offline: 'Not connected to the main PC'
+        offline: 'Not connected to the host PC'
     }
 };
 const RECENT_MAX = 3;
@@ -76,7 +76,7 @@ function readState() {
     return {
         // Patients read this screen, so it uses the announcement language
         lang: read('clinicVoiceSettings').announceLang === 'en' ? 'en' : 'ms',
-        needsSound: SHARED && !!state && !shared.sound,
+        needsSound: SHARED && !!window.CLINIC_CONFIG.host && !!state && !shared.sound,
         offline: SHARED && !!state && !shared.connected,
         mode,
         showNumber: mode !== 'name' || !!display.showQueueNumber,

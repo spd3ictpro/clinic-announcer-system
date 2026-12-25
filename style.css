@@ -634,11 +634,6 @@ output {
     font-weight: 600;
 }
 
-.room-tag i {
-    color: var(--accent-text);
-    font-size: 0.8em;
-}
-
 .queue-time {
     font-size: var(--fs-sm);
     color: var(--faint);
@@ -784,7 +779,7 @@ output {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 8px 20px 8px 8px;
+    padding: 8px 20px;
     border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
     border-radius: var(--r);
     background: linear-gradient(180deg, var(--surface), var(--accent-tint));
@@ -795,19 +790,6 @@ output {
     letter-spacing: 0.01em;
     color: var(--strong);
     overflow-wrap: anywhere;
-}
-
-.calling-room i {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.1em;
-    height: 2.1em;
-    border-radius: calc(var(--r) - 2px);
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.6em;
-    box-shadow: var(--btn-shine, none);
 }
 
 .call-info {
@@ -906,12 +888,6 @@ output {
 /* ============================================
    Settings page
    ============================================ */
-.voice-controls {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0 20px;
-}
-
 .yasmin-status {
     margin-bottom: 12px;
     padding: 12px 14px;
@@ -929,50 +905,7 @@ output {
     display: none;
 }
 
-.yasmin-install {
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--r);
-    background: var(--surface-2);
-    font-size: var(--fs-sm);
-}
-
 /* Let the install button's label wrap on very narrow screens instead of overflowing */
-.yasmin-install .btn {
-    max-width: 100%;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    line-height: 1.3;
-    text-align: center;
-    white-space: normal;
-}
-
-.yasmin-install p {
-    margin-bottom: 12px;
-}
-
-.yasmin-install details {
-    margin-top: 14px;
-}
-
-.yasmin-install summary {
-    cursor: pointer;
-    color: var(--accent-text);
-    font-weight: 600;
-}
-
-.yasmin-install ol {
-    margin: 10px 0 10px 20px;
-}
-
-.yasmin-install li {
-    margin-bottom: 6px;
-}
-
-.yasmin-note {
-    color: var(--muted);
-}
-
 code {
     padding: 1px 6px;
     border-radius: 4px;
@@ -1069,29 +1002,6 @@ code {
 .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
 /* Author's recommendation for the Yasmin voice */
-.panel-head:has(.pick-badge) { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pick-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--accent-tint);
-    color: var(--accent-text);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-}
-.reco {
-    margin: 0 0 16px;
-    padding: 10px 14px;
-    border-left: 4px solid var(--accent);
-    border-radius: 0 var(--r-sm) var(--r-sm) 0;
-    background: var(--accent-tint);
-    color: var(--strong);
-    font-size: var(--fs-sm);
-    font-weight: 500;
-}
-
 /* Called-today list */
 .arrived-tag {
     display: inline-flex;
@@ -1385,16 +1295,6 @@ select {
     gap: 14px;
 }
 
-.calling-room i {
-    display: inline;
-    width: auto;
-    height: auto;
-    background: none;
-    box-shadow: none;
-    color: var(--accent-text);
-    font-size: 0.7em;
-}
-
 /* Empty states: just the glyph */
 .empty-state i {
     width: auto;
@@ -1644,7 +1544,6 @@ body {
     /* Circles and capsule-shaped pills keep their round ends */
     .status,
     .count-badge,
-    .pick-badge,
     .calling-eyebrow,
     .switch,
     .empty-state i,
@@ -1659,13 +1558,6 @@ body {
    One block per condition, loosely widest to narrowest,
    so they override the base styles above.
    ============================================ */
-
-/* Two-column form controls from 640px */
-@media (min-width: 640px) {
-    .voice-controls {
-        grid-template-columns: 1fr 1fr;
-    }
-}
 
 /* Tablet and phone (up to 991px) */
 @media (max-width: 991px) {
@@ -2006,20 +1898,12 @@ body {
     font-size: var(--fs-sm);
 }
 /* Room list in Settings */
-.room-list-row:not([hidden]) { display: block; }
-.room-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .room-add select { flex: 1 1 10rem; min-width: 0; }
 .room-add #room-number { flex: 0 0 72px; width: 72px; text-align: center; }
 .room-add #room-name { flex: 1 1 10rem; min-width: 0; }
 .room-add input[hidden] { display: none; }
 .room-status { margin: 8px 0 0; }
 .room-status:empty { display: none; }
-.room-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.room-item { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
-.room-item + .room-item { border-top: 1px solid var(--border); }
-.room-item-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
-.room-voice { font-size: var(--fs-sm); color: var(--muted); }
-.room-voice.is-other { padding: 2px 8px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn-text); }
 /* Room picker: always room for a full name such as KAUNTER PENDAFTARAN 2, because
    a cut-off name could be mistaken for KAUNTER PEMBAYARAN. Fields wrap instead. */
 .add-form select { height: 48px; padding-left: 12px; padding-right: 4px; font-size: 14px; text-overflow: ellipsis; }
@@ -2069,7 +1953,6 @@ kbd {
 .cooling > i { display: none; }
 .cooling > .cooldown-count { display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
 .recall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-#recorded-voice-note { margin: -8px 0 16px; }
 .voice-warning[hidden] { display: none; }
 .yasmin-status.is-missing {
     background: var(--warn-bg);
@@ -2080,82 +1963,10 @@ kbd {
 /* Display setting: optional queue number */
 .queue-item.no-num { grid-template-columns: 1fr auto; }
 
-.setting-row + .setting-row {
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-}
 .setting-row .menu-switch:disabled { opacity: 0.45; cursor: not-allowed; }
-.setting-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-}
 .setting-row[hidden] { display: none; }
 
 /* Settings: how to call patients (three choices) */
-.mode-group {
-    display: grid;
-    gap: 10px;
-    margin-bottom: 20px;
-    border: 0;
-}
-.mode-group legend {
-    margin-bottom: 10px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-}
-.mode-option {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0;
-    padding: 12px 16px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-sm);
-    font-weight: 400;
-    cursor: pointer;
-}
-.mode-option:hover { border-color: var(--muted); }
-.mode-option:has(input:checked) {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.mode-option:has(input:focus-visible) {
-    outline: 3px solid var(--accent-ring);
-    outline-offset: 2px;
-}
-.mode-option input {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-    outline: none;
-}
-.mode-text { flex: 1; min-width: 0; }
-.mode-voice:not([hidden]) { display: block; margin-top: 4px; font-weight: 500; }
-.mode-text strong {
-    display: block;
-    font-size: var(--fs-base);
-    font-weight: 600;
-    color: var(--strong);
-}
-.mode-example {
-    flex: none;
-    font-weight: 700;
-    color: var(--accent-text);
-    font-variant-numeric: tabular-nums;
-}
-#queue-number-row + .setting-row,
-.mode-group + .setting-row {
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-}
-
-.setting-text { min-width: 0; }
-.setting-text label { font-weight: 600; cursor: pointer; }
-.setting-text .field-note { margin: 4px 0 0; }
 .setting-row .menu-switch {
     display: flex;
     align-items: center;
@@ -2170,8 +1981,6 @@ kbd {
 }
 
 .setting-title { color: var(--strong); font-weight: 600; }
-.reset-status { margin-top: 12px; min-height: 1.5em; color: var(--ok-text); font-weight: 600; }
-
 .btn-danger-outline,
 .btn-secondary.btn-danger-outline {
     flex: none;
@@ -2228,9 +2037,166 @@ kbd {
 }
 [data-theme="dark"] .staff-dialog { background: #1f2731; }
 .staff-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-.staff-dialog form { display: grid; gap: 10px; }
+.staff-dialog form, .staff-counter { display: grid; gap: 10px; }
+.staff-counter[hidden], .staff-dialog .btn[hidden], .settings-page > [hidden], .setting-more[hidden], .setting-row .btn[hidden], .settings-nav button[hidden] { display: none; }
 .staff-dialog label { font-weight: 700; }
 .staff-dialog input:not(:placeholder-shown) { text-transform: uppercase; }
 .staff-error { margin: 0; color: #b91c1c; font-size: var(--fs-sm); }
 .staff-error:empty { display: none; }
-.shared-addresses { margin: 8px 0 0; padding: 0; list-style: none; font-size: 1.1rem; font-weight: 700; user-select: all; }
+
+/* ============================================
+   Settings page: tabs on the left, one card on the right
+   ============================================ */
+.settings-page {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: 880px;
+}
+#host-only { grid-column: 1 / -1; }
+.settings-nav [role="tablist"] { display: grid; gap: 4px; margin-bottom: 14px; }
+.settings-nav .field-note { padding: 0 14px; }
+.settings-nav button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--text);
+    font: 600 var(--fs-sm) var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.settings-nav button i { width: 18px; text-align: center; color: var(--muted); }
+.settings-nav button:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.settings-nav button[aria-selected="true"] { background: var(--surface); color: var(--accent-text); box-shadow: var(--shadow); }
+.settings-nav button[aria-selected="true"] i { color: inherit; }
+.settings-nav button:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+
+.settings-tab { padding: 8px 24px; }
+.settings-tab label, .settings-tab legend { margin: 0; color: var(--strong); font-size: var(--fs-base); font-weight: 600; }
+.settings-tab .field-note { line-height: 1.45; }
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+}
+.setting-row:not([hidden]) ~ .setting-row,
+.mode-group ~ .setting-row { border-top: 1px solid var(--border); }
+.setting-text { min-width: 0; }
+.setting-text .field-note { margin-top: 2px; }
+.setting-text label { cursor: pointer; }
+.setting-row > .btn { flex: none; }
+
+/* How to call: three cards */
+.mode-group { min-width: 0; padding: 0 0 16px; border: 0; }
+.mode-group legend { padding: 14px 0 0; }
+.mode-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.settings-tab .mode-card {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 14px 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    font-size: var(--fs-sm);
+    text-align: center;
+    cursor: pointer;
+}
+.mode-card input { position: absolute; opacity: 0; pointer-events: none; }
+.mode-example { color: var(--muted); font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mode-card:hover { border-color: var(--muted); }
+.mode-card:has(input:checked) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mode-card:has(input:checked) .mode-example { color: var(--accent-text); }
+.mode-card:has(input:focus-visible) { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+
+/* Rooms: small tags */
+.room-list-row { padding-bottom: 16px; }
+.room-list-row[hidden] { display: none; }
+.room-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.room-list:empty { display: none; }
+.room-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent-text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    corner-shape: round;
+}
+.room-item-name { min-width: 0; overflow-wrap: anywhere; }
+.room-voice { padding: 1px 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn-text); font-weight: 500; corner-shape: round; }
+.room-remove { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; corner-shape: round; }
+.room-remove:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.room-remove:focus-visible { outline: 3px solid var(--accent-ring); }
+@media (pointer: coarse) { .room-remove { width: 44px; height: 44px; } }
+.room-add { display: flex; gap: 8px; }
+.room-add select, #room-name { flex: 1 1 0; min-width: 0; }
+#rooms-hint { margin-top: 8px; }
+
+/* Voice */
+.select-row select { flex: 0 1 340px; min-width: 0; text-overflow: ellipsis; }
+#recorded-voice-note { padding-bottom: 14px; }
+.range-row label { flex: 0 0 150px; }
+.range-row input { flex: 1; min-width: 0; }
+.range-row output { flex: 0 0 48px; text-align: right; }
+.settings-tab .range-row { padding: 4px 0; }
+.settings-tab .range-row + .range-row { border-top: 0; }
+.setting-row .menu-switch { margin-right: -6px; }
+.setting-row.controls-row { justify-content: flex-start; gap: 12px; margin: 0; }
+.setting-more { border-top: 1px solid var(--border); font-size: var(--fs-sm); }
+.setting-more summary { padding: 14px 0; color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.setting-more > :last-child { padding-bottom: 16px; }
+.setting-more ol { margin: 0 0 12px 20px; }
+.setting-more li { margin-bottom: 6px; }
+.setting-more .btn { max-width: 100%; margin-bottom: 12px; white-space: normal; }
+
+.reset-status { color: var(--ok-text); font-weight: 600; }
+.reset-status:empty { display: none; }
+
+#shared-address { padding-top: 14px; color: var(--strong); font-weight: 600; }
+.shared-addresses { margin: 10px 0 14px; padding: 0; list-style: none; }
+.shared-addresses li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 10px 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+}
+.shared-addresses li + li { margin-top: 8px; }
+.shared-addresses span { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; color: var(--accent-text); }
+#staff > .field-note { padding-bottom: 14px; }
+
+/* Phone: the tabs become a strip on top */
+@media (max-width: 720px) {
+    .settings-page { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .settings-nav [role="tablist"] { display: flex; gap: 4px; margin: 0; overflow-x: auto; }
+    .settings-nav button { flex: 1 0 auto; justify-content: center; padding: 0 12px; }
+    .settings-nav button i, .settings-nav .field-note { display: none; }
+    .settings-tab { padding: 4px 16px; }
+    .select-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .select-row select { flex: none; }
+    .mode-example { font-size: var(--fs-sm); line-height: 1.6; }
+    .range-row { flex-wrap: wrap; gap: 0 12px; }
+    .range-row label { flex: 1; }
+    .range-row output { order: 1; }
+    .range-row input { order: 2; flex: 0 0 100%; }
+    #update-panel, #install-panel { flex-wrap: wrap; }
+}

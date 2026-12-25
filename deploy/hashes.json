@@ -1,10 +1,6 @@
 {
     "updated":  "2026-12-25",
     "sha256":  {
-                   "install.bat":  "f063dc749c949481aaa3d68a23ff9bc2aaed4d4e189a729df2bae3d722c89375",
-                   "install.ps1":  "adb0c33b4c3f4dce43dac4dd120e70a83bedfe5e093355a3ec8d8d602823253b",
-                   "update.bat":  "51b67134a0aa303a0f750fcafe52722769e102b483bf36fe2e990494a8d94c13",
-                   "uninstall.bat":  "e4eded106e5b8d237976ccbe637396944131d551872294848438d14a032ed9e1",
-                   "uninstall.ps1":  "3296dc416c2dbee50e2fd6754f83c4cccbdd96a5f541a5a54a4e069fd1da020b"
+                   "ClinicCallingSetup.exe":  "e05efabfe73dbe06e8aaa69e4d776a3056d5a7b4283d776d5d4b6e965e950843"
                }
 }

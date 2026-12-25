@@ -75,11 +75,11 @@ Part of the [installer build](#installer-build-windows).
 One **main PC** holds the queue. The other PCs open it in Chrome over the clinic network, with nothing to install and no internet needed.
 
 **Set up**
-1. On the main PC, run `deploy\install.bat` and choose **2** (Several PCs). Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect. The first install downloads a small copy of Python (11 MB) from python.org. For a PC without internet, put `python-3.13.14-embed-amd64.zip` from python.org in the `deploy` folder first.
+1. On the main PC, run `ClinicCallingSetup.exe` and choose **Several PCs (shared queue)**. Answer **Yes** when Windows asks for permission: this lets PCs on the same network connect.
 2. Open **Clinic Patient Display** on the PC with the speaker and TV. It shows and speaks every call.
 3. On the other PCs, open the address the installer shows, such as `http://192.168.1.10:8080/` (also in Settings), and enter a staff name.
 
-The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change. `start-shared.bat` is for testing only: it runs the shared queue without installing, while its window is open (needs Python, and Windows may ask to allow it).
+The server starts when someone signs in to Windows on the main PC. Give that PC a fixed network address, or the address may change.
 
 **How it works**
 - Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
@@ -94,25 +94,28 @@ The server starts when someone signs in to Windows on the main PC. Give that PC 
 
 ## Installer build (Windows)
 
-For clinic use, with or without internet. The installer asks if it is for **1** One PC or **2** Several PCs. For several PCs, see [Shared queue](#shared-queue-several-pcs).
+For clinic use, with or without internet. It is one file: [`ClinicCallingSetup.exe`](https://github.com/spd3ictpro/clinic-announcer-system/releases/latest/download/ClinicCallingSetup.exe) (Windows 10/11, 64-bit).
 
-With **One PC**, the app runs straight from files (no server, no Python). Numbers and common rooms use the recorded Yasmin voice; names use the voices already installed in Windows. The installer copies it to `%LOCALAPPDATA%\Programs\ClinicCalling` and adds a **Clinic Calling System** shortcut to the Desktop and Start menu, which opens the app in its own Chrome window (Edge if Chrome is missing).
+1. Download it, or copy it to the clinic PC with a USB drive, and double-click it. The clinic PC needs no internet and no administrator rights.
+2. Choose **One PC** or **Several PCs (shared queue)**. For several PCs, see [Shared queue](#shared-queue-several-pcs).
+3. Open **Clinic Calling System** from the Desktop or Start menu. It opens in its own Chrome window (Edge if Chrome is missing).
 
-Three ways to get it (also on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html)):
+- **Warning from Windows:** the program is not code-signed, so Windows may show "Windows protected your PC": choose **More info → Run anyway**. Its SHA-256 is in `deploy/hashes.json` and on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html).
+- **Voice:** numbers and common rooms use the recorded Yasmin voice. It can't say names; those use a voice installed in Windows, which has one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the installer build.
+- **Updating:** run the newest `ClinicCallingSetup.exe`. Data and settings are kept. Settings shows when a newer version is on GitHub (needs internet; nothing about the clinic is sent), but nothing is installed by itself. With several PCs, update the main PC only: open staff pages and the patient display reload themselves. Put the display back to full screen afterwards, and click it if it asks to turn on the sound.
+- **Removing:** Windows Settings → Apps → Installed apps → Clinic Calling System. It asks whether to keep the patient data.
+- **Files:** the app is in `%LOCALAPPDATA%\Programs\ClinicCalling`. With **One PC**, data is in `%LOCALAPPDATA%\ClinicCalling\profile`, a separate Chrome profile, so clearing normal browsing data does not delete it.
+- **Installed with the older `install.bat`?** Run `ClinicCallingSetup.exe` once. It replaces the old files and keeps the data.
 
-1. **ZIP (offline / USB):** download the [ZIP](https://github.com/spd3ictpro/clinic-announcer-system/archive/refs/heads/main.zip), extract it, open `deploy` and double-click `install.bat`. No internet needed on the clinic PC.
-2. **install.bat:** download [`deploy/install.bat`](https://spd3ictpro.github.io/clinic-announcer-system/deploy/install.bat) and double-click it. It pulls the latest app from GitHub (internet needed once).
-3. **PowerShell:**
-   ```powershell
-   Invoke-WebRequest https://spd3ictpro.github.io/clinic-announcer-system/deploy/install.ps1 -OutFile install.ps1
-   powershell -ExecutionPolicy Bypass -File .\install.ps1 -FromGitHub
-   ```
+### Building it
 
-Notes:
-- Windows may warn about downloaded scripts: choose **More info → Run anyway**. The scripts are plain text. SHA-256 hashes are in `deploy/hashes.json` (regenerate with `deploy\make-hashes.ps1`).
-- **Malay voice for names:** the recorded voice can't say names. Windows provides only one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the offline install.
-- **Updating:** run `deploy\update.bat` (internet needed). **Removing:** `deploy\uninstall.bat`.
-- **Data** is kept per PC in `%LOCALAPPDATA%\ClinicCalling\profile` (a separate Chrome profile, so clearing normal browsing data does not delete it). There is no automatic update, and no sync between PCs unless you install the shared queue.
+The installer build is written in Rust, in `installer/`. One program installs, updates, uninstalls and runs the shared queue (SQLite), with the web app's files inside it. With [Rust](https://rustup.rs) and the Visual Studio C++ build tools:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\release.ps1
+```
+
+This makes `installer\target\ClinicCallingSetup.exe` and updates `deploy/hashes.json`. Upload that same file to a GitHub release: a new build has a different SHA-256. `ClinicCalling.exe --serve --port 8080` runs only the shared queue, for testing.
 
 ## Running locally with the Malay voices (Windows)
 

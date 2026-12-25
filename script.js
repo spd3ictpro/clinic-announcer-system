@@ -1,4 +1,134 @@
 // ============================================
+// SHARED QUEUE LINK (installer build, several PCs)
+// Keeps this page in step with the queue on the main PC. On its own, or in the
+// offline install, SHARED is false and nothing here runs.
+// ============================================
+const SHARED = !!(window.CLINIC_CONFIG && window.CLINIC_CONFIG.shared);
+
+const sharedLink = {
+    STAFF_KEY: 'clinicStaffName',
+    // This page, until it is reloaded
+    page: Math.random().toString(36).slice(2) + Date.now().toString(36),
+    pc: '',             // this browser, kept
+    state: null,        // the last state from the server
+    connected: false,
+    role: 'display',
+    listeners: [],
+    source: null,
+    lastSeen: 0,
+
+    staff() {
+        try { return localStorage.getItem(this.STAFF_KEY) || ''; } catch (e) { return ''; }
+    },
+
+    setStaff(name) {
+        try { localStorage.setItem(this.STAFF_KEY, name); } catch (e) { /* storage unavailable */ }
+        this.open();
+    },
+
+    onChange(listener) {
+        this.listeners.push(listener);
+    },
+
+    notify() {
+        this.listeners.forEach(listener => listener(this.state, this.connected));
+    },
+
+    start(role) {
+        this.role = role;
+        try {
+            this.pc = localStorage.getItem('clinicPcId') || '';
+            if (!this.pc) {
+                this.pc = this.page;
+                localStorage.setItem('clinicPcId', this.pc);
+            }
+        } catch (e) { this.pc = this.page; }
+        this.open();
+        // A main PC that was switched off doesn't close the connection
+        setInterval(() => {
+            const lost = performance.now() - this.lastSeen > 15000;
+            if (lost || this.source.readyState === EventSource.CLOSED) {
+                this.setConnected(false);
+                this.open();
+            }
+        }, 5000);
+    },
+
+    open() {
+        if (this.source) this.source.close();
+        const query = new URLSearchParams({ role: this.role, pc: this.pc, page: this.page });
+        if (this.role === 'staff') query.set('staff', this.staff());
+        this.lastSeen = performance.now();
+        const source = this.source = new EventSource(`api/events?${query}`);
+        source.onmessage = (e) => {
+            this.lastSeen = performance.now();
+            this.connected = true;
+            this.accept(JSON.parse(e.data), true);
+        };
+        source.addEventListener('ping', () => { this.lastSeen = performance.now(); });
+        source.onerror = () => this.setConnected(false);
+    },
+
+    setConnected(on) {
+        if (this.connected === on) return;
+        this.connected = on;
+        this.notify();
+    },
+
+    // The main PC was updated while this page was open
+    outdated() {
+        return !!this.state && this.app !== undefined && this.state.app !== this.app;
+    },
+
+    // Answers and live updates can arrive out of order: keep the newest
+    accept(state, always = false) {
+        const newer = !this.state || this.state.boot !== state.boot || state.version > this.state.version;
+        if (newer) {
+            if (!this.state) this.app = state.app;
+            this.state = state;
+            this.saveSettings(state.settings);
+        }
+        if (newer || always) this.notify();
+    },
+
+    // The rest of the app reads settings from this browser, so copy them there
+    saveSettings({ display, voice }) {
+        try {
+            localStorage.setItem('clinicDisplaySettings', JSON.stringify(display));
+            localStorage.setItem('clinicVoiceSettings', JSON.stringify(voice));
+        } catch (e) { /* storage unavailable */ }
+    },
+
+    async load() {
+        const res = await fetch('api/state', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        this.accept(await res.json());
+    },
+
+    // Resolves when done. Otherwise throws an error whose `info` says why:
+    // the server's answer, or { error: 'offline' }.
+    async post(action, body) {
+        let info = { error: 'offline' };
+        try {
+            const res = await fetch(`api/${action}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                keepalive: true,
+                signal: AbortSignal.timeout(8000)
+            });
+            const answer = await res.json();
+            if (res.ok) {
+                this.accept(answer);
+                return;
+            }
+            info = answer;
+        } catch (e) { /* not reachable */ }
+        throw Object.assign(new Error(info.error), { info });
+    }
+};
+
+// ============================================
 // LANGUAGE (UI text). Spoken announcements are always Malay.
 // ============================================
 const I18N = {
@@ -170,6 +300,14 @@ const I18N = {
         noSpeech: 'Your browser does not support voice announcements. The app will work without voice features.',
         noStorage: 'Your browser does not support saving data. Queue data will not persist.',
         voiceUnsupported: 'Voice synthesis is not supported in your browser.',
+        updateTitle: 'Version',
+        updateChecking: 'Version {v}. Checking for a newer one…',
+        updateLatest: 'Version {v}. This is the latest version.',
+        updateFailed: 'Version {v}. Could not check for a newer one. This needs internet.',
+        updateAvailable: 'Version {n} is available. This is version {v}.',
+        updateHow: 'Download it, then double-click the file and choose the same option as before. Patient data and settings are kept. Do this when the clinic is closed.',
+        updateHowShared: 'Download and run it on the main PC only, and choose “Several PCs”. Patient data and settings are kept. Calling stops for a moment, so do this when the clinic is closed.',
+        updateDownload: 'Download the update',
         // Shared queue
         staffName: 'Your name',
         staffNameHint: 'Other staff see who called a patient. Patients do not see it.',
@@ -367,6 +505,14 @@ const I18N = {
         noSpeech: 'Pelayar anda tidak menyokong pengumuman suara. Aplikasi masih berfungsi tanpa suara.',
         noStorage: 'Pelayar anda tidak menyokong penyimpanan data. Data giliran tidak akan disimpan.',
         voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.',
+        updateTitle: 'Versi',
+        updateChecking: 'Versi {v}. Menyemak versi baharu…',
+        updateLatest: 'Versi {v}. Ini versi terkini.',
+        updateFailed: 'Versi {v}. Tidak dapat menyemak versi baharu. Ini memerlukan internet.',
+        updateAvailable: 'Versi {n} sudah ada. Ini versi {v}.',
+        updateHow: 'Muat turun, kemudian klik dua kali fail itu dan pilih pilihan yang sama seperti dahulu. Data pesakit dan tetapan dikekalkan. Lakukan semasa klinik tutup.',
+        updateHowShared: 'Muat turun dan jalankan pada PC utama sahaja, dan pilih “Several PCs”. Data pesakit dan tetapan dikekalkan. Panggilan terhenti seketika, jadi lakukan semasa klinik tutup.',
+        updateDownload: 'Muat turun kemas kini',
         // Shared queue
         staffName: 'Nama anda',
         staffNameHint: 'Kakitangan lain melihat siapa yang memanggil pesakit. Pesakit tidak melihatnya.',
@@ -930,7 +1076,7 @@ class QueueManager {
     }
 }
 
-// Several staff PCs, one queue (server.py --shared). The server holds the
+// Several staff PCs, one queue (installer build, several PCs). The server holds the
 // data; this shows it from the side of the staff member using this PC.
 class SharedQueueManager extends QueueManager {
     loadFromStorage() { }
@@ -1060,6 +1206,11 @@ const announcer = {
                 const gap = this.lastStart + cooldownSeconds() * 1000 - performance.now();
                 if (gap > 0) await new Promise(resolve => setTimeout(resolve, gap));
 
+                // Between two calls is the time to load an updated display
+                if (sharedLink.connected && sharedLink.outdated()) {
+                    window.parent.location.reload();
+                    return;
+                }
                 const { state, connected, page } = sharedLink;
                 const next = state && state.next;
                 if (!next || !connected || state.speaker !== page) return;
@@ -2050,7 +2201,34 @@ async function initSharedSettings() {
     }
 }
 
+// Installer build: is there a newer version on GitHub? Staff decide when to
+// install it. Nothing about the clinic is sent.
+const LATEST_RELEASE = 'https://api.github.com/repos/spd3ictpro/clinic-announcer-system/releases/latest';
+async function checkForUpdate() {
+    const { version } = window.CLINIC_CONFIG || {};
+    if (!version) return;
+    const show = (id, key, vars) => {
+        const el = document.getElementById(id);
+        el.textContent = t(key, vars);
+    };
+    document.getElementById('update-panel').hidden = false;
+    show('update-status', 'updateChecking', { v: version });
+    try {
+        const res = await fetch(LATEST_RELEASE, { signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const latest = String((await res.json()).tag_name).replace(/^v/, '');
+        if (!/^\d+\.\d+\.\d+$/.test(latest)) throw new Error('No version');
+        const newer = latest.localeCompare(version, 'en', { numeric: true }) > 0;
+        show('update-status', newer ? 'updateAvailable' : 'updateLatest', { n: latest, v: version });
+        show('update-how', SHARED ? 'updateHowShared' : 'updateHow');
+        document.getElementById('update-more').hidden = !newer;
+    } catch (e) {
+        show('update-status', 'updateFailed', { v: version });
+    }
+}
+
 function initSettingsPage() {
+    checkForUpdate();
     if (SHARED) initSharedSettings();
     // Language and theme are changed from the gear menu on the queue page.
     const resetBtn = document.getElementById('reset-data');
@@ -2272,7 +2450,10 @@ function initQueuePage() {
 
     if (SHARED) {
         sharedLink.onChange((state, connected) => {
-            if (fieldsInUse() !== fieldsAtLoad) window.location.reload();
+            // After an update, wait until staff have finished typing
+            const typing = document.getElementById('staff-dialog').open
+                || ['queue-number', 'patient-name'].some(id => document.getElementById(id).value);
+            if (fieldsInUse() !== fieldsAtLoad || (connected && sharedLink.outdated() && !typing)) window.location.reload();
             else queueManager.show(state, connected);
         });
         sharedLink.start('staff');

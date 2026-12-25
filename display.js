@@ -2,7 +2,7 @@
 // PATIENT DISPLAY (second screen in the waiting area)
 // Read-only: it follows what the staff page saves in this browser and never
 // writes anything. The staff page makes the sound, so this page is silent.
-// With a shared queue (server.py --shared) it follows the main PC instead, and
+// With a shared queue (installer build, several PCs) it follows the main PC instead, and
 // this is the page that makes the sound.
 // ============================================
 const TEXT = {

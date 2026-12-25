@@ -2197,7 +2197,7 @@ kbd {
 }
 
 /* ============================================
-   Shared queue (server.py --shared)
+   Shared queue (installer build, several PCs)
    ============================================ */
 .shared-banner {
     position: sticky;

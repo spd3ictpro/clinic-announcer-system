@@ -200,6 +200,7 @@ function applyTheme() {
     try { pref = localStorage.getItem('clinicTheme'); } catch (e) { /* stay light */ }
     const dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#161c24' : '#0e7490';
 }
 
 function update() {

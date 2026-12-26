@@ -49,6 +49,10 @@
     --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.05);
     --shadow-lift: 0 8px 18px -8px rgba(15, 23, 42, 0.28);
     --btn-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --btn-shadow: 0 1px 2px rgba(15, 23, 42, 0.10);
+    --btn-bg: #ffffff;
+    --btn-hover: #f1f5f8;
+    --btn-edge: #b3bdc8;
 
     /* Type scale */
     --fs-xs: 0.75rem;                           /* 12  shortcut keys only */
@@ -95,7 +99,7 @@
     --accent: #0d7f9d;           /* fills that carry white text */
     --accent-hover: #0b6d88;
     --accent-tint: #12323d;
-    --accent-ring: rgba(34, 179, 209, 0.45);
+    --accent-ring: rgba(34, 179, 209, 0.7);
     --accent-text: #5ccbe6;      /* accent used as text */
 
     --success: #15803d;
@@ -115,6 +119,10 @@
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-lift: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
     --btn-shine: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --btn-bg: #18242e;
+    --btn-hover: #21303c;
+    --btn-edge: #44535f;
     --chip: #263140;
     --field-bg: #0e1319;
     --toast-bg: #2b3645;
@@ -164,6 +172,9 @@ button, input, select {
     outline-offset: 2px;
     border-radius: 4px;
 }
+
+/* Chrome draws a white track next to a dark accent */
+[data-theme="dark"] input[type="range"] { accent-color: var(--accent-text); }
 
 /* ============================================
    App bar
@@ -509,7 +520,7 @@ output {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 9px;
     min-height: 44px;
     padding: 0 18px;
     border: 1px solid transparent;
@@ -520,41 +531,38 @@ output {
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
 }
+
+.btn > i { font-size: 0.9em; }
+
+.btn:active:not(:disabled) { transform: scale(0.985); }
 
 .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
+/* The main action: the only filled button in its group */
 .btn-primary {
     background: var(--accent);
     color: #fff;
+    box-shadow: var(--btn-shadow), var(--btn-shine);
 }
 
-.btn-primary:hover:not(:disabled) {
-    background: var(--accent-hover);
-}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 
+/* Every other action */
 .btn-secondary {
-    background: var(--surface);
-    border-color: var(--border-strong);
+    background: var(--btn-bg);
+    border-color: var(--btn-edge);
     color: var(--strong);
+    box-shadow: var(--btn-shadow);
 }
 
 .btn-secondary:hover:not(:disabled) {
-    background: var(--surface-2);
-    border-color: var(--muted);
-}
-
-.btn-success {
-    background: var(--success);
-    color: #fff;
-}
-
-.btn-success:hover:not(:disabled) {
-    background: var(--success-hover);
+    background: var(--btn-hover);
+    border-color: var(--control);
 }
 
 .btn-icon {
@@ -682,7 +690,7 @@ output {
     display: block;
     margin-bottom: 12px;
     font-size: 2rem;
-    color: var(--border-strong);
+    color: var(--control);
 }
 
 /* ============================================
@@ -1035,15 +1043,6 @@ code {
 .called .empty-state { padding: 24px 16px; }
 
 /* Patient did not answer the call */
-.btn-no-response {
-    min-height: 44px;
-    color: var(--warn-text);
-    border-color: var(--warn-border);
-}
-.btn-no-response:hover:not(:disabled) {
-    background: var(--warn-bg);
-    border-color: var(--warn-text);
-}
 .cna-tag {
     display: inline-flex;
     align-items: center;
@@ -1065,39 +1064,10 @@ code {
     background: var(--accent-ring);
     color: var(--strong);
 }
+[data-theme="dark"] ::selection { background: rgba(34, 179, 209, 0.45); }
 
 .app-bar {
     box-shadow: 0 6px 16px -14px rgba(15, 23, 42, 0.35);
-}
-
-/* Buttons: a little depth, clear hover / pressed states */
-.btn {
-    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
-}
-
-.btn-primary,
-.btn-success {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18), var(--btn-shine);
-}
-
-.btn-primary:hover:not(:disabled),
-.btn-success:hover:not(:disabled) {
-    box-shadow: var(--shadow-lift), var(--btn-shine);
-    transform: translateY(-1px);
-}
-
-.btn-secondary {
-    box-shadow: var(--shadow);
-}
-
-.btn-secondary:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-lift);
-}
-
-.btn:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow: none;
 }
 
 /* Inputs */
@@ -1228,19 +1198,6 @@ body {
     box-shadow: none;
 }
 
-.btn-primary,
-.btn-success,
-.btn-secondary {
-    box-shadow: none;
-}
-
-.btn-primary:hover:not(:disabled),
-.btn-success:hover:not(:disabled),
-.btn-secondary:hover:not(:disabled) {
-    box-shadow: none;
-    transform: none;
-}
-
 input[type="text"],
 select {
     box-shadow: none;
@@ -1318,7 +1275,7 @@ select {
     height: auto;
     background: none;
     font-size: 2rem;
-    color: var(--border-strong);
+    color: var(--control);
 }
 
 /* ============================================
@@ -1341,7 +1298,7 @@ select {
     --glass-bg-strong: rgba(24, 38, 50, 0.78);
     --glass-field: rgba(8, 16, 22, 0.45);
     --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-edge: rgba(0, 0, 0, 0.35);
+    --glass-edge: rgba(255, 255, 255, 0.12);
     --glass-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
     --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
@@ -1359,14 +1316,16 @@ body {
     background-attachment: fixed;
 }
 
+/* Dark: three soft corner glows, eased so they have no visible edge */
 :root[data-theme="dark"] body {
     background-image:
-        radial-gradient(42vmax 36vmax at 8% 6%, rgba(14, 130, 165, 0.45), transparent 70%),
-        radial-gradient(38vmax 34vmax at 95% 12%, rgba(60, 90, 210, 0.38), transparent 70%),
-        radial-gradient(40vmax 36vmax at 80% 100%, rgba(20, 150, 130, 0.34), transparent 70%),
-        radial-gradient(34vmax 30vmax at 4% 92%, rgba(90, 80, 200, 0.28), transparent 70%),
-        radial-gradient(26vmax 22vmax at 50% 48%, rgba(14, 130, 165, 0.30), transparent 70%),
-        radial-gradient(22vmax 20vmax at 68% 26%, rgba(80, 90, 210, 0.26), transparent 70%);
+        radial-gradient(48vmax 42vmax at 4% 0%, rgba(14, 130, 165, 0.3) 0%, rgba(14, 130, 165, 0.276) 15%, rgba(14, 130, 165, 0.222) 30%, rgba(14, 130, 165, 0.15) 45%, rgba(14, 130, 165, 0.078) 60%, rgba(14, 130, 165, 0.024) 78%, rgba(14, 130, 165, 0) 100%),
+        radial-gradient(44vmax 40vmax at 100% 4%, rgba(60, 90, 210, 0.24) 0%, rgba(60, 90, 210, 0.221) 15%, rgba(60, 90, 210, 0.178) 30%, rgba(60, 90, 210, 0.12) 45%, rgba(60, 90, 210, 0.062) 60%, rgba(60, 90, 210, 0.019) 78%, rgba(60, 90, 210, 0) 100%),
+        radial-gradient(48vmax 40vmax at 88% 104%, rgba(20, 150, 130, 0.2) 0%, rgba(20, 150, 130, 0.184) 15%, rgba(20, 150, 130, 0.148) 30%, rgba(20, 150, 130, 0.1) 45%, rgba(20, 150, 130, 0.052) 60%, rgba(20, 150, 130, 0.016) 78%, rgba(20, 150, 130, 0) 100%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root[data-theme="dark"] body { background-image: none; }
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -1403,9 +1362,7 @@ body {
         border-color: var(--control);
     }
 
-    .panel .btn-secondary,
-    .panel .icon-btn,
-    .btn-secondary {
+    .panel .icon-btn {
         background: var(--glass-field);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
@@ -1442,67 +1399,28 @@ body {
 }
 
 /* ============================================
-   Glass buttons: translucent, with a bright top edge and a soft coloured shadow.
-   Actions are tinted glass with coloured text (no solid fills).
+   Glass recall buttons in the list: translucent, with a bright top edge
    ============================================ */
 :root {
     --gb-edge: rgba(255, 255, 255, 0.45);
     --gb-hi: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.10);
     --tint-primary-text: #134e63;
-    --tint-ok-text: #14532d;
 }
 
 :root[data-theme="dark"] {
     --gb-edge: rgba(255, 255, 255, 0.22);
     --gb-hi: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
     --tint-primary-text: #7ad6ee;
-    --tint-ok-text: #86efac;
 }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .btn {
-        -webkit-backdrop-filter: blur(10px) saturate(160%);
-        backdrop-filter: blur(10px) saturate(160%);
-    }
-
-    /* Tinted glass: accent and success take their colour as a tint, text and edge */
-    .btn-primary,
-    .btn-success {
-        box-shadow: var(--gb-hi), 0 6px 14px -8px var(--tint-shadow);
-    }
-
-    .btn-primary {
-        --tint: 14, 116, 144;
-        --tint-shadow: rgba(14, 116, 144, 0.55);
-        background: rgba(var(--tint), 0.18);
-        border-color: rgba(var(--tint), 0.60);
-        color: var(--tint-primary-text);
-    }
-
-    .btn-success {
-        --tint: 21, 128, 61;
-        --tint-shadow: rgba(21, 128, 61, 0.50);
-        background: rgba(var(--tint), 0.18);
-        border-color: rgba(var(--tint), 0.60);
-        color: var(--tint-ok-text);
-    }
-
-    .btn-primary:hover:not(:disabled),
-    .btn-success:hover:not(:disabled) {
-        background: rgba(var(--tint), 0.30);
-        border-color: rgba(var(--tint), 0.80);
-        box-shadow: var(--gb-hi), 0 8px 18px -8px var(--tint-shadow);
-    }
-
-    /* Clear glass: secondary, icon and recall buttons */
-    .btn-secondary,
+    /* Clear glass: recall buttons in the list */
     .icon-btn {
         background: var(--glass-field);
         border-color: var(--glass-border);
         box-shadow: var(--gb-hi), 0 4px 12px -6px rgba(15, 60, 80, 0.35);
     }
 
-    .btn-secondary:hover:not(:disabled),
     .icon-btn:hover:not(:disabled) {
         background: var(--glass-bg-strong);
         box-shadow: var(--gb-hi), 0 6px 16px -6px rgba(15, 60, 80, 0.45);
@@ -1517,24 +1435,9 @@ body {
         color: var(--tint-primary-text);
     }
 
-    /* Warning: tinted glass */
-    .btn-no-response {
-        background: color-mix(in srgb, var(--warn-bg) 70%, transparent);
-        border-color: color-mix(in srgb, var(--warn-border) 80%, transparent);
-        box-shadow: var(--gb-hi);
-    }
-
-    .btn-no-response:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--warn-bg) 95%, transparent);
-    }
-
-    .btn:active:not(:disabled) {
-        transform: scale(0.98);
-    }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-    .btn,
     .icon-btn {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -1946,19 +1849,22 @@ body {
 /* Shortcut keys, only where there is a real keyboard and space for them */
 kbd {
     display: none;
-    margin-left: 4px;
-    padding: 1px 5px;
-    border: 1px solid currentColor;
-    border-radius: 4px;
+    margin-left: 2px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--chip);
+    color: var(--muted);
     font-family: inherit;
     font-size: var(--fs-xs);
     font-weight: 600;
 }
+.btn-primary kbd { background: rgba(0, 0, 0, 0.2); color: #fff; }
 @media (hover: hover) and (min-width: 1100px) { kbd { display: inline-block; } }
 #call-cooldown { width: 72px; flex: none; text-align: center; }
 /* Call cooldown: seconds left take the place of the button's icon */
 .cooldown-count { display: none; }
-.cooling:disabled { opacity: 0.8; }
+.cooling:disabled { opacity: 1; box-shadow: none; color: var(--muted); }
+.btn-primary.cooling:disabled { background: var(--accent-tint); color: var(--accent-text); }
 .cooling > i { display: none; }
 .cooling > .cooldown-count { display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
 .recall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -2118,7 +2024,7 @@ kbd {
     justify-items: center;
     gap: 4px;
     padding: 14px 8px 12px;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--control);
     border-radius: var(--r-sm);
     font-size: var(--fs-sm);
     text-align: center;

@@ -1102,13 +1102,13 @@ class QueueManager {
                 <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
                 ${SHARED ? `<div class="announce-state is-${escapeHtml(p.announce)}">${escapeHtml(this.announceText(p))}</div>` : ''}
                 <div class="calling-controls">
-                    <button id="patient-arrived" class="btn btn-success btn-arrived" aria-keyshortcuts="F4">
+                    <button id="patient-arrived" class="btn btn-primary btn-arrived" aria-keyshortcuts="F4">
                         <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))} <kbd aria-hidden="true">F4</kbd>
                     </button>
                     <button id="recall-patient" class="btn btn-secondary"${p.busy ? ' data-blocked' : ''} aria-keyshortcuts="F2">
                         <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
                     </button>
-                    <button id="no-response" class="btn btn-secondary btn-no-response" aria-keyshortcuts="F8">
+                    <button id="no-response" class="btn btn-secondary" aria-keyshortcuts="F8">
                         <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))} <kbd aria-hidden="true">F8</kbd>
                     </button>
                 </div>

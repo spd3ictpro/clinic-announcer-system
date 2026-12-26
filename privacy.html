@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0e7490">
+    <title>Privacy policy - Clinic Calling System</title>
+    <meta name="description" content="What the Clinic Calling System saves, where patient details are kept, how long, and when anything is sent over the internet.">
+    <link rel="canonical" href="https://spd3ictpro.github.io/clinic-announcer-system/privacy.html">
+    <script>
+        /* Apply the saved theme before the first paint so there is no light flash */
+        (function () {
+            try {
+                var pref = localStorage.getItem('clinicTheme');
+                var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            } catch (e) { /* storage unavailable: stay light */ }
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="assets/icon.png">
+</head>
+<body class="legal-page">
+    <header class="app-bar">
+        <div class="app-bar-inner">
+            <a href="index.html" class="btn btn-primary">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> <span data-en="Back to queue" data-ms="Kembali ke giliran">Back to queue</span>
+            </a>
+            <h1 class="page-title" data-en="Privacy policy" data-ms="Dasar privasi">Privacy policy</h1>
+            <button type="button" class="btn btn-secondary lang-switch" id="lang-btn" aria-label="English / Bahasa Melayu">BM</button>
+        </div>
+    </header>
+
+    <main class="container container-narrow">
+        <article class="panel legal" lang="en">
+                <p class="legal-date">Last updated: 25 December 2026</p>
+                <p><strong>Patient details stay on the clinic’s own computers. The makers of this app do not receive them.</strong> The one exception: if the clinic chooses an online voice, the words it speaks are sent to the company that runs that voice. See below.</p>
+            <section>
+                <h2>What is saved, and where</h2>
+                <ul>
+                    <li><strong>Today’s calls:</strong> queue number, name and room (if used), times, and whether the patient arrived.</li>
+                    <li><strong>Settings:</strong> such as the voice, rooms, language and theme.</li>
+                    <li><strong>With a shared queue:</strong> also the staff names typed on each PC, so staff can see who called a patient.</li>
+                </ul>
+                <p>On one PC, this is kept in the web browser on that PC. With a shared queue, it is kept in a file on the host PC, and the other PCs on the clinic network can see it. That connection has no password and is not encrypted, so it must only be used on the staff network.</p>
+            </section>
+            <section>
+                <h2>How long it is kept</h2>
+                <p>Calls from an earlier day are cleared when the app is next used on a new day. A patient who is still being called is kept until staff finish the call. Staff can clear everything sooner with Settings → System → Reset patient data. Settings stay until they are changed, the browser data is cleared, or the app is removed.</p>
+            </section>
+            <section>
+                <h2>What is seen and heard</h2>
+                <p>The patient display and the voice share the queue number, name and room with everyone in the waiting area. “Number only” keeps names off the screen and out of the voice.</p>
+            </section>
+            <section>
+                <h2>When something is sent over the internet</h2>
+                <ul>
+                    <li><strong>Online voices:</strong> the words to be spoken, which can include a patient’s name and room, go to the company that runs the voice, such as Microsoft or Google. The recorded voice and voices installed on the PC send nothing. To send no names, use “Number only”.</li>
+                    <li><strong>Opening the web app:</strong> it is hosted on GitHub Pages, so GitHub sees technical details such as your IP address.</li>
+                    <li><strong>Checking for updates:</strong> in the installer build, opening Settings asks GitHub for the newest version number. Nothing about the clinic or its patients is included.</li>
+                </ul>
+                <p>Those companies handle this under their own privacy policies. This app has no accounts, advertising, analytics or tracking cookies.</p>
+            </section>
+            <section>
+                <h2>If you are a patient</h2>
+                <p>The clinic decides how the app is used and is responsible for your details. To see, correct or remove them, please ask the clinic.</p>
+            </section>
+            <section>
+                <h2>If you run a clinic</h2>
+                <p>You are responsible for following the privacy rules that apply to you, such as Malaysia’s Personal Data Protection Act 2010 for private clinics. Only type what you need to call a patient.</p>
+            </section>
+            <section>
+                <h2>Changes and questions</h2>
+                <p>If this policy changes, the new version and its date appear on this page.</p>
+                <p>Ask on the <a href="https://github.com/spd3ictpro/clinic-announcer-system/issues">project page on GitHub</a>. It is public, so never write patient details there.</p>
+            </section>
+        </article>
+        <article class="panel legal" lang="ms" hidden>
+                <p class="legal-date">Kemas kini terakhir: 25 Disember 2026</p>
+                <p><strong>Maklumat pesakit kekal pada komputer klinik sendiri. Pembuat aplikasi ini tidak menerimanya.</strong> Satu-satunya pengecualian: jika klinik memilih suara dalam talian, perkataan yang disebut dihantar kepada syarikat yang mengendalikan suara itu. Lihat di bawah.</p>
+            <section>
+                <h2>Apa yang disimpan, dan di mana</h2>
+                <ul>
+                    <li><strong>Panggilan hari ini:</strong> nombor giliran, nama dan bilik (jika digunakan), masa, dan sama ada pesakit telah hadir.</li>
+                    <li><strong>Tetapan:</strong> seperti suara, bilik, bahasa dan tema.</li>
+                    <li><strong>Dengan giliran dikongsi:</strong> juga nama kakitangan yang ditaip pada setiap PC, supaya kakitangan tahu siapa yang memanggil pesakit.</li>
+                </ul>
+                <p>Pada satu PC, maklumat ini disimpan dalam pelayar web PC tersebut. Dengan giliran dikongsi, ia disimpan dalam fail pada PC utama, dan PC lain dalam rangkaian klinik boleh melihatnya. Sambungan itu tiada kata laluan dan tidak disulitkan, jadi ia hanya boleh digunakan pada rangkaian kakitangan.</p>
+            </section>
+            <section>
+                <h2>Berapa lama ia disimpan</h2>
+                <p>Panggilan dari hari sebelumnya dipadam apabila aplikasi digunakan semula pada hari baharu. Pesakit yang masih dipanggil disimpan sehingga kakitangan menamatkan panggilan itu. Kakitangan boleh memadam semuanya lebih awal melalui Tetapan → Sistem → Set semula data pesakit. Tetapan kekal sehingga diubah, data pelayar dipadam, atau aplikasi dibuang.</p>
+            </section>
+            <section>
+                <h2>Apa yang dilihat dan didengar</h2>
+                <p>Paparan pesakit dan suara menunjukkan nombor giliran, nama dan bilik kepada semua orang di ruang menunggu. “Nombor sahaja” memastikan nama tidak dipaparkan atau disebut.</p>
+            </section>
+            <section>
+                <h2>Apabila sesuatu dihantar melalui internet</h2>
+                <ul>
+                    <li><strong>Suara dalam talian:</strong> perkataan yang akan disebut, yang mungkin termasuk nama dan bilik pesakit, dihantar kepada syarikat yang mengendalikan suara itu, seperti Microsoft atau Google. Suara rakaman dan suara yang dipasang pada PC tidak menghantar apa-apa. Supaya tiada nama dihantar, gunakan “Nombor sahaja”.</li>
+                    <li><strong>Membuka aplikasi web:</strong> ia dihoskan di GitHub Pages, jadi GitHub melihat butiran teknikal seperti alamat IP anda.</li>
+                    <li><strong>Menyemak kemas kini:</strong> dalam versi pemasang, membuka Tetapan akan bertanya GitHub tentang nombor versi terbaharu. Tiada maklumat klinik atau pesakit disertakan.</li>
+                </ul>
+                <p>Syarikat tersebut mengendalikan maklumat ini di bawah dasar privasi mereka sendiri. Aplikasi ini tiada akaun, iklan, analitik atau kuki penjejakan.</p>
+            </section>
+            <section>
+                <h2>Jika anda seorang pesakit</h2>
+                <p>Klinik menentukan cara aplikasi ini digunakan dan bertanggungjawab atas maklumat anda. Untuk melihat, membetulkan atau memadamnya, sila hubungi klinik.</p>
+            </section>
+            <section>
+                <h2>Jika anda mengendalikan klinik</h2>
+                <p>Anda bertanggungjawab mematuhi peraturan privasi yang terpakai kepada anda, seperti Akta Perlindungan Data Peribadi 2010 bagi klinik swasta. Taip hanya apa yang diperlukan untuk memanggil pesakit.</p>
+            </section>
+            <section>
+                <h2>Perubahan dan pertanyaan</h2>
+                <p>Jika dasar ini berubah, versi baharu dan tarikhnya akan dipaparkan di halaman ini.</p>
+                <p>Tanya di <a href="https://github.com/spd3ictpro/clinic-announcer-system/issues">halaman projek di GitHub</a>. Halaman itu terbuka kepada umum, jadi jangan tulis maklumat pesakit di situ.</p>
+            </section>
+        </article>
+    </main>
+    <footer class="legal-links"><a href="terms.html" data-en="Terms of use" data-ms="Terma penggunaan">Terms of use</a></footer>
+
+    <script src="legal.js"></script>
+</body>
+</html>

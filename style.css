@@ -40,7 +40,8 @@
     --strong: #0f172a;
     --text: #334155;
     --muted: #556070;
-    --faint: #66717f;
+    --faint: #56616f;
+    --control: #7c8896;         /* edges of fields and switches: 3:1 */
 
     /* Shape and spacing */
     --r: 10px;
@@ -50,8 +51,10 @@
     --btn-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
     /* Type scale */
+    --fs-xs: 0.75rem;                           /* 12  shortcut keys only */
     --fs-sm: 0.875rem;                          /* 14  secondary text */
     --fs-base: 1rem;                            /* 16  body, inputs, buttons */
+    --fs-h2: 1.125rem;                          /* 18  headings inside a text page */
     --fs-md: 1.25rem;                           /* 20  brand, ticket numbers */
     --fs-lg: 1.5rem;                            /* 24  metrics, room */
     --fs-xl: 2.5rem;                            /* 40  long patient names */
@@ -107,6 +110,7 @@
     --text: #cbd5e1;
     --muted: #9aa7b8;
     --faint: #8794a6;
+    --control: #6b7a8d;
 
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     --shadow-lift: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
@@ -368,7 +372,7 @@ select {
     width: 100%;
     height: 44px;
     padding: 0 14px;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--control);
     border-radius: var(--r-sm);
     background: var(--field-bg);
     color: var(--strong);
@@ -574,7 +578,7 @@ output {
 
 .queue-item {
     display: grid;
-    grid-template-columns: 52px 1fr auto;
+    grid-template-columns: 64px 1fr auto;
     align-items: center;
     gap: 14px;
     padding: 14px 4px;
@@ -793,6 +797,9 @@ output {
 }
 
 .call-info {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     margin-top: 16px;
     font-size: var(--fs-sm);
     color: var(--muted);
@@ -923,7 +930,9 @@ code {
     top: calc(100% + 8px);
     right: 0;
     z-index: 60;
-    width: min(272px, calc(100vw - 24px));
+    width: min(280px, calc(100vw - 24px));
+    max-height: calc(100vh - 88px);   /* short windows: scroll inside the menu */
+    overflow-y: auto;
     padding: 6px;
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -957,7 +966,15 @@ code {
 .menu-lang:hover { background: transparent; }
 .menu-label { display: inline-flex; align-items: center; gap: 10px; }
 .menu-label i { width: 18px; text-align: center; color: var(--muted); }
-.menu-chev { color: var(--muted); font-size: var(--fs-sm); }
+.menu-chev { flex: none; width: 16px; text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.menu-panel .menu-row { min-height: 44px; padding: 4px 10px; }
+.menu-panel .menu-label { min-width: 0; }
+.menu-panel .menu-label i { flex: none; }
+.menu-line { height: 0; margin: 6px 10px; border: 0; border-top: 1px solid var(--border); }
+.menu-who { min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.menu-who > * { display: block; }
+.menu-who small { color: var(--muted); font-size: var(--fs-sm); }
+#menu-toggle[aria-expanded="true"] { color: var(--accent-text); border-color: var(--accent); }
 
 .switch {
     position: relative;
@@ -965,7 +982,7 @@ code {
     width: 40px;
     height: 24px;
     border-radius: 12px;
-    background: var(--border-strong);
+    background: var(--control);
     transition: background 0.15s;
 }
 .switch::after {
@@ -1383,7 +1400,7 @@ body {
     .panel input[type="text"],
     .panel select {
         background: var(--glass-field);
-        border-color: var(--glass-edge);
+        border-color: var(--control);
     }
 
     .panel .btn-secondary,
@@ -1615,7 +1632,6 @@ body {
     }
 
     .metric-label {
-        font-size: 0.8125rem;
         white-space: normal;
     }
 
@@ -1854,7 +1870,8 @@ body {
 
 /* Narrow phone (up to 440px) */
 @media (max-width: 440px) {
-    /* Narrow phones: stack the fields and show the button's label */
+    /* Narrow phones: stack the fields. The phone shows the time itself. */
+    .clock { display: none; }
 
     .add-form {
         grid-template-columns: 1fr;
@@ -1872,15 +1889,6 @@ body {
     .add-form .btn {
         width: 100%;
         gap: 8px;
-    }
-
-    .add-form .btn .sr-only {
-        position: static;
-        width: auto;
-        height: auto;
-        margin: 0;
-        clip: auto;
-        overflow: visible;
     }
 
     .calling-controls {
@@ -1906,7 +1914,8 @@ body {
 .room-status:empty { display: none; }
 /* Room picker: always room for a full name such as KAUNTER PENDAFTARAN 2, because
    a cut-off name could be mistaken for KAUNTER PEMBAYARAN. Fields wrap instead. */
-.add-form select { height: 48px; padding-left: 12px; padding-right: 4px; font-size: 14px; text-overflow: ellipsis; }
+.add-form select { height: 48px; padding-left: 12px; padding-right: 4px; font-size: var(--fs-sm); text-overflow: ellipsis; }
+@media (max-width: 640px) { .add-form select { font-size: var(--fs-base); } }   /* full width here, so it can match the other fields */
 .add-form.with-room { display: flex; flex-wrap: wrap; }
 .with-room > .field-number { flex: 1 1 5.5rem; }
 .with-room > .field-name { flex: 3 1 11rem; }
@@ -1926,7 +1935,7 @@ body {
     border-radius: var(--r-sm);
     background: none;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
 }
@@ -1942,14 +1951,14 @@ kbd {
     border: 1px solid currentColor;
     border-radius: 4px;
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 600;
-    opacity: 0.7;
 }
 @media (hover: hover) and (min-width: 1100px) { kbd { display: inline-block; } }
 #call-cooldown { width: 72px; flex: none; text-align: center; }
 /* Call cooldown: seconds left take the place of the button's icon */
 .cooldown-count { display: none; }
+.cooling:disabled { opacity: 0.8; }
 .cooling > i { display: none; }
 .cooling > .cooldown-count { display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
 .recall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -2019,13 +2028,12 @@ kbd {
     text-align: center;
 }
 .shared-banner[hidden], .menu-row[hidden] { display: none; }
-#menu-staff { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .staff-tag { color: var(--muted); font-size: var(--fs-sm); }
 .staff-tag.is-serving { color: var(--accent-text); font-weight: 600; }
 .announce-state { margin-top: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
 .announce-state.is-waiting, .announce-state.is-playing { color: var(--accent-text); }
 .announce-state.is-missed { color: #b91c1c; }
-[data-theme="dark"] .announce-state.is-missed, [data-theme="dark"] .staff-error { color: #fca5a5; }
+[data-theme="dark"] .announce-state.is-missed, [data-theme="dark"] .staff-error, [data-theme="dark"] .form-error, [data-theme="dark"] .room-status { color: #fca5a5; }
 .staff-dialog {
     width: min(360px, calc(100vw - 32px));
     margin: auto;
@@ -2037,12 +2045,17 @@ kbd {
 }
 [data-theme="dark"] .staff-dialog { background: #1f2731; }
 .staff-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-.staff-dialog form, .staff-counter { display: grid; gap: 10px; }
+.staff-dialog form, .staff-counter { display: grid; gap: 6px; }
+.staff-counter, .staff-dialog .btn-primary { margin-top: 14px; }
+.staff-dialog .btn-secondary { margin-top: 4px; }
+.staff-dialog .field-note { margin: 0; }
 .staff-counter[hidden], .staff-dialog .btn[hidden], .settings-page > [hidden], .setting-more[hidden], .setting-row .btn[hidden], .settings-nav button[hidden] { display: none; }
-.staff-dialog label { font-weight: 700; }
+.staff-dialog label { margin: 0; font-size: var(--fs-base); font-weight: 600; }
 .staff-dialog input:not(:placeholder-shown) { text-transform: uppercase; }
-.staff-error { margin: 0; color: #b91c1c; font-size: var(--fs-sm); }
-.staff-error:empty { display: none; }
+.staff-error, .form-error { margin: 0; color: #b91c1c; font-size: var(--fs-sm); font-weight: 600; }
+.staff-error:empty, .form-error:empty { display: none; }
+.form-error { margin-top: 10px; }
+.room-status { color: #b91c1c; font-weight: 600; }
 
 /* ============================================
    Settings page: tabs on the left, one card on the right
@@ -2090,6 +2103,7 @@ kbd {
 }
 .setting-row:not([hidden]) ~ .setting-row,
 .mode-group ~ .setting-row { border-top: 1px solid var(--border); }
+#calling > .select-row { border-bottom: 1px solid var(--border); }
 .setting-text { min-width: 0; }
 .setting-text .field-note { margin-top: 2px; }
 .setting-text label { cursor: pointer; }
@@ -2111,14 +2125,14 @@ kbd {
     cursor: pointer;
 }
 .mode-card input { position: absolute; opacity: 0; pointer-events: none; }
-.mode-example { color: var(--muted); font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mode-example { color: var(--muted); font-size: var(--fs-h2); font-weight: 700; font-variant-numeric: tabular-nums; }
 .mode-card:hover { border-color: var(--muted); }
 .mode-card:has(input:checked) {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     box-shadow: inset 0 0 0 1px var(--accent);
 }
-.mode-card:has(input:checked) .mode-example { color: var(--accent-text); }
+.mode-card:has(input:checked) .mode-example { color: var(--strong); }
 .mode-card:has(input:focus-visible) { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
 
 /* Rooms: small tags */
@@ -2181,7 +2195,7 @@ kbd {
     border-radius: var(--r-sm);
 }
 .shared-addresses li + li { margin-top: 8px; }
-.shared-addresses span { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; user-select: all; color: var(--accent-text); }
+.shared-addresses span { font-size: var(--fs-md); font-weight: 700; overflow-wrap: anywhere; user-select: all; color: var(--accent-text); }
 #staff > .field-note { padding-bottom: 14px; }
 
 /* Phone: the tabs become a strip on top */
@@ -2200,3 +2214,38 @@ kbd {
     .range-row input { order: 2; flex: 0 0 100%; }
     #update-panel, #install-panel { flex-wrap: wrap; }
 }
+
+/* The main action says what it does */
+#add-patient { gap: 6px; padding: 0 14px; }
+.with-room > #add-patient { flex: 1 0 auto; }   /* fills the row when it wraps below the fields */
+.add-form.with-room { gap: 16px 12px; }
+
+/* Privacy and terms: links and pages */
+.legal-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 20px; padding: 8px 16px 24px; }
+.menu-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin: 0; padding: 0 10px; }
+.legal-links a, .menu-legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--fs-sm); }
+.menu-legal a { text-decoration: none; }
+.legal-links a:hover, .menu-legal a:hover { color: var(--strong); text-decoration: underline; }
+.lang-switch { margin-left: auto; }
+.legal { padding: 24px 32px; line-height: 1.6; }
+.legal h2 { margin: 28px 0 6px; color: var(--strong); font-size: var(--fs-h2); line-height: 1.3; }
+.legal strong { font-weight: 600; color: var(--strong); }
+.legal-date { color: var(--muted); font-size: var(--fs-sm); }
+.doc .panel-head { min-height: 0; margin-bottom: 10px; }
+.doc .panel-head h2 { font-size: var(--fs-h2); font-weight: 700; }
+.page-title { font-size: var(--fs-lg); }
+/* Phone: the title gets its own line under the two buttons */
+@media (max-width: 720px) {
+    .page-title { font-size: var(--fs-md); }
+    .app-bar-inner:has(.lang-switch) .page-title { order: 1; flex: 0 0 100%; }
+}
+.legal p, .legal ul { margin: 0 0 10px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: var(--accent-text); }
+.not-found { display: grid; justify-items: center; gap: 16px; padding-top: 20vh; text-align: center; }
+@media (max-width: 720px) { .legal { padding: 16px 20px; } }
+.doc code { font-size: var(--fs-sm); }
+@media (max-width: 640px) { .metric { padding-left: 4px; padding-right: 4px; } }
+/* Settings: centred under the card, not the page (208px = tabs 184 + gap 24) */
+@media (min-width: 721px) { body[data-page="settings"] .legal-links { padding-left: calc(16px + 208px); } }

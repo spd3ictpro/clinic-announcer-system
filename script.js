@@ -135,6 +135,7 @@ const sharedLink = {
 // ============================================
 const I18N = {
     en: {
+        appTitle: 'Clinic Calling System - Patient Queue and Voice Calls',
         title: 'Clinic Calling System',
         appName: 'Clinic Calling System',
         nextUp: 'Next:',
@@ -157,14 +158,21 @@ const I18N = {
         yasminInstalled: 'The Yasmin voice is installed and ready to use.',
         yasminViaHelper: 'Yasmin and Osman are ready to use. Choose them under Voice.',
         yasminWindowsOnly: 'The Yasmin installer is for Windows computers only.',
-        addPatient: 'Add Patient',
-        patientName: 'Patient Name *',
+        addPatient: 'Add patient',
+        patientName: 'Patient name *',
         patientNamePh: 'Enter patient name',
         counter: 'Room / Counter *',
-        counterPh: 'e.g. Room 1',
+        counterPh: 'e.g. {room}',
+        callButton: 'Call',
+        privacy: 'Privacy policy',
+        terms: 'Terms of use',
+        nameLetters: 'The name needs at least one letter',
+        staffNeedName: 'Please enter your name',
+        staffNeedCounter: 'Please choose your counter',
+        roomNeedName: 'Type a room name first',
         addToQueue: 'Add & Call',
         noWaiting: 'No patients waiting',
-        calledToday: 'Called Today',
+        calledToday: 'Called today',
         goTo: 'Go to',
         ticket: 'Ticket',
         announceLang: 'Announcement language',
@@ -202,7 +210,7 @@ const I18N = {
         useRoom: 'Use rooms or counters',
         rooms: 'Room list',
         roomsHint: 'Staff choose from this list. If it is empty, they type the room.',
-        roomNamePh: 'e.g. Bilik Rawatan',
+        roomNamePh: 'e.g. {otherRoom}',
         roomOther: 'Other (type a name)',
         roomNumber: 'Room number (optional)',
         roomNumberPh: 'No.',
@@ -226,23 +234,22 @@ const I18N = {
         markedCna: '{name} marked CNA (no response after {n} calls)',
         calledAt: 'Last called {time}',
         calledTimes: 'Called {n}×',
-        callNext: 'Call Next',
-        clearAll: 'Clear All',
-        currentlyCalling: 'Currently Calling',
+        callNext: 'Call next',
+        clearAll: 'Clear all',
+        currentlyCalling: 'Currently calling',
         noneCalling: 'Add a patient to start calling',
-        voiceSettings: 'Voice Settings',
+        voiceSettings: 'Voice settings',
         selectVoice: 'Voice',
         loadingVoices: 'Loading voices...',
-        voiceNotSupported: 'Voice not supported',
-        noVoices: 'No voices available',
-        testVoice: 'Test Voice',
+        testVoice: 'Test voice',
         stop: 'Stop',
-        volume: 'Voice Volume',
-        chimeVolume: 'Chime Volume',
-        speechRate: 'Speech Rate',
+        volume: 'Voice volume',
+        chimeVolume: 'Chime volume',
+        speechRate: 'Speech rate',
         yasminOption: 'Microsoft Yasmin (Natural) - Malay (ms-MY), female',
         osmanOption: 'Microsoft Osman (Natural) - Malay (ms-MY), male',
         recordedOption: 'Yasmin (recorded) - Malay, female, works offline',
+        recordedOptionEn: 'Emma (recorded) - English, female, works offline',
         recordedNote: 'Says numbers and common rooms. Names and other rooms use: {voice}.',
         recordedNoteNoVoice: 'Says numbers and common rooms. Names and other rooms are not spoken, because this computer has no other voice.',
         yasminButton: 'Install Malay voices (Windows)',
@@ -250,10 +257,10 @@ const I18N = {
         yasminStep2: 'In the window that opens, click <em>Install</em> for both 32-bit and 64-bit, and allow the administrator prompt.',
         yasminStep3: 'Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).',
         yasminNote: "This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that makes Microsoft Edge's online voices available to Windows. The voices need internet access, and the add-on may stop working after a Windows update.",
-        statCalled: 'Called Today',
-        statWaiting: 'Waiting Now',
-        statPatients: 'Patients Today',
-        statRecalls: 'Recalls Today',
+        statCalled: 'Called today',
+        statWaiting: 'Waiting now',
+        statPatients: 'Patients today',
+        statRecalls: 'Recalls today',
         callNow: 'Call now',
         remove: 'Remove',
         addedAt: 'Added {time}',
@@ -261,8 +268,8 @@ const I18N = {
         calledMany: 'Called {n} times',
         lastCalled: 'Last called: {time}',
         justNow: 'Just now',
-        recall: 'Recall Patient',
-        arrived: 'Patient Arrived',
+        recall: 'Recall patient',
+        arrived: 'Patient arrived',
         needBoth: 'Please enter both patient name and room or counter',
         queueNumber: 'Queue No. *',
         queueNumberPh: '0001',
@@ -288,7 +295,7 @@ const I18N = {
         restored: 'Restored {name} to queue',
         cleared: 'Waiting list cleared',
         confirmClear: 'Clear all patients from waiting list?',
-        compatTitle: 'Browser Compatibility Notice:',
+        compatTitle: 'Browser compatibility notice:',
         noSpeech: 'Your browser does not support voice announcements. The app will work without voice features.',
         noStorage: 'Your browser does not support saving data. Queue data will not persist.',
         voiceUnsupported: 'Voice synthesis is not supported in your browser.',
@@ -317,7 +324,7 @@ const I18N = {
         staffCounterHint: 'Patients you call are sent here. This PC remembers it.',
         staffCounterChoose: 'Choose your counter',
         staffCounterNone: 'No fixed counter (choose for each call)',
-        staffCounterPh: 'e.g. Kaunter 1. Empty = type it for each call',
+        staffCounterPh: 'e.g. {counter}. Empty = type it for each call',
         staffInUse: 'This name is in use on another PC. Choose a different one.',
         notConnected: 'Not connected to the host PC. Calls cannot be made until it is back.',
         noSpeaker: 'No speaker. Open the patient display on the host PC and turn on its sound.',
@@ -344,6 +351,7 @@ const I18N = {
         resetConfirmShared: 'Clear all patient data for every staff PC?'
     },
     ms: {
+        appTitle: 'Sistem Panggilan Klinik - Giliran Pesakit dan Panggilan Suara',
         title: 'Sistem Panggilan Klinik',
         appName: 'Sistem Panggilan Klinik',
         nextUp: 'Seterusnya:',
@@ -366,22 +374,29 @@ const I18N = {
         yasminInstalled: 'Suara Yasmin telah dipasang dan sedia digunakan.',
         yasminViaHelper: 'Yasmin dan Osman sedia digunakan. Pilih di bahagian Suara.',
         yasminWindowsOnly: 'Pemasang Yasmin hanya untuk komputer Windows.',
-        addPatient: 'Tambah Pesakit',
-        patientName: 'Nama Pesakit *',
+        addPatient: 'Tambah pesakit',
+        patientName: 'Nama pesakit *',
         patientNamePh: 'Masukkan nama pesakit',
         counter: 'Bilik / Kaunter *',
-        counterPh: 'cth. Bilik 1',
+        counterPh: 'cth. {room}',
+        callButton: 'Panggil',
+        privacy: 'Dasar privasi',
+        terms: 'Terma penggunaan',
+        nameLetters: 'Nama perlu ada sekurang-kurangnya satu huruf',
+        staffNeedName: 'Sila masukkan nama anda',
+        staffNeedCounter: 'Sila pilih kaunter anda',
+        roomNeedName: 'Taip nama bilik dahulu',
         addToQueue: 'Tambah & Panggil',
         noWaiting: 'Tiada pesakit menunggu',
-        calledToday: 'Telah Dipanggil Hari Ini',
+        calledToday: 'Telah dipanggil hari ini',
         goTo: 'Ke',
         ticket: 'Tiket',
         announceLang: 'Bahasa pengumuman',
         announceMs: 'Bahasa Melayu',
-        announceEn: 'Bahasa Inggeris',
+        announceEn: 'English',
         noVoiceForLang: 'Tiada suara {lang} dipasang pada komputer ini, jadi suara lain digunakan dan mungkin kedengaran tidak betul.',
         langNameMs: 'Melayu',
-        langNameEn: 'Inggeris',
+        langNameEn: 'English',
         installSection: 'Versi pemasang untuk Windows',
         installIntro: 'Untuk klinik: berfungsi tanpa internet, untuk satu PC atau beberapa PC.',
         installOpen: 'Dapatkan',
@@ -411,7 +426,7 @@ const I18N = {
         useRoom: 'Guna bilik atau kaunter',
         rooms: 'Senarai bilik',
         roomsHint: 'Kakitangan memilih daripada senarai ini. Jika kosong, mereka menaip bilik.',
-        roomNamePh: 'cth. Bilik Rawatan',
+        roomNamePh: 'cth. {otherRoom}',
         roomOther: 'Lain-lain (taip nama)',
         roomNumber: 'Nombor bilik (pilihan)',
         roomNumberPh: 'No.',
@@ -427,7 +442,7 @@ const I18N = {
         openDisplay: 'Buka paparan pesakit',
         displayBlocked: 'Pelayar menyekat paparan pesakit. Benarkan tetingkap timbul untuk halaman ini dan cuba lagi.',
         noCalled: 'Belum ada pesakit dipanggil',
-        recallThis: 'Panggil Semula',
+        recallThis: 'Panggil semula',
         arrivedTag: 'Telah tiba',
         noResponse: 'Tiada respons (CNA)',
         cnaTag: 'CNA',
@@ -435,23 +450,22 @@ const I18N = {
         markedCna: '{name} ditandakan CNA (tiada respons selepas {n} panggilan)',
         calledAt: 'Dipanggil {time}',
         calledTimes: 'Dipanggil {n}×',
-        callNext: 'Panggil Seterusnya',
-        clearAll: 'Kosongkan Semua',
-        currentlyCalling: 'Sedang Dipanggil',
+        callNext: 'Panggil seterusnya',
+        clearAll: 'Kosongkan semua',
+        currentlyCalling: 'Sedang dipanggil',
         noneCalling: 'Tambah pesakit untuk mula memanggil',
-        voiceSettings: 'Tetapan Suara',
+        voiceSettings: 'Tetapan suara',
         selectVoice: 'Suara',
         loadingVoices: 'Memuatkan suara...',
-        voiceNotSupported: 'Suara tidak disokong',
-        noVoices: 'Tiada suara tersedia',
-        testVoice: 'Uji Suara',
+        testVoice: 'Uji suara',
         stop: 'Henti',
-        volume: 'Kelantangan Suara',
-        chimeVolume: 'Kelantangan Loceng',
-        speechRate: 'Kelajuan Suara',
+        volume: 'Kelantangan suara',
+        chimeVolume: 'Kelantangan loceng',
+        speechRate: 'Kelajuan suara',
         yasminOption: 'Microsoft Yasmin (Natural) - Melayu (ms-MY), wanita',
         osmanOption: 'Microsoft Osman (Natural) - Melayu (ms-MY), lelaki',
         recordedOption: 'Yasmin (rakaman) - Melayu, wanita, tanpa internet',
+        recordedOptionEn: 'Emma (rakaman) - English, wanita, tanpa internet',
         recordedNote: 'Menyebut nombor dan bilik biasa. Nama dan bilik lain menggunakan: {voice}.',
         recordedNoteNoVoice: 'Menyebut nombor dan bilik biasa. Nama dan bilik lain tidak disebut kerana komputer ini tiada suara lain.',
         yasminButton: 'Pasang suara Melayu (Windows)',
@@ -459,10 +473,10 @@ const I18N = {
         yasminStep2: 'Dalam tetingkap yang terbuka, klik <em>Install</em> untuk kedua-dua 32-bit dan 64-bit, dan benarkan permintaan pentadbir.',
         yasminStep3: 'Tutup dan buka semula pelayar anda. Yasmin akan dipilih secara automatik.',
         yasminNote: 'Ini menggunakan NaturalVoiceSAPIAdapter, alat tambahan percuma yang tidak rasmi untuk menjadikan suara dalam talian Microsoft Edge tersedia kepada Windows. Suara-suara ini memerlukan akses internet, dan alat ini mungkin berhenti berfungsi selepas kemas kini Windows.',
-        statCalled: 'Dipanggil Hari Ini',
-        statWaiting: 'Sedang Menunggu',
-        statPatients: 'Pesakit Hari Ini',
-        statRecalls: 'Panggilan Semula Hari Ini',
+        statCalled: 'Dipanggil hari ini',
+        statWaiting: 'Sedang menunggu',
+        statPatients: 'Pesakit hari ini',
+        statRecalls: 'Panggilan semula hari ini',
         callNow: 'Panggil sekarang',
         remove: 'Buang',
         addedAt: 'Ditambah {time}',
@@ -470,8 +484,8 @@ const I18N = {
         calledMany: 'Dipanggil {n} kali',
         lastCalled: 'Panggilan terakhir: {time}',
         justNow: 'Sebentar tadi',
-        recall: 'Panggil Semula',
-        arrived: 'Pesakit Telah Tiba',
+        recall: 'Panggil semula',
+        arrived: 'Pesakit telah tiba',
         needBoth: 'Sila masukkan nama pesakit dan bilik atau kaunter',
         queueNumber: 'No. Giliran *',
         queueNumberPh: '0001',
@@ -497,7 +511,7 @@ const I18N = {
         restored: '{name} dipulihkan ke giliran',
         cleared: 'Senarai menunggu dikosongkan',
         confirmClear: 'Kosongkan semua pesakit daripada senarai menunggu?',
-        compatTitle: 'Notis Keserasian Pelayar:',
+        compatTitle: 'Notis keserasian pelayar:',
         noSpeech: 'Pelayar anda tidak menyokong pengumuman suara. Aplikasi masih berfungsi tanpa suara.',
         noStorage: 'Pelayar anda tidak menyokong penyimpanan data. Data giliran tidak akan disimpan.',
         voiceUnsupported: 'Sintesis suara tidak disokong dalam pelayar anda.',
@@ -526,7 +540,7 @@ const I18N = {
         staffCounterHint: 'Pesakit yang anda panggil akan ke sini. PC ini mengingatinya.',
         staffCounterChoose: 'Pilih kaunter anda',
         staffCounterNone: 'Tiada kaunter tetap (pilih setiap panggilan)',
-        staffCounterPh: 'cth. Kaunter 1. Kosong = taip setiap panggilan',
+        staffCounterPh: 'cth. {counter}. Kosong = taip setiap panggilan',
         staffInUse: 'Nama ini sedang digunakan pada PC lain. Pilih nama lain.',
         notConnected: 'Tiada sambungan ke PC utama. Panggilan tidak boleh dibuat sehingga ia pulih.',
         noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC utama dan hidupkan bunyinya.',
@@ -572,12 +586,32 @@ function t(key, vars) {
     return text;
 }
 
+// The language patients hear. Rooms and examples of rooms follow it, not the
+// language of the buttons. Read each time: the host PC can change it.
+function announceLanguage() {
+    try {
+        return JSON.parse(localStorage.getItem('clinicVoiceSettings')).announceLang === 'en' ? 'en' : 'ms';
+    } catch (e) {
+        return 'ms';
+    }
+}
+
+const EXAMPLES = {
+    ms: { room: 'Bilik 1', otherRoom: 'Bilik Rawatan', counter: 'Kaunter 1' },
+    en: { room: 'Room 1', otherRoom: 'Treatment Room', counter: 'Counter 1' }
+};
+function applyPlaceholders() {
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder, EXAMPLES[announceLanguage()]);
+    });
+}
+
 function applyLanguage() {
     document.documentElement.lang = currentLang;
     document.title = t(document.body.dataset.titleKey || 'title');
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    applyPlaceholders();
     document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
 }
 
@@ -629,6 +663,12 @@ function decodeEntities(text) {
 
 function todayKey() {
     return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+}
+
+// Times look the same everywhere: in the clock, the current call and the list
+function timeLocale() { return currentLang === 'ms' ? 'ms-MY' : 'en-GB'; }
+function clockTime(date = new Date()) {
+    return date.toLocaleTimeString(timeLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 // ============================================
@@ -745,11 +785,20 @@ class QueueManager {
         this.saveToStorage();
     }
 
-    markField(el, select = false) {
-        el.classList.add('input-error');
-        el.setAttribute('aria-invalid', 'true');
-        el.focus();
-        if (select) el.select();
+    // Marks the fields to correct and says why under the form, until they are corrected
+    showEntryError(fields, message) {
+        fields.forEach(el => {
+            el.classList.add('input-error');
+            el.setAttribute('aria-invalid', 'true');
+        });
+        document.getElementById('entry-error').textContent = message;
+        fields[0].focus();
+    }
+
+    clearEntryError(el) {
+        el.classList.remove('input-error');
+        el.removeAttribute('aria-invalid');
+        if (!document.querySelector('.add-form .input-error')) document.getElementById('entry-error').textContent = '';
     }
 
     // What staff typed, checked, or null with the missing fields marked
@@ -766,20 +815,15 @@ class QueueManager {
 
         const missing = [];
         if (manualNumber && !(ticket >= 1 && ticket <= 9999)) missing.push(numberEl);
-        if (useName() && !cleanName) missing.push(nameEl);
-        if (useRoom() && !cleanCounter) missing.push(counterEl);
+        if (useName() && !/\p{L}/u.test(cleanName)) missing.push(nameEl);
+        if (useRoom() && !/[\p{L}\p{N}]/u.test(cleanCounter)) missing.push(counterEl);
 
         if (missing.length > 0) {
-            missing.forEach(el => {
-                el.classList.add('input-error');
-                el.setAttribute('aria-invalid', 'true');
-            });
-            missing[0].focus();
             const only = missing.length === 1 ? missing[0] : null;
-            this.showNotification(t(only === numberEl ? 'needNumber'
-                : only === nameEl ? 'needName'
+            this.showEntryError(missing, t(only === numberEl ? 'needNumber'
+                : only === nameEl ? (cleanName ? 'nameLetters' : 'needName')
                 : only === counterEl ? 'needRoom'
-                : missing.includes(numberEl) ? 'needFields' : 'needBoth'), 'error');
+                : missing.includes(numberEl) ? 'needFields' : 'needBoth'));
             return null;
         }
         return { ticket, name: cleanName, counter: cleanCounter };
@@ -796,8 +840,9 @@ class QueueManager {
         if (manualNumber) {
             const used = [this.currentlyCalling, ...this.calledList].some(p => p && p.ticket === ticket);
             if (used) {
-                this.markField(document.getElementById('queue-number'), true);
-                this.showNotification(t('numberTaken', { n: formatTicket(ticket) }), 'error');
+                const numberEl = document.getElementById('queue-number');
+                this.showEntryError([numberEl], t('numberTaken', { n: formatTicket(ticket) }));
+                numberEl.select();
                 return false;
             }
         }
@@ -807,7 +852,7 @@ class QueueManager {
             ticket: manualNumber ? ticket : ++this.ticketCounter,
             name: entry.name,
             counter: entry.counter,
-            addedTime: new Date().toLocaleTimeString(),
+            addedTime: clockTime(),
             callCount: 0
         };
 
@@ -834,7 +879,7 @@ class QueueManager {
         this.archiveCurrent(false);
         this.currentlyCalling = patient;
         patient.callCount = 1;
-        patient.lastCalledTime = new Date().toLocaleTimeString();
+        patient.lastCalledTime = clockTime();
         this.totalCalled++;
         this.saveToStorage();
         return patient;
@@ -853,7 +898,7 @@ class QueueManager {
         patient.arrived = false;
         patient.noResponse = false;
         patient.callCount = (patient.callCount || 1) + 1;
-        patient.lastCalledTime = new Date().toLocaleTimeString();
+        patient.lastCalledTime = clockTime();
         this.currentlyCalling = patient;
         this.totalRecalls++;
         this.saveToStorage();
@@ -869,7 +914,7 @@ class QueueManager {
         }
 
         this.currentlyCalling.callCount = (this.currentlyCalling.callCount || 1) + 1;
-        this.currentlyCalling.lastCalledTime = new Date().toLocaleTimeString();
+        this.currentlyCalling.lastCalledTime = clockTime();
         this.totalRecalls++;
 
         this.showNotification(
@@ -1102,7 +1147,7 @@ class SharedQueueManager extends QueueManager {
             const serving = c.status === 'current' && !mine && online.has(c.staff);
             return {
                 ...c,
-                lastCalledTime: new Date(c.lastCalled).toLocaleTimeString(),
+                lastCalledTime: clockTime(new Date(c.lastCalled)),
                 arrived: c.status === 'arrived',
                 noResponse: c.status === 'cna',
                 mine, busy, serving,
@@ -1142,9 +1187,14 @@ class SharedQueueManager extends QueueManager {
                 offline: 'notConnected', no_speaker: 'noSpeaker', number_taken: 'numberTakenBy',
                 served_by: 'servedByToast', still_announcing: 'stillAnnouncing', not_yours: 'notYours'
             };
-            this.showNotification(t(messages[error] || 'requestFailed',
-                { staff, n: number ? formatTicket(number) : '' }), 'error', null, 5000);
-            if (error === 'number_taken') this.markField(document.getElementById('queue-number'), true);
+            const message = t(messages[error] || 'requestFailed', { staff, n: number ? formatTicket(number) : '' });
+            if (error === 'number_taken') {
+                const numberEl = document.getElementById('queue-number');
+                this.showEntryError([numberEl], message);
+                numberEl.select();
+            } else {
+                this.showNotification(message, 'error', null, 5000);
+            }
             return false;
         } finally {
             this.sending = false;
@@ -1319,57 +1369,101 @@ const HELPER_VOICES = [
 const LEGACY_YASMIN_OPTION = 'yasmin-local'; // saved by older versions
 const isMalayNeural = (name) => HELPER_VOICES.some(h => name.includes(h.match));
 
-// Pre-recorded Malay clips (assets/voice-yasmin), joined into a sentence. They
-// need no internet, but can only say these words.
-const RECORDED_OPTION = 'recorded-yasmin';
-const RECORDED_DIR = 'assets/voice-yasmin/';
-const RECORDED_DIGITS = ['0_kosong', '1_satu', '2_dua', '3_tiga', '4_empat',
-    '5_lima', '6_enam', '7_tujuh', '8_lapan', '9_sembilan'];
-// Words staff may type as a room -> clip
-const RECORDED_PLACES = {
-    bilik: 'bilik', room: 'bilik',
-    kaunter: 'kaunter', counter: 'kaunter',
-    farmasi: 'farmasi', pharmacy: 'farmasi',
-    makmal: 'makmal', lab: 'makmal', laboratory: 'makmal',
-    pembayaran: 'pembayaran', payment: 'pembayaran',
-    pendaftaran: 'pendaftaran', registration: 'pendaftaran',
-    stesen: 'stesen', station: 'stesen',
-    tingkat: 'tingkat', level: 'tingkat'
+// Pre-recorded clips, joined into a sentence. They need no internet, but can
+// only say these words. One voice per announcement language; clip names are
+// paths under assets/ without ".mp3".
+const recordedVoice = (option, labelKey, folder, digits, go, places) => {
+    const clip = (name) => `${folder}/${name}`;
+    return {
+        option, labelKey,
+        digits: digits.map((word, i) => clip(`${i}_${word}`)),
+        go: clip(go),
+        places: Object.fromEntries(Object.entries(places).map(([kind, name]) => [kind, clip(name)]))
+    };
 };
-// Rooms offered in Settings: each can be said with the clips above
+const PLACE_NAMES = {
+    ms: {
+        room: 'bilik', counter: 'kaunter', pharmacy: 'farmasi', lab: 'makmal', payment: 'pembayaran',
+        registration: 'pendaftaran', station: 'stesen', level: 'tingkat'
+    },
+    en: {
+        room: 'room', counter: 'counter', pharmacy: 'pharmacy', lab: 'lab', payment: 'payment',
+        registration: 'registration', station: 'station', level: 'level'
+    }
+};
+const RECORDED = {
+    ms: recordedVoice('recorded-yasmin', 'recordedOption', 'voice-yasmin',
+        ['kosong', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan'],
+        'sila_ke', PLACE_NAMES.ms),
+    en: recordedVoice('recorded-emma', 'recordedOptionEn', 'voice-emma',
+        ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'],
+        'please_go_to', PLACE_NAMES.en)
+};
+// Words staff may type as a room -> kind of place
+const RECORDED_PLACES = {
+    bilik: 'room', room: 'room',
+    kaunter: 'counter', counter: 'counter',
+    farmasi: 'pharmacy', pharmacy: 'pharmacy',
+    makmal: 'lab', lab: 'lab', laboratory: 'lab',
+    pembayaran: 'payment', payment: 'payment',
+    pendaftaran: 'registration', registration: 'registration',
+    stesen: 'station', station: 'station',
+    tingkat: 'level', level: 'level'
+};
+// Rooms offered in Settings, in the announcement language: each can be said with the clips above
 const ROOM_CHOICES = ['bilik', 'kaunter', 'kaunter farmasi', 'kaunter pembayaran',
     'kaunter pendaftaran', 'kaunter makmal', 'farmasi', 'makmal', 'pembayaran',
     'pendaftaran', 'stesen', 'tingkat'];
 const RECORDED_PAUSE = 250; // ms, where the sentence has a comma
 
-// Clips for "sila ke <room>", or null when the room has a word without a clip
-function recordedRoom(room) {
-    const clips = ['sila_ke'];
+// A room as kinds of place and numbers, in the word order of the language, or
+// null when it has another word. "Kaunter farmasi 2" is "pharmacy counter 2".
+function roomParts(room, lang) {
     // "Bilik 1", "bilik1" and "Kaunter-2" all split into words and digits
-    for (const word of room.toLowerCase().match(/\d+|[^\d\s\-.,#]+/g) || []) {
-        if (/^\d+$/.test(word)) clips.push(...[...word].map(d => RECORDED_DIGITS[+d]));
-        else if (Object.hasOwn(RECORDED_PLACES, word)) clips.push(RECORDED_PLACES[word]);
-        else return null;
+    const words = room.toLowerCase().match(/\d+|[^\d\s\-.,#]+/g) || [];
+    if (!words.every(word => /^\d+$/.test(word) || Object.hasOwn(RECORDED_PLACES, word))) return null;
+    const parts = words.map(word => RECORDED_PLACES[word] || word);
+    const isDesk = (part) => ['pharmacy', 'lab', 'payment', 'registration'].includes(part);
+    if (lang === 'en' ? parts[0] === 'counter' && isDesk(parts[1]) : isDesk(parts[0]) && parts[1] === 'counter') {
+        parts.splice(0, 2, parts[1], parts[0]);
     }
-    return clips.length > 1 ? clips : null;
+    return parts;
+}
+
+// The same room in the announcement language: "KAUNTER MAKMAL 2" <-> "LAB
+// COUNTER 2". Names with other words, or already in that language, stay as typed.
+function roomInLanguage(room, lang) {
+    const parts = roomParts(room, lang);
+    const isMalay = (word) => PLACE_NAMES.ms[RECORDED_PLACES[word]] === word;
+    const words = room.toLowerCase().match(/[^\d\s\-.,#]+/g) || [];
+    if (!parts || words.every(word => isMalay(word) === (lang === 'ms'))) return room;
+    return parts.map(part => PLACE_NAMES[lang][part] || part).join(' ').toLocaleUpperCase();
+}
+
+// Clips for "sila ke <room>", or null when the room has a word without a clip
+function recordedRoom(room, lang) {
+    const { go, digits, places } = RECORDED[lang];
+    const parts = roomParts(room, lang);
+    if (!parts || !parts.length) return null;
+    return [go, ...parts.flatMap(part => places[part] || [...part].map(d => digits[+d]))];
 }
 
 // Clips for a call, as phrases with a short pause between them, or null when
 // the recordings can't say all of it (a name, or a room with other words).
-function recordedCall(name, ticket, room) {
+function recordedCall(name, ticket, room, lang) {
     if (!ticket || (name && callMode() !== 'number')) return null;
-    const number = [...formatTicket(ticket)].map(d => RECORDED_DIGITS[+d]);
+    const number = [...formatTicket(ticket)].map(d => RECORDED[lang].digits[+d]);
     if (!room) return [number];
-    const place = recordedRoom(room);
+    const place = recordedRoom(room, lang);
     return place && [number, place];
 }
 
-// What the recordings can say of a call when no other Malay voice can: the
+// What the recordings can say of a call when no other voice can: the
 // number, and the room if it has clips. Null when the call has no number.
-function recordedBackup(name, ticket, room) {
+function recordedBackup(name, ticket, room, lang) {
     if (!ticket || (name && callMode() === 'name')) return null;
-    const number = [...formatTicket(ticket)].map(d => RECORDED_DIGITS[+d]);
-    const place = room && recordedRoom(room);
+    const number = [...formatTicket(ticket)].map(d => RECORDED[lang].digits[+d]);
+    const place = room && recordedRoom(room, lang);
     return place ? [number, place] : [number];
 }
 
@@ -1405,7 +1499,7 @@ class SpeechEngine {
         // Once per computer: move a Malay voice saved before the recordings
         // existed to the recorded voice. A voice picked after this is kept.
         if (!this.settings.recordedMoved) {
-            this.settings.voice = RECORDED_OPTION;
+            this.settings.voice = RECORDED.ms.option;
             this.settings.recordedMoved = true;
             this.saveSettings(false);
         }
@@ -1494,8 +1588,8 @@ class SpeechEngine {
         if (voiceSelect) {
             voiceSelect.addEventListener('change', (e) => {
                 const slot = this.announceLang === 'en' ? 'voiceEn' : 'voice';
-                if (e.target.value === RECORDED_OPTION) {
-                    this.settings[slot] = RECORDED_OPTION;
+                if (e.target.value === RECORDED[this.announceLang].option) {
+                    this.settings[slot] = e.target.value;
                     this.saveSettings();
                     this.loadVoices(); // also works out the fallback voice
                     return;
@@ -1616,25 +1710,8 @@ class SpeechEngine {
             ? HELPER_VOICES.filter(h => systemIndexOf(h) === -1) : [];
         this.updateYasminInstallPrompt(systemHasYasmin, helperVoices.length > 0);
 
-        const showMessage = (key, disable) => {
-            if (!voiceSelect) return;
-            voiceSelect.innerHTML = `<option value="">${escapeHtml(t(key))}</option>`;
-            voiceSelect.disabled = disable;
-        };
-
-        // The recordings are Malay only
-        const recordedOffered = this.announceLang === 'ms';
         this.recorded = false;
         this.updateRecordedNote();
-
-        if (!recordedOffered && !this.speechSynthesis && !this.helperAvailable) {
-            showMessage('voiceNotSupported', true);
-            return;
-        }
-        if (!recordedOffered && this.voices.length === 0 && helperVoices.length === 0) {
-            showMessage('noVoices', false);
-            return;
-        }
 
         const lang = this.announceLang;
         const langOf = (v) => v.lang.toLowerCase().replace('_', '-');
@@ -1682,12 +1759,10 @@ class SpeechEngine {
             voiceSelect.innerHTML = '';
             voiceSelect.disabled = false;
 
-            if (recordedOffered) {
-                const option = document.createElement('option');
-                option.value = RECORDED_OPTION;
-                option.textContent = `\u2605 ${t('recordedOption')}`;
-                voiceSelect.appendChild(option);
-            }
+            const recording = document.createElement('option');
+            recording.value = RECORDED[lang].option;
+            recording.textContent = `\u2605 ${t(RECORDED[lang].labelKey)}`;
+            voiceSelect.appendChild(recording);
             offered.forEach((h) => {
                 const option = document.createElement('option');
                 option.value = h.option;
@@ -1728,8 +1803,7 @@ class SpeechEngine {
             helper = offered[0] || null;
         }
         // Recordings: when chosen, when nothing was chosen yet, or when there is no other voice
-        this.recorded = recordedOffered
-            && (!saved || saved === RECORDED_OPTION || (!helper && browserIndex === -1));
+        this.recorded = !saved || saved === RECORDED[lang].option || (!helper && browserIndex === -1);
         this.helperVoice = helper ? helper.id : null;
 
         this.selectedVoiceIndex = browserIndex;
@@ -1739,7 +1813,7 @@ class SpeechEngine {
         }
         this.updateRecordedNote();
         if (voiceSelect) {
-            voiceSelect.value = this.recorded ? RECORDED_OPTION
+            voiceSelect.value = this.recorded ? RECORDED[lang].option
                 : helper ? helper.option : String(browserIndex);
         }
     }
@@ -1804,10 +1878,11 @@ class SpeechEngine {
     // Load every clip up front so there are no gaps between words. Plain audio
     // elements, because the installed copy runs from file:// where fetch is blocked.
     loadClips() {
-        const names = [...RECORDED_DIGITS, 'sila_ke', ...Object.values(RECORDED_PLACES)];
+        const { digits, go, places } = RECORDED[this.announceLang];
+        const names = [...digits, go, ...Object.values(places)];
         for (const name of names) {
             if (this.recordedClips[name]) continue;
-            const audio = new Audio(`${RECORDED_DIR}${name}.mp3`);
+            const audio = new Audio(`assets/${name}.mp3`);
             audio.preload = 'auto';
             this.recordedClips[name] = audio;
         }
@@ -1957,19 +2032,20 @@ class SpeechEngine {
             }
 
             const who = spokenPatient(patientName, ticket, this.announceLang);
-            const where = useRoom() ? counterName.toLocaleLowerCase() : '';
+            const where = useRoom() ? roomInLanguage(counterName, this.announceLang).toLocaleLowerCase() : '';
             // Without a room the voice says only who is called. Recalls sound the
             // same as the first call; the call count is kept on screen.
-            const go = this.announceLang === 'en' ? 'please proceed to' : 'sila ke';
+            const go = this.announceLang === 'en' ? 'please go to' : 'sila ke';
             this.speak(where ? `${who}, ${go} ${where}.` : `${who}.`,
-                recordedCall(patientName, ticket, where),
-                recordedBackup(patientName, ticket, where));
+                recordedCall(patientName, ticket, where, this.announceLang),
+                recordedBackup(patientName, ticket, where, this.announceLang));
         }, 500);
     }
 
     testVoice() {
         this.playChime();
         setTimeout(() => {
+            const { digits, go, places } = RECORDED[this.announceLang];
             if (!this.canSpeak()) {
                 alert(t('voiceUnsupported'));
                 return;
@@ -1977,7 +2053,7 @@ class SpeechEngine {
             this.speak(this.announceLang === 'en'
                 ? 'This is a voice test. One, two, three.'
                 : 'Ini adalah percubaan suara. Cubaan satu, dua, tiga.',
-                [RECORDED_DIGITS.slice(0, 4), ['sila_ke', 'bilik', '1_satu']]);
+                [digits.slice(0, 4), [go, places.room, digits[1]]]);
         }, 500);
     }
 }
@@ -2078,10 +2154,12 @@ function cooldownSeconds() {
     return Number.isInteger(cooldown) && cooldown >= 0 && cooldown <= COOLDOWN_MAX ? cooldown : COOLDOWN_DEFAULT;
 }
 
-// Rooms staff choose from; empty = they type the room
+// Rooms staff choose from, in the announcement language; empty = they type the room
 function roomList() {
     const { rooms } = readDisplaySettings();
-    return Array.isArray(rooms) ? rooms.filter(r => typeof r === 'string' && r) : [];
+    if (!Array.isArray(rooms)) return [];
+    const lang = announceLanguage();
+    return [...new Set(rooms.filter(r => typeof r === 'string' && r).map(r => roomInLanguage(r, lang)))];
 }
 
 function cleanRoom(text) {
@@ -2334,8 +2412,16 @@ function initSettingsPage() {
     const roomType = document.getElementById('room-type');
     const roomNumber = document.getElementById('room-number');
     const roomInput = document.getElementById('room-name');
-    roomType.prepend(...ROOM_CHOICES.map(room =>
-        new Option(room.replace(/\b[a-z]/g, c => c.toUpperCase()), room)));
+    const otherRoom = roomType.options[0];
+    const renderRoomTypes = () => {
+        const chosen = Math.max(roomType.selectedIndex, 0);
+        roomType.replaceChildren(...ROOM_CHOICES.map(choice => {
+            const room = roomInLanguage(choice, announceLanguage()).toLowerCase();
+            return new Option(room.replace(/\b[a-z]/g, c => c.toUpperCase()), room);
+        }), otherRoom);
+        roomType.selectedIndex = chosen;
+    };
+    renderRoomTypes();
     roomType.selectedIndex = 0;
     const roomField = () => roomType.value ? roomNumber : roomInput;
     roomType.addEventListener('change', () => {
@@ -2350,7 +2436,7 @@ function initSettingsPage() {
         // Which voice says a room only differs when calls use the recordings
         const showVoice = speechEngine.recorded && callMode() === 'number';
         roomListEl.innerHTML = roomList().map(room => {
-            const recorded = !!recordedRoom(room);
+            const recorded = !!recordedRoom(room, speechEngine.announceLang);
             return `
             <li class="room-item" data-room="${escapeHtml(room)}">
                 <span class="room-item-name">${escapeHtml(room)}</span>
@@ -2361,13 +2447,23 @@ function initSettingsPage() {
             </li>`;
         }).join('');
     };
+    const clearRoomError = () => {
+        roomStatus.textContent = '';
+        [roomNumber, roomInput].forEach(field => {
+            field.classList.remove('input-error');
+            field.removeAttribute('aria-invalid');
+        });
+    };
+    roomType.addEventListener('change', clearRoomError);
     const addRoom = () => {
         const room = cleanRoom(roomType.value ? `${roomType.value} ${roomNumber.value}` : roomInput.value);
         const rooms = roomList();
-        const exists = rooms.includes(room);
-        roomStatus.textContent = exists ? t('roomExists', { room }) : '';
+        const problem = !/[\p{L}\p{N}]/u.test(room) ? t('roomNeedName') : rooms.includes(room) ? t('roomExists', { room }) : '';
+        roomStatus.textContent = problem;
+        roomField().classList.toggle('input-error', !!problem);
+        roomField().setAttribute('aria-invalid', String(!!problem));
         roomField().focus();
-        if (!room || exists) return;
+        if (problem) return;
         writeDisplaySettings({ rooms: [...rooms, room] });
         roomField().value = '';
         renderRooms();
@@ -2376,7 +2472,7 @@ function initSettingsPage() {
     roomNumber.addEventListener('input', () => { roomNumber.value = roomNumber.value.replace(/\D/g, ''); });
     [roomNumber, roomInput].forEach(field => {
         field.addEventListener('keydown', (e) => { if (e.key === 'Enter') addRoom(); });
-        field.addEventListener('input', () => { roomStatus.textContent = ''; });
+        field.addEventListener('input', clearRoomError);
     });
     roomListEl.addEventListener('click', (e) => {
         if (!e.target.closest('.room-remove')) return;
@@ -2385,7 +2481,11 @@ function initSettingsPage() {
         renderRooms();
         roomField().focus();
     });
-    document.addEventListener('recordedvoicechange', renderRooms);
+    document.addEventListener('recordedvoicechange', () => {
+        renderRooms();
+        renderRoomTypes();
+        applyPlaceholders();
+    });
     sync();
     modeInputs.forEach(input => input.addEventListener('change', () => {
         writeDisplaySettings({ callMode: input.value });
@@ -2415,9 +2515,9 @@ function initClock() {
     const timeEl = document.getElementById('clock-time');
     const dateEl = document.getElementById('clock-date');
     const tick = () => {
-        const locale = currentLang === 'ms' ? 'ms-MY' : 'en-GB';
+        const locale = timeLocale();
         const now = new Date();
-        timeEl.textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        timeEl.textContent = clockTime(now);
         dateEl.textContent = now.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
     };
     tick();
@@ -2475,8 +2575,8 @@ function initStaffName(room) {
     const error = document.getElementById('staff-error');
     const row = document.getElementById('menu-staff');
     const showName = () => {
-        document.getElementById('menu-staff-name').textContent =
-            [sharedLink.staff(), useRoom() && room.locked()].filter(Boolean).join(' \u00b7 ');
+        document.getElementById('menu-staff-name').textContent = sharedLink.staff();
+        document.getElementById('menu-staff-counter').textContent = (useRoom() && room.locked()) || '';
     };
 
     // The counter: from the room list in Settings, or typed when there is no list
@@ -2500,11 +2600,20 @@ function initStaffName(room) {
         counter = select;
     }
 
+    const clearProblem = () => {
+        error.textContent = '';
+        [input, counter].forEach(field => {
+            field.classList.remove('input-error');
+            field.removeAttribute('aria-invalid');
+        });
+    };
+    [input, counter].forEach(field => field.addEventListener('input', clearProblem));
+
     const ask = () => {
+        clearProblem();
         input.value = sharedLink.staff();
         const none = rooms.length > 0 && room.declined() ? NO_COUNTER : '';
         counter.value = room.locked() || none;
-        error.textContent = '';
         dialog.showModal();
         input.select();
     };
@@ -2519,9 +2628,16 @@ function initStaffName(room) {
         e.preventDefault();
         const name = input.value.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
         const online = sharedLink.state ? sharedLink.state.online : [];
-        if (!name || online.some(o => o.staff === name && o.pc !== sharedLink.pc)) {
-            error.textContent = name ? t('staffInUse') : '';
-            input.focus();
+        const problem = !/\p{L}/u.test(name) ? [input, name ? 'nameLetters' : 'staffNeedName']
+            : online.some(o => o.staff === name && o.pc !== sharedLink.pc) ? [input, 'staffInUse']
+            : useRoom() && rooms.length > 0 && !counter.value ? [counter, 'staffNeedCounter'] : null;
+        clearProblem();
+        if (problem) {
+            const [field, message] = problem;
+            field.classList.add('input-error');
+            field.setAttribute('aria-invalid', 'true');
+            error.textContent = t(message);
+            field.focus();
             return;
         }
         sharedLink.setStaff(name);
@@ -2538,12 +2654,12 @@ function initStaffName(room) {
 
 function initQueuePage() {
     // Data cleared from Settings in another tab: reload so nothing stale gets saved back
-    // Same when Settings adds or removes a field on this page
-    const fieldsInUse = () => JSON.stringify([showQueueNumber(), useName(), useRoom(), useRoom() && roomList()]);
+    // Same when Settings adds or removes a field on this page, or changes the announcement language
+    const fieldsInUse = () => JSON.stringify([showQueueNumber(), useName(), useRoom(), useRoom() && roomList(), announceLanguage()]);
     const fieldsAtLoad = fieldsInUse();
     window.addEventListener('storage', (e) => {
         if (e.key === 'clinicQueue' && e.newValue === null) window.location.reload();
-        if (e.key === 'clinicDisplaySettings' && fieldsInUse() !== fieldsAtLoad) window.location.reload();
+        if (['clinicDisplaySettings', 'clinicVoiceSettings'].includes(e.key) && fieldsInUse() !== fieldsAtLoad) window.location.reload();
     });
 
     document.getElementById('menu-settings').hidden = !IS_HOST;
@@ -2579,6 +2695,7 @@ function initQueuePage() {
     if (useRoom() && rooms.length > 0) {
         const select = document.createElement('select');
         select.id = 'counter-name';
+        select.setAttribute('aria-describedby', 'entry-error');
         select.add(new Option(t('chooseRoom'), ''));
         select.options[0].dataset.i18n = 'chooseRoom';
         rooms.forEach(room => select.add(new Option(room, room)));
@@ -2591,7 +2708,7 @@ function initQueuePage() {
 
     // The room stays as set (also after a reload) until staff change it
     const ROOM_KEY = 'clinicLastRoom';
-    try { counterInput.value = (localStorage.getItem(ROOM_KEY) || '').toLocaleUpperCase(); } catch (e) { /* ignore */ }
+    try { counterInput.value = roomInLanguage((localStorage.getItem(ROOM_KEY) || '').toLocaleUpperCase(), announceLanguage()); } catch (e) { /* ignore */ }
     if (counterInput.tagName === 'SELECT' && !counterInput.value) {
         // The last room is no longer listed. With one room there is nothing to choose.
         counterInput.value = rooms.length === 1 ? rooms[0] : '';
@@ -2609,8 +2726,7 @@ function initQueuePage() {
         numberInput.focus();
         numberInput.addEventListener('input', () => {
             numberInput.value = numberInput.value.replace(/\D/g, '').slice(0, 4);
-            numberInput.classList.remove('input-error');
-            numberInput.removeAttribute('aria-invalid');
+            queueManager.clearEntryError(numberInput);
         });
     }
 
@@ -2644,14 +2760,10 @@ function initQueuePage() {
             setLock(false);
             counterInput.focus();
         } else if (!counterInput.value.trim()) {
-            counterInput.classList.add('input-error');
-            counterInput.setAttribute('aria-invalid', 'true');
-            counterInput.focus();
-            queueManager.showNotification(t('needRoom'), 'error');
+            queueManager.showEntryError([counterInput], t('needRoom'));
         } else {
             setLock(true);
-            counterInput.classList.remove('input-error');
-            counterInput.removeAttribute('aria-invalid');
+            queueManager.clearEntryError(counterInput);
             firstInput.focus();
             queueManager.showNotification(
                 t(useName() ? 'roomLockedName' : 'roomLocked', { room: counterInput.value.trim() }), 'success');
@@ -2695,8 +2807,7 @@ function initQueuePage() {
                 input.value = upper;
                 input.setSelectionRange(pos, pos);
             }
-            input.classList.remove('input-error');
-            input.removeAttribute('aria-invalid');
+            queueManager.clearEntryError(input);
         });
     });
 

@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0e7490">
-    <title>Clinic Calling System</title>
+    <title>Clinic Calling System - Patient Queue and Voice Calls</title>
+    <meta name="description" content="Free queue calling for clinics and pharmacies. Call patients by number or name, in Malay or English, with a patient display for the waiting area.">
+    <link rel="canonical" href="https://spd3ictpro.github.io/clinic-announcer-system/">
     <script>
         /* Apply the saved theme before the first paint so there is no light flash */
         (function () {
@@ -20,7 +22,7 @@
     <link rel="icon" type="image/png" href="assets/icon.png">
     <link rel="apple-touch-icon" href="assets/icon-192.png">
 </head>
-<body data-page="queue">
+<body data-page="queue" data-title-key="appTitle">
     <header class="app-bar">
         <div class="app-bar-inner">
             <div class="brand">
@@ -31,11 +33,11 @@
             <div class="metrics" id="stats" role="group">
                 <div class="metric">
                     <span class="metric-value" id="total-called">0</span>
-                    <span class="metric-label" data-i18n="statCalled">Called Today</span>
+                    <span class="metric-label" data-i18n="statCalled">Called today</span>
                 </div>
                 <div class="metric">
                     <span class="metric-value" id="total-recalls">0</span>
-                    <span class="metric-label" data-i18n="statRecalls">Recalls Today</span>
+                    <span class="metric-label" data-i18n="statRecalls">Recalls today</span>
                 </div>
             </div>
 
@@ -56,6 +58,15 @@
                     <i class="fas fa-cog" aria-hidden="true"></i><span class="sr-only" data-i18n="settings">Settings</span>
                 </button>
                 <div class="menu-panel" id="menu-panel" hidden>
+                    <button type="button" class="menu-row menu-link" id="menu-staff" title="Change name or counter" data-i18n-title="staffChange" hidden>
+                        <span class="menu-label"><i class="fas fa-user" aria-hidden="true"></i><span class="menu-who"><span id="menu-staff-name"></span><small id="menu-staff-counter"></small></span></span>
+                        <i class="fas fa-pen menu-chev" aria-hidden="true"></i>
+                    </button>
+                    <a href="settings.html" class="menu-row menu-link" id="menu-settings">
+                        <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="settings">Settings</span></span>
+                        <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
+                    </a>
+                    <hr class="menu-line">
                     <button type="button" class="menu-row menu-switch" id="menu-dark" role="switch" aria-checked="false">
                         <span class="menu-label"><i class="fas fa-moon" aria-hidden="true"></i><span data-i18n="darkTheme">Dark theme</span></span>
                         <span class="switch" aria-hidden="true"></span>
@@ -67,14 +78,8 @@
                             <button type="button" data-lang="ms" aria-pressed="false">BM</button>
                         </span>
                     </div>
-                    <button type="button" class="menu-row menu-link" id="menu-staff" title="Change name or counter" data-i18n-title="staffChange" hidden>
-                        <span class="menu-label"><i class="fas fa-user" aria-hidden="true"></i><span id="menu-staff-name"></span></span>
-                        <i class="fas fa-pen menu-chev" aria-hidden="true"></i>
-                    </button>
-                    <a href="settings.html" class="menu-row menu-link" id="menu-settings">
-                        <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="settings">Settings</span></span>
-                        <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
-                    </a>
+                    <hr class="menu-line">
+                    <p class="menu-legal"><a href="privacy.html" data-i18n="privacy">Privacy policy</a> <a href="terms.html" data-i18n="terms">Terms of use</a></p>
                 </div>
             </div>
         </div>
@@ -91,38 +96,39 @@
         <!-- Add patient -->
         <section class="panel add-panel" id="add-patient-card" aria-labelledby="add-title">
             <div class="panel-head">
-                <h2 id="add-title" data-i18n="addPatient">Add Patient</h2>
+                <h2 id="add-title" data-i18n="addPatient">Add patient</h2>
             </div>
             <div class="add-form">
                 <div class="field field-number" hidden>
                     <label for="queue-number" data-i18n="queueNumber">Queue No. *</label>
                     <input type="text" id="queue-number" inputmode="numeric" maxlength="4" autocomplete="off"
-                           placeholder="0001" data-i18n-placeholder="queueNumberPh">
+                           placeholder="0001" data-i18n-placeholder="queueNumberPh" aria-describedby="entry-error">
                 </div>
                 <div class="field field-name">
-                    <label for="patient-name" data-i18n="patientName">Patient Name *</label>
+                    <label for="patient-name" data-i18n="patientName">Patient name *</label>
                     <input type="text" id="patient-name" maxlength="60" autocomplete="off"
-                           placeholder="Enter patient name" data-i18n-placeholder="patientNamePh" autofocus>
+                           placeholder="Enter patient name" data-i18n-placeholder="patientNamePh" aria-describedby="entry-error" autofocus>
                 </div>
                 <div class="field field-counter">
                     <label for="counter-name" data-i18n="counter">Room / Counter *</label>
                     <input type="text" id="counter-name" maxlength="30" autocomplete="off"
-                           placeholder="e.g. Room 1" data-i18n-placeholder="counterPh">
+                           placeholder="e.g. Room 1" data-i18n-placeholder="counterPh" aria-describedby="entry-error">
                     <button type="button" id="lock-room" class="lock-room" aria-pressed="false" aria-keyshortcuts="F9"
                             title="Lock room (F9): keep this room and skip it when typing" data-i18n-title="lockRoom">
                         <i class="fas fa-lock-open" aria-hidden="true"></i><span data-i18n="lock">Lock</span>
                     </button>
                 </div>
-                <button id="add-patient" class="btn btn-primary btn-icon" title="Add &amp; Call" data-i18n-title="addToQueue">
-                    <i class="fas fa-plus" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span><span class="sr-only" data-i18n="addToQueue">Add &amp; Call</span>
+                <button id="add-patient" class="btn btn-primary" title="Add &amp; Call" data-i18n-title="addToQueue">
+                    <i class="fas fa-plus" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span><span data-i18n="callButton">Call</span>
                 </button>
             </div>
+            <p class="form-error" id="entry-error" role="alert"></p>
         </section>
 
         <!-- Now serving -->
         <section class="panel serving" id="currently-calling" aria-labelledby="serving-title">
             <div class="panel-head">
-                <h2 id="serving-title" data-i18n="currentlyCalling">Currently Calling</h2>
+                <h2 id="serving-title" data-i18n="currentlyCalling">Currently calling</h2>
                 <span class="status" id="serving-status" data-i18n="statusIdle">Idle</span>
             </div>
 
@@ -143,7 +149,7 @@
             <section class="panel called" id="called-card" aria-labelledby="called-title">
                 <div class="panel-head">
                     <h2 id="called-title">
-                        <span data-i18n="calledToday">Called Today</span>
+                        <span data-i18n="calledToday">Called today</span>
                         <span id="called-count" class="count-badge">0</span>
                     </h2>
                 </div>
@@ -160,7 +166,7 @@
 
     <!-- Shared queue: who is using this PC -->
     <dialog class="staff-dialog" id="staff-dialog" aria-labelledby="staff-label">
-        <form>
+        <form novalidate>
             <label id="staff-label" for="staff-name" data-i18n="staffName">Your name</label>
             <input type="text" id="staff-name" maxlength="20" autocomplete="off" placeholder="e.g. Aina" data-i18n-placeholder="staffNamePh" aria-describedby="staff-hint">
             <p class="field-note" id="staff-hint" data-i18n="staffNameHint">Other staff see who called a patient. Patients do not see it.</p>

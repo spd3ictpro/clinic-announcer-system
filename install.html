@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0e7490">
     <title>Installer build for Windows - Clinic Calling System</title>
+    <meta name="description" content="Download the Clinic Calling System for Windows 10 and 11. Works without internet, on one PC or several PCs sharing one queue.">
+    <link rel="canonical" href="https://spd3ictpro.github.io/clinic-announcer-system/install.html">
     <script>
         (function () {
             try {
@@ -21,10 +23,10 @@
         .install-lead { margin: 0 0 1rem; color: var(--text-muted, inherit); }
         .install-steps { margin: .5rem 0 1rem 1.25rem; padding: 0; }
         .install-steps li { margin: .25rem 0; }
-        .install-meta { font-size: .875rem; opacity: .85; margin: .5rem 0 0; }
-        .install-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+        .install-meta { font-size: var(--fs-sm); color: var(--muted); margin: .5rem 0 0; }
+        .install-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
         .install-actions .btn { text-decoration: none; }
-        .hash { font-family: Consolas, "Courier New", monospace; font-size: .75rem; overflow-wrap: anywhere; }
+        .hash { font-family: Consolas, "Courier New", monospace; font-size: var(--fs-sm); overflow-wrap: anywhere; }
         .lang-switch { margin-left: auto; }
     </style>
 </head>
@@ -39,27 +41,27 @@
         </div>
     </header>
 
-    <main class="container container-narrow settings-stack">
+    <main class="container container-narrow settings-stack doc">
         <section class="panel">
             <p class="install-lead" data-i18n="lead">The installer build runs on your own Windows 10/11 PC, opens from a desktop shortcut and works without internet. It is one file, for one PC or several PCs sharing a queue.</p>
+            <div class="install-actions">
+                <a class="btn btn-primary" href="https://github.com/spd3ictpro/clinic-announcer-system/releases/latest/download/ClinicCallingSetup.exe"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="dl">Download for Windows</span></a>
+            </div>
             <p class="install-meta" data-i18n="smart">Windows may show “Windows protected your PC”, because the program is not signed by a company Windows knows. Choose “More info” → “Run anyway”. To be sure it is the original file, compare its SHA-256 below.</p>
         </section>
 
         <section class="panel">
-            <div class="panel-head"><h2><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="o1t">Install or update</span></h2></div>
+            <div class="panel-head"><h2><span data-i18n="o1t">Install or update</span></h2></div>
             <ol class="install-steps">
                 <li data-i18n="o1a">Download ClinicCallingSetup.exe on the clinic PC, or copy it there with a USB drive.</li>
                 <li data-i18n="o1b">Double-click it.</li>
                 <li data-i18n="o1c">Choose “One PC” or “Several PCs (shared queue)”.</li>
             </ol>
             <p class="install-meta" data-i18n="o1n">The clinic PC needs no internet. To update, do the same with the newest file: patient data and settings are kept.</p>
-            <div class="install-actions">
-                <a class="btn btn-primary" href="https://github.com/spd3ictpro/clinic-announcer-system/releases/latest/download/ClinicCallingSetup.exe"><i class="fas fa-download" aria-hidden="true"></i> <span data-i18n="dl">Download for Windows</span></a>
-            </div>
         </section>
 
         <section class="panel">
-            <div class="panel-head"><h2><i class="fas fa-users" aria-hidden="true"></i> <span data-i18n="sq">Several PCs (shared queue)</span></h2></div>
+            <div class="panel-head"><h2><span data-i18n="sq">Several PCs (shared queue)</span></h2></div>
             <p class="install-lead" data-i18n="sq0">On the host PC, choose “Several PCs (shared queue)”. Windows asks for permission once, so the other PCs can connect. Choose Yes.</p>
             <ul class="install-steps">
                 <li data-i18n="sq1">On the host PC, open “Clinic Patient Display” and drag it to the TV. It shows and speaks every call, and opens by itself when someone signs in to Windows. Settings can only be changed on this PC.</li>
@@ -85,12 +87,13 @@
             <p class="install-meta"><span data-i18n="verifyHow">Check with:</span> <code>Get-FileHash ClinicCallingSetup.exe</code></p>
         </section>
     </main>
+    <footer class="legal-links"><a href="privacy.html" data-i18n="privacy">Privacy policy</a> <a href="terms.html" data-i18n="terms">Terms of use</a></footer>
 
     <script>
     (function () {
         var T = {
             en: {
-                back: 'Back to queue', title: 'Installer build for Windows',
+                back: 'Back to queue', privacy: 'Privacy policy', terms: 'Terms of use', title: 'Installer build for Windows',
                 lead: 'The installer build runs on your own Windows 10/11 PC, opens from a desktop shortcut and works without internet. It is one file, for one PC or several PCs sharing a queue.',
                 smart: 'Windows may show “Windows protected your PC”, because the program is not signed by a company Windows knows. Choose “More info” → “Run anyway”. To be sure it is the original file, compare its SHA-256 below.',
                 o1t: 'Install or update', o1a: 'Download ClinicCallingSetup.exe on the clinic PC, or copy it there with a USB drive.', o1b: 'Double-click it.', o1c: 'Choose “One PC” or “Several PCs (shared queue)”.', o1n: 'The clinic PC needs no internet. To update, do the same with the newest file: patient data and settings are kept.', dl: 'Download for Windows',
@@ -101,7 +104,7 @@
                 verify: 'Verify the download (SHA-256)', verifyHow: 'Check with:', loading: 'Loading…', updated: 'Updated: ', unavailable: 'Hashes are not available.'
             },
             ms: {
-                back: 'Kembali ke giliran', title: 'Versi pemasang untuk Windows',
+                back: 'Kembali ke giliran', privacy: 'Dasar privasi', terms: 'Terma penggunaan', title: 'Versi pemasang untuk Windows',
                 lead: 'Versi pemasang berjalan pada PC Windows 10/11 anda sendiri, dibuka dari pintasan desktop dan berfungsi tanpa internet. Ia hanya satu fail, untuk satu PC atau beberapa PC yang berkongsi giliran.',
                 smart: 'Windows mungkin memaparkan “Windows protected your PC” kerana program ini tidak ditandatangani oleh syarikat yang dikenali Windows. Pilih “More info” → “Run anyway”. Untuk memastikan ia fail asal, bandingkan SHA-256 di bawah.',
                 o1t: 'Pasang atau kemas kini', o1a: 'Muat turun ClinicCallingSetup.exe pada PC klinik, atau salin ke situ dengan pemacu USB.', o1b: 'Klik dua kali fail itu.', o1c: 'Pilih “One PC” (satu PC) atau “Several PCs (shared queue)” (beberapa PC, giliran dikongsi).', o1n: 'PC klinik tidak perlu internet. Untuk kemas kini, buat perkara yang sama dengan fail terbaharu: data pesakit dan tetapan dikekalkan.', dl: 'Muat turun untuk Windows',
@@ -117,6 +120,7 @@
         var hashes = null;
         function apply() {
             document.documentElement.lang = lang;
+            document.title = T[lang].title + (lang === 'ms' ? ' - Sistem Panggilan Klinik' : ' - Clinic Calling System');
             document.querySelectorAll('[data-i18n]').forEach(function (el) {
                 var v = T[lang][el.getAttribute('data-i18n')];
                 if (v) el.textContent = v;

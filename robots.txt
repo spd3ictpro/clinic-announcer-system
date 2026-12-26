@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://spd3ictpro.github.io/clinic-announcer-system/sitemap.xml

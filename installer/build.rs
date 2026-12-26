@@ -5,7 +5,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 const PAGES: &[&str] = &[
-    "index.html", "settings.html", "display.html", "speaker.html", "style.css", "display.css",
+    "index.html", "settings.html", "display.html", "speaker.html", "privacy.html", "terms.html", "legal.js", "style.css", "display.css",
     "script.js", "display.js", "sw.js", "manifest.json",
 ];
 

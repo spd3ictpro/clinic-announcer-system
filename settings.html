@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0e7490">
     <title>Settings - Clinic Calling System</title>
+    <meta name="description" content="Choose how patients are called, the voice, rooms and counters, and reset patient data.">
+    <meta name="robots" content="noindex">
     <script>
         /* Apply the saved theme before the first paint so there is no light flash */
         (function () {
@@ -51,6 +53,13 @@
         </div>
 
         <section class="panel settings-tab" id="calling" role="tabpanel" aria-labelledby="tab-calling">
+            <div class="setting-row select-row">
+                <label for="announce-lang" data-i18n="announceLang">Announcement language</label>
+                <select id="announce-lang">
+                    <option value="ms" data-i18n="announceMs">Malay (Bahasa Melayu)</option>
+                    <option value="en" data-i18n="announceEn">English</option>
+                </select>
+            </div>
             <fieldset class="mode-group" id="call-mode" aria-describedby="mode-hint">
                 <legend data-i18n="callMode">How to call patients</legend>
                 <div class="mode-cards">
@@ -119,13 +128,6 @@
 
         <section class="panel settings-tab" id="voice" role="tabpanel" aria-labelledby="tab-voice" hidden>
             <div class="setting-row select-row">
-                <label for="announce-lang" data-i18n="announceLang">Announcement language</label>
-                <select id="announce-lang">
-                    <option value="ms" data-i18n="announceMs">Malay (Bahasa Melayu)</option>
-                    <option value="en" data-i18n="announceEn">English</option>
-                </select>
-            </div>
-            <div class="setting-row select-row">
                 <label for="voice-select" data-i18n="selectVoice">Voice</label>
                 <select id="voice-select">
                     <option value="" data-i18n="loadingVoices">Loading voices...</option>
@@ -134,23 +136,23 @@
             <p class="field-note" id="recorded-voice-note" role="status" hidden></p>
             <p class="voice-warning" id="voice-lang-note" role="status" hidden></p>
             <div class="setting-row range-row">
-                <label for="volume" data-i18n="volume">Voice Volume</label>
+                <label for="volume" data-i18n="volume">Voice volume</label>
                 <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
                 <output id="volume-value" for="volume">100%</output>
             </div>
             <div class="setting-row range-row">
-                <label for="chime-volume" data-i18n="chimeVolume">Chime Volume</label>
+                <label for="chime-volume" data-i18n="chimeVolume">Chime volume</label>
                 <input type="range" id="chime-volume" min="0" max="1" step="0.05" value="0.5">
                 <output id="chime-volume-value" for="chime-volume">50%</output>
             </div>
             <div class="setting-row range-row">
-                <label for="rate" data-i18n="speechRate">Speech Rate</label>
+                <label for="rate" data-i18n="speechRate">Speech rate</label>
                 <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
                 <output id="rate-value" for="rate">1.0&times;</output>
             </div>
             <div class="setting-row controls-row">
                 <button type="button" id="test-voice" class="btn btn-primary">
-                    <i class="fas fa-play" aria-hidden="true"></i> <span data-i18n="testVoice">Test Voice</span>
+                    <i class="fas fa-play" aria-hidden="true"></i> <span data-i18n="testVoice">Test voice</span>
                 </button>
                 <button type="button" id="stop-voice" class="btn btn-secondary">
                     <i class="fas fa-stop" aria-hidden="true"></i> <span data-i18n="stop">Stop</span>
@@ -218,6 +220,7 @@
             </div>
         </section>
     </main>
+    <footer class="legal-links"><a href="privacy.html" data-i18n="privacy">Privacy policy</a> <a href="terms.html" data-i18n="terms">Terms of use</a></footer>
 
     <!-- Local audio file (used by Test Voice) -->
     <audio id="chime-sound" preload="auto">

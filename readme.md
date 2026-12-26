@@ -4,18 +4,18 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 
 ## Features
 
-- **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Called Today.
-- **Voice announcements**: Spoken in Malay or English (Settings → Voice). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test Voice button.
-- **Recorded Malay voice (default)**: Yasmin, recorded as separate words in `assets/voice-yasmin`, works without internet. It says "kosong kosong kosong satu, sila ke bilik satu". It knows digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to it once when they are updated; a voice chosen after that is kept.
+- **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Called today.
+- **Voice announcements**: Spoken in Malay or English (Settings → Calling). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test voice button.
+- **Recorded voices (default)**: Yasmin for Malay (`assets/voice-yasmin`) and Emma for English (`assets/voice-emma`), recorded as separate words, work without internet. They say "kosong kosong kosong satu, sila ke bilik satu" or "zero zero zero one, please go to room one". They know digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to the Malay one once when they are updated; a voice chosen after that is kept. An English voice chosen before is also kept.
 - **Other Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
 - **Three ways to call**: Choose in Settings.
   - **Number only** (default): staff type a number (1–9999, shown as 0001, 1001), read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". No names are shown or announced.
   - **Name only**: the voice says the name. **Show queue number** can add a number on screen; it is not announced.
   - **Mix**: number and name are both shown, and the voice says the number, then the name.
 - **Queue numbers** can't be reused on the same day.
-- **Rooms (optional, off by default)**: Switch on **Use rooms or counters** to type and show a room. The voice then adds "sila ke…" / "please proceed to…". Add your rooms to the room list in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say.
+- **Rooms (optional, off by default)**: Switch on **Use rooms or counters** to type and show a room. The voice then adds "sila ke…" / "please go to…". Add your rooms to the room list in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say. Common rooms follow the announcement language: "Kaunter Makmal 2" becomes "Lab Counter 2" in English, and back. Other names stay as typed.
 - Computers already in use keep their way of calling when they are updated.
-- **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called Today** can be recalled with one tap.
+- **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Called today** can be recalled with one tap.
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Calling (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
 - **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
@@ -40,18 +40,18 @@ With a shared queue, only the **host PC** needs the installer. The other **staff
 
 [View on GitHub Pages](https://spd3ictpro.github.io/clinic-announcer-system/)
 
-The web app is static files only. The recorded Yasmin voice works there. The online Yasmin and Osman voices need the local helper (see below); for names, the web app uses the voices already available in the visitor's browser.
+The web app is static files only. The recorded voices work there. The online Yasmin and Osman voices need the local helper (see below); for names, the web app uses the voices already available in the visitor's browser.
 
 ## How to Use
 
 1. **Add & Call**: Enter the queue number, then press Add & Call. Name and room fields appear when they are switched on in Settings.
-2. **Recall Patient**: If the patient doesn't respond, press Recall Patient.
-3. **Patient Arrived / No response (CNA)**: Mark the outcome. The patient stays in Called Today.
-4. **Recall later**: Use the recall button next to anyone in Called Today.
+2. **Recall patient**: If the patient doesn't respond, press Recall patient.
+3. **Patient arrived / No response (CNA)**: Mark the outcome. The patient stays in Called today.
+4. **Recall later**: Use the recall button next to anyone in Called today.
 5. **Patient display**: See [Patient display](#patient-display) below.
 6. **Settings** (gear menu → Settings):
-   - **Calling**: how to call patients (number, name or mix), show queue number, rooms or counters, wait between calls.
-   - **Voice**: announcement language, voice, volumes, speech rate, Test Voice.
+   - **Calling**: announcement language, how to call patients (number, name or mix), show queue number, rooms or counters, wait between calls.
+   - **Voice**: voice, volumes, speech rate, Test voice.
    - **Staff PCs** (shared queue only): the address for the other PCs.
    - **System**: version or installer download, reset patient data.
 
@@ -84,7 +84,7 @@ The server starts when someone signs in to Windows on the host PC. Give that PC 
 
 **How it works**
 - Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
-- Each staff member has their own current patient. Recall, Arrived and No response only affect that patient. Called Today is shared and shows who called.
+- Each staff member has their own current patient. Recall, Arrived and No response only affect that patient. Called today is shared and shows who called.
 - For a counter per staff member, such as Kaunter Farmasi 1 and 2: switch on **Use rooms or counters** and add the counters to the room list in Settings. Each PC then asks for its counter once and remembers it. Recalling a patient sends them to the counter that recalls them.
 - A number can be called once a day across all PCs. A patient another staff member is still serving can't be recalled, unless that person has closed the page.
 - The display keeps the last announced number until the next one.
@@ -104,7 +104,7 @@ For clinic use, with or without internet. It is one file: [`ClinicCallingSetup.e
 3. Open **Clinic Calling System** from the Desktop or Start menu. It opens in its own Chrome window (Edge if Chrome is missing).
 
 - **Warning from Windows:** the program is not code-signed, so Windows may show "Windows protected your PC": choose **More info → Run anyway**. Its SHA-256 is in `deploy/hashes.json` and on the [install page](https://spd3ictpro.github.io/clinic-announcer-system/install.html).
-- **Voice:** numbers and common rooms use the recorded Yasmin voice. It can't say names; those use a voice installed in Windows, which has one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the installer build.
+- **Voice:** numbers and common rooms use the recorded voices (Yasmin for Malay, Emma for English). They can't say names; those use a voice installed in Windows, which has one Malay voice, *Rizwan* (male). If Settings says it is missing, add it under Windows Settings → Time & language → Language & region → Malay → Text-to-speech (internet needed once). The online Yasmin and Osman voices are not part of the installer build.
 - **Updating:** run the newest `ClinicCallingSetup.exe`. Data and settings are kept. Settings shows when a newer version is on GitHub (needs internet; nothing about the clinic is sent), but nothing is installed by itself. With several PCs, update the host PC only: open staff pages and the patient display reload themselves. Put the display back to full screen afterwards, and click it if it asks to turn on the sound.
 - **Removing:** Windows Settings → Apps → Installed apps → Clinic Calling System. It asks whether to keep the patient data.
 - **Files:** the app is in `%LOCALAPPDATA%\Programs\ClinicCalling`. With **One PC**, data is in `%LOCALAPPDATA%\ClinicCalling\profile`, a separate Chrome profile, so clearing normal browsing data does not delete it.
@@ -130,9 +130,9 @@ If you would rather use voices already on the PC, Settings has an installer guid
 
 - This is for a single PC. For the shared queue, see [above](#shared-queue-several-pcs).
 - Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. There is no database or account.
-- Data does not sync between computers or browsers, and Called Today is cleared automatically each new day.
+- Data does not sync between computers or browsers, and Called today is cleared automatically each new day.
 - Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** when needed.
-- The local helper doesn't store anything. The recorded voice sends nothing. When the online Yasmin or Osman voice is used, the spoken sentence (name or queue number, and room) is sent to Microsoft's online voice service to produce the audio.
+- The local helper doesn't store anything. The recorded voices send nothing. When the online Yasmin or Osman voice is used, the spoken sentence (name or queue number, and room) is sent to Microsoft's online voice service to produce the audio.
 
 ## Browser Support
 
@@ -148,6 +148,10 @@ This is a static web app that can be deployed on:
 - Any static web hosting
 
 For the Yasmin and Osman voices, run it locally with `start.bat`.
+
+## Privacy and terms
+
+See `privacy.html` and `terms.html` (English and Malay). Update them, and their date, when the app starts to save or send something new. New public pages also go in `sitemap.xml`.
 
 ## License
 

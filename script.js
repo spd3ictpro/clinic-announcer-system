@@ -172,7 +172,7 @@ const I18N = {
         roomNeedName: 'Type a room name first',
         addToQueue: 'Add & Call',
         noWaiting: 'No patients waiting',
-        calledToday: 'Called today',
+        calledToday: 'Previous calls',
         goTo: 'Go to',
         ticket: 'Ticket',
         announceLang: 'Announcement language',
@@ -388,7 +388,7 @@ const I18N = {
         roomNeedName: 'Taip nama bilik dahulu',
         addToQueue: 'Tambah & Panggil',
         noWaiting: 'Tiada pesakit menunggu',
-        calledToday: 'Telah dipanggil hari ini',
+        calledToday: 'Panggilan terdahulu',
         goTo: 'Ke',
         ticket: 'Tiket',
         announceLang: 'Bahasa pengumuman',
@@ -1035,7 +1035,7 @@ class QueueManager {
     }
 
     updateUI() {
-        // Called today (with a one-tap recall)
+        // Previous calls (with a one-tap recall)
         const calledListEl = document.getElementById('called-list');
         document.getElementById('called-count').textContent = this.calledList.length;
         if (this.calledList.length === 0) {

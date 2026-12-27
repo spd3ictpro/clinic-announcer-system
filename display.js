@@ -80,6 +80,7 @@ function readState() {
         offline: SHARED && !!state && !shared.connected,
         mode,
         showNumber: mode !== 'name' || !!display.showQueueNumber,
+        clinic: typeof display.clinicName === 'string' ? display.clinicName : '',
         showRoom: display.useRoom === true,
         current: (today && queue.currentlyCalling) || null,
         recent: today && Array.isArray(queue.calledList) ? queue.calledList.slice(0, RECENT_MAX) : []
@@ -125,8 +126,8 @@ function render() {
 
     const text = TEXT[s.lang];
     document.documentElement.lang = s.lang;
-    document.title = text.title;
-    $('pd-title').textContent = text.title;
+    document.title = s.clinic || text.title;
+    $('pd-title').textContent = s.clinic || text.title;
     $('pd-now-label').textContent = text.now;
     $('pd-recent-label').textContent = text.recent;
     $('pd-idle-text').textContent = s.mode === 'name' ? text.idleName : text.idleNumber;
@@ -145,6 +146,7 @@ function render() {
         $('pd-who').textContent = main;
         $('pd-sub').textContent = sub;
         $('pd-sub-box').hidden = !sub;
+        $('pd-sub-box').classList.toggle('is-long', [...sub].length > 20);
         const room = s.showRoom ? p.counter : '';
         $('pd-room').textContent = room;
         $('pd-room-box').hidden = !room;

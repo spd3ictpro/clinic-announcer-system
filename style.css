@@ -603,8 +603,10 @@ output {
 }
 
 .queue-number {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
     height: 40px;
     border-radius: var(--r-sm);
     background: var(--accent-tint);
@@ -749,16 +751,36 @@ output {
     padding: 8px 0 4px;
 }
 
-/* Hierarchy: ticket label (14) > name (hero, 56/40/32) > room (24) > call history (14) */
+/* The queue number and the room always have the same size: fitCall() in script.js
+   sets the largest that fits the card and the screen */
+.calling-display { --call-size: 3rem; }
+
+/* Centred and large, so staff see at a glance who is being called.
+   A number on its own is largest; longer names step down (see updateUI) */
 .calling-eyebrow {
+    align-self: center;
     margin-bottom: 6px;
+    text-align: center;
     font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--muted);
 }
 
+/* A little space in "# 0100" */
+.hash { margin-right: 0.18em; }
+
+/* Beside the number, without moving it off centre */
+.calling-eyebrow { position: relative; }
+.calling-eyebrow > span { position: absolute; right: calc(100% + 8px); white-space: nowrap; }
+@media (max-width: 560px) {   /* no space beside it: above */
+    .calling-eyebrow { flex-direction: column; }
+    .calling-eyebrow > span { position: static; }
+}
+
 .calling-eyebrow strong {
-    margin-left: 2px;
+    font-size: var(--call-size);
+    line-height: 1.1;
+    letter-spacing: 0;
     color: var(--accent-text);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -773,39 +795,43 @@ output {
 }
 
 .calling-name {
-    font-size: var(--fs-display);
+    font-size: clamp(2.5rem, min(7vw, 10vh), 5rem);
     font-weight: 700;
     line-height: 1.1;
+    text-align: center;
     letter-spacing: -0.02em;
     color: var(--strong);
     overflow-wrap: anywhere;
     text-wrap: balance;
 }
-.calling-name.name-md { font-size: min(var(--fs-display), var(--fs-xl)); }
+.calling-name.name-number { font-size: var(--call-size); line-height: 1.05; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.calling-name.name-md { font-size: var(--fs-display); }
 .calling-name.name-lg { font-size: min(var(--fs-display), var(--fs-2xl)); }
 .calling-name.name-xl { font-size: var(--fs-lg); line-height: 1.15; }
 
+/* Under a large queue number, the name is smaller */
+.calling-eyebrow + .calling-body .calling-name:not([class*="name-"]) { font-size: var(--fs-display); }
+
+/* Where to go: a tinted box, the text 75% of the number so the number is read first */
 .calling-room {
-    align-self: flex-start;
+    align-self: center;
     max-width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 8px 20px;
-    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
-    border-radius: var(--r);
-    background: linear-gradient(180deg, var(--surface), var(--accent-tint));
-    box-shadow: 0 1px 2px rgba(15, 40, 50, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    font-size: var(--fs-2xl);
+    padding: 4px 28px;
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    text-align: center;
+    font-size: calc(var(--call-size) * 0.75);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0.01em;
     color: var(--strong);
     overflow-wrap: anywhere;
+    text-wrap: balance;
 }
 
 .call-info {
     display: flex;
+    justify-content: center;
     align-items: baseline;
     gap: 6px;
     margin-top: 16px;
@@ -832,9 +858,10 @@ output {
 /* ============================================
    Notifications
    ============================================ */
+/* Bottom left: on a PC that side is empty, on the right it covered the recall button */
 #toast-container {
     position: fixed;
-    right: 24px;
+    left: 24px;
     bottom: 24px;
     z-index: 1000;
     max-width: min(380px, calc(100vw - 32px));
@@ -851,7 +878,7 @@ output {
     font-size: var(--fs-sm);
     font-weight: 500;
     box-shadow: var(--toast-shadow);
-    animation: slideIn 0.2s ease;
+    animation: slideIn 0.35s var(--glide);
 }
 
 .notification i {
@@ -1115,7 +1142,7 @@ select:hover {
 }
 
 .calling-eyebrow {
-    align-self: flex-start;
+    align-self: center;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1132,12 +1159,56 @@ select:hover {
     to   { opacity: 1; transform: none; }
 }
 
-.calling-display > :not(.empty-state) {
-    animation: riseIn 0.28s ease both;
+/* Small movements, only when something changed: see showChanges() in script.js */
+:root { --glide: cubic-bezier(0.22, 1, 0.36, 1); }   /* starts quickly, slows down softly */
+.calling-display.is-new > * { animation: riseIn 0.45s var(--glide) both; will-change: transform, opacity; }
+.calling-display.is-new > :nth-child(2) { animation-delay: 0.05s; }
+.calling-display.is-new > :nth-child(3) { animation-delay: 0.1s; }
+.calling-display.is-new > :nth-child(4) { animation-delay: 0.15s; }
+
+/* Recalled: the same number, so it only swells a little */
+.calling-display.is-again :is(.calling-eyebrow strong, .calling-name) { animation: swell 0.6s ease-in-out; will-change: transform; }
+.is-bumped { display: inline-block; animation: bump 0.5s ease-in-out; }
+
+@keyframes swell { 50% { transform: scale(1.06); } }
+@keyframes bump { 50% { transform: scale(1.15); } }
+
+/* A new row in Previous calls */
+.queue-item.is-new { animation: rowIn 0.45s var(--glide), rowTint 1.6s ease-out; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes rowTint { from { background: var(--accent-tint); } }
+
+/* The wait is over: one soft ring */
+.btn.is-ready { position: relative; }
+.btn.is-ready::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 45%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: ready 0.8s ease-out;
 }
-.calling-display > :nth-child(2) { animation-delay: 0.04s; }
-.calling-display > :nth-child(3) { animation-delay: 0.08s; }
-.calling-display > :nth-child(4) { animation-delay: 0.12s; }
+@keyframes ready { from { opacity: 1; } }
+
+/* Something is missing in this field */
+input[aria-invalid="true"], select[aria-invalid="true"] { animation: nudge 0.3s ease; }
+@keyframes nudge {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.menu-panel { transform-origin: top right; animation: panelIn 0.22s var(--glide); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.settings-tab { animation: riseIn 0.35s var(--glide); }
+
+.notification.is-leaving { opacity: 0; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; }
+
+/* Icons answer to the mouse */
+.recall-btn i, #menu-toggle i { transition: transform 0.3s ease; }
+.recall-btn:hover:not(:disabled) i { transform: rotate(90deg); }
+#menu-toggle:hover i, #menu-toggle[aria-expanded="true"] i { transform: rotate(60deg); }
 
 /* Called Today list */
 .queue-number {
@@ -1259,16 +1330,6 @@ select {
     color: var(--accent-text);
 }
 
-/* Room: a flat tinted block, icon as plain glyph */
-.calling-room {
-    padding: 10px 20px;
-    border: 0;
-    border-radius: var(--r-sm);
-    background: var(--accent-tint);
-    box-shadow: none;
-    gap: 14px;
-}
-
 /* Empty states: just the glyph */
 .empty-state i {
     width: auto;
@@ -1366,10 +1427,6 @@ body {
         background: var(--glass-field);
         -webkit-backdrop-filter: blur(8px);
         backdrop-filter: blur(8px);
-    }
-
-    .calling-room {
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
     }
 
     .queue-item {
@@ -1546,7 +1603,8 @@ body {
 
 /* Desktop (992px and up) */
 @media (min-width: 992px) {
-    /* Two equal columns with a divider line down the middle of the page */
+    /* Two equal halves with a line down the middle: what staff type on the left,
+       who is being called and Previous calls on the right */
     .workspace {
         position: relative;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1554,7 +1612,7 @@ body {
         min-height: calc(100vh - 72px);   /* page is at least a screen tall (72px = app bar) */
     }
 
-    /* The divider floats: inset from the app bar and the page bottom, with faded ends */
+    /* The line floats: inset from the app bar and the page bottom, with faded ends */
     .workspace::before {
         content: "";
         position: absolute;
@@ -1571,39 +1629,41 @@ body {
        sits at the very top, so it never moves when a patient is called. */
 
     .col-main {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
+        display: block;
     }
 
-    .add-panel { order: 1; }
+    /* A narrow card: one field per row */
+    .add-form.add-form {
+        display: flex;
+        flex-flow: column;
+        align-items: stretch;
+        gap: 16px;
+    }
 
-    .serving   { order: 2; }
+    .add-form.add-form > .field,
+    .add-form.add-form > #add-patient {
+        flex: none;
+    }
 
+    /* As tall as the screen. Previous calls takes what Currently calling leaves,
+       and its list scrolls inside it. */
     .col-side {
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 16px;
         min-width: 0;
+        height: calc(100vh - 72px - 48px);
+        min-height: min-content;
     }
 
-    .called { order: 0; }
-
-    /* Cards fit their content; the whole group sits in the vertical middle of the page */
-    .workspace {
-        align-content: center;
-        align-items: stretch;
-    }
-
-    /* The left column sets the height of the row (steady, so the Add field doesn't
-       move when a patient is called). Called Today is exactly as tall as the Add
-       card + Currently Calling card, and its list scrolls inside it. */
+    /* A steady height, so the list below doesn't move with every call */
     .serving {
-        min-height: 28rem;
+        flex: none;
+        min-height: 23rem;
     }
 
     .called {
-        flex: 1;
+        flex: 1 0 10rem;
         min-height: 0;
         display: flex;
         flex-direction: column;
@@ -1645,17 +1705,44 @@ body {
 @media (min-width: 992px) and (max-height: 820px) {
     /* Short desktop screens: tighten spacing so the whole station stays visible */
 
-    .col-main {
-        gap: 16px;
-    }
-
     .panel {
         padding: 20px;
     }
 
-    /* Same idea as the roomy screens: steady card heights, left column sets the row height */
     .serving {
-        min-height: 25rem;
+        min-height: 21rem;
+    }
+
+    /* Slim rows, so two previous calls show without scrolling */
+    .called {
+        flex-basis: 10.1rem;
+        padding: 12px 20px;
+    }
+
+    .called .panel-head {
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+        min-height: 28px;
+    }
+
+    .queue-item {
+        padding: 5px 4px;
+    }
+
+    .queue-item .icon-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .queue-info {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 10px;
+    }
+
+    .queue-meta {
+        margin-top: 0;
     }
 
     .add-panel .panel-head {
@@ -1688,16 +1775,15 @@ body {
 /* Very short desktop screens: a slimmer room box keeps everything in view */
 @media (min-width: 992px) and (max-height: 700px) {
     .serving {
-        min-height: 23rem;
-    }
-
-    .calling-room {
-        padding: 6px 16px 6px 6px;
-        font-size: 1.75rem;
+        min-height: 20rem;
     }
 
     .panel {
         padding: 16px 20px;
+    }
+
+    .called {
+        padding: 12px 20px;
     }
 
     .col-main {
@@ -1731,25 +1817,8 @@ body {
     }
 }
 
-/* Narrow desktop: the name and room stack, so the card is taller */
-@media (min-width: 992px) and (max-width: 1099px) {
-    .serving {
-        min-height: 28rem;
-    }
-}
-
-@media (min-width: 992px) and (max-width: 1099px) and (max-height: 700px) {
-    .serving {
-        min-height: 26.5rem;
-    }
-}
-
 /* Phone (up to 560px) */
 @media (max-width: 560px) {
-    .calling-room {
-        font-size: var(--fs-lg);
-    }
-
     .clock-date {
         display: none;
     }
@@ -1861,12 +1930,33 @@ kbd {
 .btn-primary kbd { background: rgba(0, 0, 0, 0.2); color: #fff; }
 @media (hover: hover) and (min-width: 1100px) { kbd { display: inline-block; } }
 #call-cooldown { width: 72px; flex: none; text-align: center; }
-/* Call cooldown: seconds left take the place of the button's icon */
-.cooldown-count { display: none; }
-.cooling:disabled { opacity: 1; box-shadow: none; color: var(--muted); }
-.btn-primary.cooling:disabled { background: var(--accent-tint); color: var(--accent-text); }
-.cooling > i { display: none; }
-.cooling > .cooldown-count { display: inline-block; min-width: 1em; text-align: center; font-variant-numeric: tabular-nums; }
+/* Wait between calls: the pale button fills from the left (times set in script.js).
+   Only transform and opacity move, so the graphics card can do it without a stutter. */
+.btn.cooling:disabled {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    opacity: 1;
+    box-shadow: none;
+    color: var(--strong);
+    background: var(--surface);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.btn.cooling:disabled::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    transform-origin: left;
+    will-change: transform;
+    animation: fillUp var(--wait-time, 8s) linear var(--wait-passed, 0s) both;
+}
+/* Just short of full: the voice may still be speaking */
+@keyframes fillUp {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(0.96); }
+}
 .recall-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .voice-warning[hidden] { display: none; }
 .yasmin-status.is-missing {
@@ -1918,6 +2008,9 @@ kbd {
     }
 
     .switch, .switch::after { transition: none; }
+
+    /* Not decoration: it shows how long is left */
+    .btn.cooling:disabled::before { animation: fillUp var(--wait-time, 8s) linear var(--wait-passed, 0s) both !important; }
 }
 
 /* ============================================
@@ -1936,7 +2029,7 @@ kbd {
 .shared-banner[hidden], .menu-row[hidden] { display: none; }
 .staff-tag { color: var(--muted); font-size: var(--fs-sm); }
 .staff-tag.is-serving { color: var(--accent-text); font-weight: 600; }
-.announce-state { margin-top: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.announce-state { margin-top: 6px; text-align: center; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
 .announce-state.is-waiting, .announce-state.is-playing { color: var(--accent-text); }
 .announce-state.is-missed { color: #b91c1c; }
 [data-theme="dark"] .announce-state.is-missed, [data-theme="dark"] .staff-error, [data-theme="dark"] .form-error, [data-theme="dark"] .room-status { color: #fca5a5; }
@@ -2070,6 +2163,7 @@ kbd {
 
 /* Voice */
 .select-row select { flex: 0 1 340px; min-width: 0; text-overflow: ellipsis; }
+#voice-select { flex-basis: 460px; }   /* the whole name of the voice */
 #recorded-voice-note { padding-bottom: 14px; }
 .range-row label { flex: 0 0 150px; }
 .range-row input { flex: 1; min-width: 0; }
@@ -2104,6 +2198,32 @@ kbd {
 .shared-addresses span { font-size: var(--fs-md); font-weight: 700; overflow-wrap: anywhere; user-select: all; color: var(--accent-text); }
 #staff > .field-note { padding-bottom: 14px; }
 
+#clinic-name { flex: 0 1 300px; min-width: 0; }
+
+/* Call the next number, and what is known of an earlier call */
+#call-next { width: 100%; margin-top: 10px; }
+#call-next[hidden] { display: none; }
+/* One row when it fits */
+.call-notes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin-top: 10px; }
+.call-notes .call-info { margin: 0; }
+.before-note { padding: 6px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn-text); font-size: var(--fs-sm); font-weight: 600; }
+
+/* Call log */
+#log-hint { padding: 14px 0 12px; }
+.log-filter { display: flex; gap: 8px; margin-bottom: 12px; }
+.log-filter[hidden], #log-clear-row[hidden], #log-status:empty { display: none; }
+.log-filter select { flex: 0 1 210px; min-width: 0; }
+.log-filter input { flex: 1 1 0; min-width: 0; }
+#log-status { padding-bottom: 16px; }
+.log-scroll { max-height: 60vh; overflow: auto; }
+.log-scroll:focus-visible { outline: 3px solid var(--accent-ring); }
+.log-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.log-table th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
+.log-table th, .log-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--border); text-align: left; overflow-wrap: anywhere; }
+.log-table th:first-child, .log-table td:first-child { white-space: nowrap; }
+.log-table .is-missed td { color: #b91c1c; font-weight: 600; }
+[data-theme="dark"] .log-table .is-missed td { color: #fca5a5; }
+
 /* Phone: the tabs become a strip on top */
 @media (max-width: 720px) {
     .settings-page { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
@@ -2112,7 +2232,8 @@ kbd {
     .settings-nav button i, .settings-nav .field-note { display: none; }
     .settings-tab { padding: 4px 16px; }
     .select-row { flex-direction: column; align-items: stretch; gap: 8px; }
-    .select-row select { flex: none; }
+    .select-row select, #voice-select, #clinic-name { flex: none; }
+    .setting-row:has(#clinic-name) { flex-direction: column; align-items: stretch; gap: 8px; }
     .mode-example { font-size: var(--fs-sm); line-height: 1.6; }
     .range-row { flex-wrap: wrap; gap: 0 12px; }
     .range-row label { flex: 1; }

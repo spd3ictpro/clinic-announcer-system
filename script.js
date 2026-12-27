@@ -158,7 +158,7 @@ const I18N = {
         yasminInstalled: 'The Yasmin voice is installed and ready to use.',
         yasminViaHelper: 'Yasmin and Osman are ready to use. Choose them under Voice.',
         yasminWindowsOnly: 'The Yasmin installer is for Windows computers only.',
-        addPatient: 'Add patient',
+        addPatient: 'Call patient',
         patientName: 'Patient name *',
         patientNamePh: 'Enter patient name',
         counter: 'Room / Counter *',
@@ -174,7 +174,7 @@ const I18N = {
         noWaiting: 'No patients waiting',
         calledToday: 'Previous calls',
         goTo: 'Go to',
-        ticket: 'Ticket',
+        ticket: 'Queue No.',
         announceLang: 'Announcement language',
         announceMs: 'Malay (Bahasa Melayu)',
         announceEn: 'English',
@@ -193,9 +193,9 @@ const I18N = {
         displaySettings: 'Display',
         dataSettings: 'Stored data',
         resetData: 'Reset patient data',
-        resetDataHint: 'Clears today\'s patients and counts on this PC. Settings are kept.',
+        resetDataHint: 'Clears today\'s patients and counts on this PC. Settings and the call log are kept.',
         resetDataButton: 'Reset',
-        resetConfirm: 'Reset all patient data stored in this browser? This cannot be undone.',
+        resetConfirm: 'Reset today\'s patient data in this browser? This cannot be undone.',
         resetDone: 'Patient data has been cleared.',
         callMode: 'How to call patients',
         modeName: 'Name only',
@@ -228,16 +228,16 @@ const I18N = {
         noCalled: 'No patients called yet',
         recallThis: 'Recall',
         arrivedTag: 'Arrived',
-        noResponse: 'No response (CNA)',
-        cnaTag: 'CNA',
+        noResponse: 'No response',
+        cnaTag: 'No response',
         cnaTitle: 'Called, no answer',
-        markedCna: '{name} marked CNA (no response after {n} calls)',
+        markedCna: '{name}: no response (called {n} times)',
         calledAt: 'Last called {time}',
         calledTimes: 'Called {n}×',
         callNext: 'Call next',
         clearAll: 'Clear all',
         currentlyCalling: 'Currently calling',
-        noneCalling: 'Add a patient to start calling',
+        noneCalling: 'Call a patient to begin',
         voiceSettings: 'Voice settings',
         selectVoice: 'Voice',
         loadingVoices: 'Loading voices...',
@@ -277,7 +277,9 @@ const I18N = {
         needRoom: 'Please enter the room or counter',
         needFields: 'Please fill in the highlighted fields',
         needNumber: 'Please enter a queue number (1–9999)',
-        numberTaken: 'Queue number {n} is already used today',
+        callNext: 'Call next: {n}',
+        fillNext: 'Next number: {n}',
+        calledBefore: 'Called before: {info}',
         nowCalling: 'Calling {name} (#{ticket})',
         noneWaitingToast: 'No patients in waiting list',
         noCurrent: 'No patient is currently being called',
@@ -330,7 +332,10 @@ const I18N = {
         noSpeaker: 'No speaker. Open the patient display on the host PC and turn on its sound.',
         hostOnly: 'Settings can only be changed on the host PC.',
         staffSettings: 'Open Settings instead',
-        numberTakenBy: 'Queue number {n} was already called by {staff}',
+        servedConfirm: '{n} is with {staff} now. Press Enter again to call anyway.',
+        clinicName: 'Clinic name',
+        clinicNameHint: 'Shown at the top of the patient display.',
+        clinicNamePh: 'e.g. Klinik Sejahtera',
         servedBy: 'With {staff}',
         servedByToast: '{staff} is still serving this patient',
         calledBy: 'By {staff}',
@@ -347,8 +352,31 @@ const I18N = {
         sharedAddress: 'Open this address in Chrome on the other staff PCs:',
         sharedNoAddress: 'This PC is not on a network, so other PCs cannot connect.',
         cooldownHintShared: 'From the start of one announcement to the next. 0 to 60.',
-        resetDataHintShared: 'Clears today\'s patients and counts for every staff PC. Settings are kept.',
-        resetConfirmShared: 'Clear all patient data for every staff PC?'
+        resetDataHintShared: 'Clears today\'s patients and counts for every staff PC. Settings and the call log are kept.',
+        resetConfirmShared: 'Clear all patient data for every staff PC?',
+        tabLog: 'Call log',
+        logHint: 'What happened in the last 90 days. Older entries are deleted automatically.',
+        logDay: 'Day',
+        logSearch: 'Find a number, name, room or staff',
+        logTime: 'Time',
+        logEvent: 'What happened',
+        logPatient: 'Patient',
+        logRoom: 'Room',
+        logStaff: 'Staff',
+        logEmpty: 'Nothing here yet. Calls will appear from now on.',
+        logNoMatch: 'No match on this day.',
+        logFailed: 'The call log could not be opened.',
+        logClear: 'Delete call log',
+        logClearHint: 'Deletes all 90 days, including any names.',
+        logClearButton: 'Delete',
+        logClearConfirm: 'Delete the whole call log? This cannot be undone.',
+        logCall: 'Called',
+        logRecall: 'Recalled',
+        logAnnounced: 'Announced',
+        logMissed: 'Not announced (display was off)',
+        logArrived: 'Arrived',
+        logCna: 'No response',
+        logReset: 'Patient data reset'
     },
     ms: {
         appTitle: 'Sistem Panggilan Klinik - Giliran Pesakit dan Panggilan Suara',
@@ -374,7 +402,7 @@ const I18N = {
         yasminInstalled: 'Suara Yasmin telah dipasang dan sedia digunakan.',
         yasminViaHelper: 'Yasmin dan Osman sedia digunakan. Pilih di bahagian Suara.',
         yasminWindowsOnly: 'Pemasang Yasmin hanya untuk komputer Windows.',
-        addPatient: 'Tambah pesakit',
+        addPatient: 'Panggil pesakit',
         patientName: 'Nama pesakit *',
         patientNamePh: 'Masukkan nama pesakit',
         counter: 'Bilik / Kaunter *',
@@ -389,8 +417,8 @@ const I18N = {
         addToQueue: 'Tambah & Panggil',
         noWaiting: 'Tiada pesakit menunggu',
         calledToday: 'Panggilan terdahulu',
-        goTo: 'Ke',
-        ticket: 'Tiket',
+        goTo: 'Sila ke',
+        ticket: 'No. Giliran',
         announceLang: 'Bahasa pengumuman',
         announceMs: 'Bahasa Melayu',
         announceEn: 'English',
@@ -409,9 +437,9 @@ const I18N = {
         displaySettings: 'Paparan',
         dataSettings: 'Data disimpan',
         resetData: 'Set semula data pesakit',
-        resetDataHint: 'Memadam pesakit dan kiraan hari ini pada PC ini. Tetapan dikekalkan.',
+        resetDataHint: 'Memadam pesakit dan kiraan hari ini pada PC ini. Tetapan dan log panggilan dikekalkan.',
         resetDataButton: 'Set semula',
-        resetConfirm: 'Set semula semua data pesakit yang disimpan dalam pelayar ini? Tindakan ini tidak boleh dibatalkan.',
+        resetConfirm: 'Set semula data pesakit hari ini dalam pelayar ini? Tindakan ini tidak boleh dibatalkan.',
         resetDone: 'Data pesakit telah dipadam.',
         callMode: 'Cara memanggil pesakit',
         modeName: 'Nama sahaja',
@@ -444,16 +472,16 @@ const I18N = {
         noCalled: 'Belum ada pesakit dipanggil',
         recallThis: 'Panggil semula',
         arrivedTag: 'Telah tiba',
-        noResponse: 'Tiada respons (CNA)',
-        cnaTag: 'CNA',
+        noResponse: 'Tiada respons',
+        cnaTag: 'Tiada respons',
         cnaTitle: 'Dipanggil, tiada jawapan',
-        markedCna: '{name} ditandakan CNA (tiada respons selepas {n} panggilan)',
+        markedCna: '{name}: tiada respons (dipanggil {n} kali)',
         calledAt: 'Dipanggil {time}',
         calledTimes: 'Dipanggil {n}×',
         callNext: 'Panggil seterusnya',
         clearAll: 'Kosongkan semua',
         currentlyCalling: 'Sedang dipanggil',
-        noneCalling: 'Tambah pesakit untuk mula memanggil',
+        noneCalling: 'Panggil pesakit untuk bermula',
         voiceSettings: 'Tetapan suara',
         selectVoice: 'Suara',
         loadingVoices: 'Memuatkan suara...',
@@ -493,7 +521,9 @@ const I18N = {
         needRoom: 'Sila masukkan bilik atau kaunter',
         needFields: 'Sila isi ruangan yang ditandakan',
         needNumber: 'Sila masukkan nombor giliran (1–9999)',
-        numberTaken: 'Nombor giliran {n} sudah digunakan hari ini',
+        callNext: 'Panggil seterusnya: {n}',
+        fillNext: 'Nombor seterusnya: {n}',
+        calledBefore: 'Pernah dipanggil: {info}',
         nowCalling: 'Memanggil {name} (#{ticket})',
         noneWaitingToast: 'Tiada pesakit dalam senarai menunggu',
         noCurrent: 'Tiada pesakit sedang dipanggil',
@@ -546,7 +576,10 @@ const I18N = {
         noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC utama dan hidupkan bunyinya.',
         hostOnly: 'Tetapan hanya boleh diubah pada PC utama.',
         staffSettings: 'Buka Tetapan sahaja',
-        numberTakenBy: 'Nombor giliran {n} sudah dipanggil oleh {staff}',
+        servedConfirm: '{n} sedang bersama {staff}. Tekan Enter sekali lagi untuk tetap memanggil.',
+        clinicName: 'Nama klinik',
+        clinicNameHint: 'Dipaparkan di bahagian atas paparan pesakit.',
+        clinicNamePh: 'cth. Klinik Sejahtera',
         servedBy: 'Bersama {staff}',
         servedByToast: '{staff} masih melayan pesakit ini',
         calledBy: 'Oleh {staff}',
@@ -563,8 +596,31 @@ const I18N = {
         sharedAddress: 'Buka alamat ini dalam Chrome pada PC kakitangan lain:',
         sharedNoAddress: 'PC ini tiada rangkaian, jadi PC lain tidak boleh bersambung.',
         cooldownHintShared: 'Dari permulaan satu pengumuman ke pengumuman seterusnya. 0 hingga 60.',
-        resetDataHintShared: 'Memadam pesakit dan kiraan hari ini untuk semua PC kakitangan. Tetapan dikekalkan.',
-        resetConfirmShared: 'Padam semua data pesakit untuk semua PC kakitangan?'
+        resetDataHintShared: 'Memadam pesakit dan kiraan hari ini untuk semua PC kakitangan. Tetapan dan log panggilan dikekalkan.',
+        resetConfirmShared: 'Padam semua data pesakit untuk semua PC kakitangan?',
+        tabLog: 'Log panggilan',
+        logHint: 'Apa yang berlaku dalam 90 hari lepas. Rekod lebih lama dipadam secara automatik.',
+        logDay: 'Hari',
+        logSearch: 'Cari nombor, nama, bilik atau kakitangan',
+        logTime: 'Masa',
+        logEvent: 'Apa yang berlaku',
+        logPatient: 'Pesakit',
+        logRoom: 'Bilik',
+        logStaff: 'Kakitangan',
+        logEmpty: 'Belum ada rekod. Panggilan akan direkodkan mulai sekarang.',
+        logNoMatch: 'Tiada padanan pada hari tersebut.',
+        logFailed: 'Log panggilan tidak dapat dibuka.',
+        logClear: 'Padam log panggilan',
+        logClearHint: 'Memadam semua 90 hari, termasuk nama jika ada.',
+        logClearButton: 'Padam',
+        logClearConfirm: 'Padam keseluruhan log panggilan? Tindakan ini tidak boleh dibatalkan.',
+        logCall: 'Dipanggil',
+        logRecall: 'Dipanggil semula',
+        logAnnounced: 'Diumumkan',
+        logMissed: 'Tidak diumumkan (paparan tidak aktif)',
+        logArrived: 'Telah tiba',
+        logCna: 'Tiada respons',
+        logReset: 'Data pesakit diset semula'
     }
 };
 
@@ -696,7 +752,92 @@ function checkBrowserCompatibility() {
 // ============================================
 // STATE MANAGEMENT
 // ============================================
-const CALLED_LIST_MAX = 50;
+// ============================================
+// CALL LOG: what happened in the last 90 days, to check afterwards.
+// On one PC it is in this browser (IndexedDB, as localStorage is too small);
+// with a shared queue the server on the host PC writes and keeps it.
+// ============================================
+const LOG_DAYS = 90; // same as LOG_DAYS in queue.rs
+
+const callLog = {
+    db: null,
+
+    open() {
+        this.db ||= new Promise((resolve, reject) => {
+            const request = indexedDB.open('clinicCallLog', 1);
+            request.onupgradeneeded = () => {
+                request.result.createObjectStore('events', { autoIncrement: true }).createIndex('day', 'day');
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        return this.db;
+    },
+
+    // Runs `work` on the entries; what its request found is the answer
+    async use(mode, work) {
+        const db = await this.open();
+        return new Promise((resolve, reject) => {
+            const change = db.transaction('events', mode);
+            const request = work(change.objectStore('events'));
+            change.oncomplete = () => resolve(request && request.result);
+            change.onerror = change.onabort = () => reject(change.error);
+        });
+    },
+
+    prune(events) {
+        const start = new Date();
+        start.setDate(start.getDate() - LOG_DAYS);
+        const old = events.index('day').openCursor(IDBKeyRange.upperBound(start.toLocaleDateString('en-CA'), true));
+        old.onsuccess = () => {
+            if (!old.result) return;
+            old.result.delete();
+            old.result.continue();
+        };
+    },
+
+    // A log that can't be written never stops a call
+    async add(event, patient = {}) {
+        if (SHARED) return;
+        const { ticket = null, name = '', counter = '' } = patient;
+        const entry = { day: todayKey(), at: Date.now(), event, ticket, name, counter, staff: '' };
+        try {
+            await this.use('readwrite', events => {
+                this.prune(events);
+                events.add(entry);
+            });
+        } catch (e) {
+            console.warn('Failed to write the call log:', e);
+        }
+    },
+
+    // The days that have entries, newest first, and the entries of `day` (or of the newest)
+    async read(day) {
+        if (SHARED) {
+            const res = await fetch(`api/log?${new URLSearchParams({ day })}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json();
+        }
+        const days = [];
+        await this.use('readwrite', events => {
+            this.prune(events);
+            const each = events.index('day').openKeyCursor(null, 'prevunique');
+            each.onsuccess = () => {
+                if (!each.result) return;
+                days.push(each.result.key);
+                each.result.continue();
+            };
+        });
+        const shown = days.includes(day) ? day : days[0] || '';
+        const entries = await this.use('readonly', events => events.index('day').getAll(shown));
+        return { days, day: shown, entries: entries.reverse() };
+    },
+
+    clear() {
+        return SHARED ? sharedLink.post('clear-log', {}) : this.use('readwrite', events => events.clear());
+    }
+};
+
 const STORAGE_VERSION = 2; // 2 = names stored as plain text (not HTML-escaped)
 
 class QueueManager {
@@ -777,12 +918,21 @@ class QueueManager {
         this.totalRecalls = 0;
         this.calledList = [];
 
-        // Keep tickets unique against patients who are still here from yesterday
-        const everyone = [];
-        if (this.currentlyCalling) everyone.push(this.currentlyCalling);
-        this.ticketCounter = everyone.reduce((max, p) => Math.max(max, p.ticket || 0), 0);
-
+        this.ticketCounter = 0;
         this.saveToStorage();
+    }
+
+    // Today's patient with this number, if it was called before
+    findTicket(ticket) {
+        return [this.currentlyCalling, ...this.calledList].find(p => p && p.ticket === ticket);
+    }
+
+    // The number after the last new one, without those already used
+    nextNumber() {
+        const used = new Set([this.currentlyCalling, ...this.calledList].map(p => p && p.ticket));
+        let next = this.ticketCounter + 1;
+        while (used.has(next)) next++;
+        return next;
     }
 
     // Marks the fields to correct and says why under the form, until they are corrected
@@ -805,13 +955,16 @@ class QueueManager {
     readEntry(name, counter, number) {
         const nameEl = document.getElementById('patient-name');
         const counterEl = document.getElementById('counter-name');
-        const cleanName = !useName() ? '' : name.trim().replace(/\s+/g, ' ').toLocaleUpperCase();
         const cleanCounter = !useRoom() ? '' : cleanRoom(counter);
 
         // With queue numbers switched on, staff type the number themselves
         const manualNumber = showQueueNumber();
         const numberEl = document.getElementById('queue-number');
         const ticket = manualNumber ? parseInt(String(number).replace(/\D/g, ''), 10) : NaN;
+
+        // A patient who was called before doesn't need the name again
+        const known = this.findTicket(ticket);
+        const cleanName = !useName() ? '' : name.trim().replace(/\s+/g, ' ').toLocaleUpperCase() || (known ? known.name : '');
 
         const missing = [];
         if (manualNumber && !(ticket >= 1 && ticket <= 9999)) missing.push(numberEl);
@@ -829,6 +982,7 @@ class QueueManager {
         return { ticket, name: cleanName, counter: cleanCounter };
     }
 
+    // A number that was called before is called again: the same patient, perhaps for another room
     addPatient(name, counter, number = '') {
         this.rolloverIfNewDay();
 
@@ -837,24 +991,19 @@ class QueueManager {
         const { ticket } = entry;
         const manualNumber = showQueueNumber();
 
-        if (manualNumber) {
-            const used = [this.currentlyCalling, ...this.calledList].some(p => p && p.ticket === ticket);
-            if (used) {
-                const numberEl = document.getElementById('queue-number');
-                this.showEntryError([numberEl], t('numberTaken', { n: formatTicket(ticket) }));
-                numberEl.select();
-                return false;
-            }
-        }
+        const known = manualNumber && this.findTicket(ticket);
+        if (known) return known === this.currentlyCalling ? this.recallPatient(entry) : this.recallFromList(known.id, entry);
 
         const patient = {
             id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            ticket: manualNumber ? ticket : ++this.ticketCounter,
+            ticket: manualNumber ? ticket : this.nextNumber(),
             name: entry.name,
             counter: entry.counter,
             addedTime: clockTime(),
             callCount: 0
         };
+
+        this.ticketCounter = patient.ticket;
 
         // A new patient is called straight away; whoever was being called
         // moves into today's called list.
@@ -871,7 +1020,6 @@ class QueueManager {
         this.currentlyCalling.arrived = !!arrived;
         this.currentlyCalling.noResponse = !!noResponse;
         this.calledList.unshift(this.currentlyCalling);
-        if (this.calledList.length > CALLED_LIST_MAX) this.calledList.length = CALLED_LIST_MAX;
         this.currentlyCalling = null;
     }
 
@@ -882,11 +1030,18 @@ class QueueManager {
         patient.lastCalledTime = clockTime();
         this.totalCalled++;
         this.saveToStorage();
+        callLog.add('call', patient);
         return patient;
     }
 
+    // What staff typed for a patient who is called again; an empty field stays as it was
+    updateEntry(patient, { name, counter }) {
+        patient.name = name || patient.name;
+        patient.counter = counter || patient.counter;
+    }
+
     // Call someone from the called list again
-    recallFromList(id) {
+    recallFromList(id, entry = {}) {
         this.rolloverIfNewDay();
 
         const index = this.calledList.findIndex(p => String(p.id) === String(id));
@@ -895,6 +1050,11 @@ class QueueManager {
         const [patient] = this.calledList.splice(index, 1);
         this.archiveCurrent(false);
 
+        patient.before = {
+            time: patient.lastCalledTime, counter: patient.counter,
+            status: patient.noResponse ? 'cna' : patient.arrived ? 'arrived' : ''
+        };
+        this.updateEntry(patient, entry);
         patient.arrived = false;
         patient.noResponse = false;
         patient.callCount = (patient.callCount || 1) + 1;
@@ -902,17 +1062,19 @@ class QueueManager {
         this.currentlyCalling = patient;
         this.totalRecalls++;
         this.saveToStorage();
+        callLog.add('recall', patient);
 
         this.showNotification(t('recalling', { name: patientLabel(patient), n: patient.callCount }), 'warning');
         return patient;
     }
 
-    recallPatient() {
+    recallPatient(entry = {}) {
         if (!this.currentlyCalling) {
             this.showNotification(t('noCurrent'), 'error');
             return null;
         }
 
+        this.updateEntry(this.currentlyCalling, entry);
         this.currentlyCalling.callCount = (this.currentlyCalling.callCount || 1) + 1;
         this.currentlyCalling.lastCalledTime = clockTime();
         this.totalRecalls++;
@@ -920,10 +1082,11 @@ class QueueManager {
         this.showNotification(
             t('recalling', { name: patientLabel(this.currentlyCalling), n: this.currentlyCalling.callCount }), 'warning');
         this.saveToStorage();
+        callLog.add('recall', this.currentlyCalling);
         return this.currentlyCalling;
     }
 
-    // Patient did not answer: keep them in today's list with a CNA label
+    // Patient did not answer: keep them in today's list, marked
     markNoResponse() {
         if (!this.currentlyCalling) {
             this.showNotification(t('noCurrent'), 'error');
@@ -933,6 +1096,7 @@ class QueueManager {
         const name = patientLabel(this.currentlyCalling);
         const calls = this.currentlyCalling.callCount || 1;
 
+        callLog.add('cna', this.currentlyCalling);
         this.archiveCurrent(false, true);
         this.saveToStorage();
 
@@ -949,6 +1113,7 @@ class QueueManager {
         const name = patientLabel(this.currentlyCalling);
         const calls = this.currentlyCalling.callCount || 1;
 
+        callLog.add('arrived', this.currentlyCalling);
         this.archiveCurrent(true);
         this.saveToStorage();
 
@@ -992,7 +1157,10 @@ class QueueManager {
         }
 
         container.append(notification);
-        setTimeout(() => notification.remove(), duration);
+        setTimeout(() => {
+            notification.classList.add('is-leaving');
+            setTimeout(() => notification.remove(), 180);
+        }, duration);
     }
 
     // After a button is used from the keyboard, go back to typing the next
@@ -1034,7 +1202,56 @@ class QueueManager {
         });
     }
 
+    // "10:05, KAUNTER 1, No response": the call before this one, or ''
+    beforeText({ before }) {
+        if (!before) return '';
+        const outcome = { cna: 'cnaTag', arrived: 'arrivedTag' }[before.status];
+        const info = [before.time, useRoom() && before.counter, before.staff, outcome && t(outcome)];
+        return t('calledBefore', { info: info.filter(Boolean).join(', ') });
+    }
+
+    // The queue number: 9% of the screen height (at most 80px). The room is 75% of it (style.css).
+    // Smaller when the room would not fit on one line or, on a PC, the buttons would be out of view.
+    fitCall() {
+        const display = document.getElementById('calling-display');
+        const texts = display.querySelectorAll('.calling-eyebrow strong, .name-number, .calling-room');
+        if (!texts.length) return;
+        const setSize = (px) => display.style.setProperty('--call-size', `${px}px`);
+        const MIN = window.innerWidth < 992 ? 28 : 44; // a longer room takes two lines
+        const MAX = Math.min(80, Math.max(56, window.innerHeight * 0.09));
+
+        setSize(100);
+        let size = MAX;
+        texts.forEach(el => {
+            el.style.cssText = 'white-space: nowrap; max-width: none; width: max-content';
+            const { paddingLeft, paddingRight } = getComputedStyle(el);
+            const padding = parseFloat(paddingLeft) + parseFloat(paddingRight);
+            size = Math.min(size, (display.clientWidth - padding - 2) / (el.offsetWidth - padding) * 100);
+            el.style.cssText = '';
+        });
+        size = Math.max(MIN, Math.floor(size));
+        setSize(size);
+
+        const card = document.getElementById('currently-calling');
+        // App bar, gaps and the smallest height of Previous calls
+        const others = 136 + (parseFloat(getComputedStyle(document.querySelector('.called')).flexBasis) || 160);
+        const tooTall = () => card.offsetHeight > window.innerHeight - others;
+        if (!window.matchMedia('(min-width: 992px)').matches || !tooTall()) return;
+        let low = Math.min(size, 48);
+        while (size - low > 1) {
+            const middle = Math.floor((low + size) / 2);
+            setSize(middle);
+            if (tooTall()) size = middle;
+            else low = middle;
+        }
+        setSize(low);
+    }
+
     updateUI() {
+        const next = this.nextNumber();
+        document.getElementById('call-next').hidden = !showQueueNumber() || !(next <= 9999);
+        document.getElementById('call-next-text').textContent = t(useName() ? 'fillNext' : 'callNext', { n: formatTicket(next) });
+
         // Previous calls (with a one-tap recall)
         const calledListEl = document.getElementById('called-list');
         document.getElementById('called-count').textContent = this.calledList.length;
@@ -1054,7 +1271,7 @@ class QueueManager {
                 const calls = patient.callCount || 1;
                 return `
                 <div class="queue-item${showNum ? '' : ' no-num'}" data-id="${escapeHtml(patient.id)}">
-                    ${showNum ? `<div class="queue-number">#${formatTicket(patient.ticket)}</div>` : ''}
+                    ${showNum ? `<div class="queue-number"><span class="hash">#</span>${formatTicket(patient.ticket)}</div>` : ''}
                     <div class="queue-info">
                         ${nameShown ? `<div class="patient-name">${name}</div>` : ''}
                         <div class="queue-meta">
@@ -1076,6 +1293,7 @@ class QueueManager {
 
         // Now serving
         const callingDisplay = document.getElementById('calling-display');
+        callingDisplay.classList.remove('is-new', 'is-again'); // a redraw alone doesn't move
         const callingCard = document.getElementById('currently-calling');
         callingCard.classList.toggle('active', !!this.currentlyCalling);
 
@@ -1086,27 +1304,30 @@ class QueueManager {
         if (this.currentlyCalling) {
             const p = this.currentlyCalling;
             const callCount = p.callCount || 1;
-            // Long names step down in size so they stay on two lines
+            // A number is largest; long names step down in size so they stay on two lines
             const label = patientLabel(p);
             const room = useRoom() ? p.counter : '';
             const nameLength = [...label].length;
-            const nameSize = nameLength > 48 ? ' name-xl' : nameLength > 28 ? ' name-lg' : nameLength > 14 ? ' name-md' : '';
+            const nameSize = nameLength > 48 ? ' name-xl' : nameLength > 28 ? ' name-lg' : nameLength > 14 ? ' name-md' : useName() && p.name ? '' : ' name-number';
             callingDisplay.innerHTML = `
-                ${showQueueNumber() && useName() && p.name ? `<div class="calling-eyebrow">${escapeHtml(t('ticket'))} <strong>#${formatTicket(p.ticket)}</strong></div>` : ''}
+                ${showQueueNumber() && useName() && p.name ? `<div class="calling-eyebrow"><span>${escapeHtml(t('ticket'))}</span> <strong><span class="hash">#</span>${formatTicket(p.ticket)}</strong></div>` : ''}
                 <div class="calling-body">
-                    <div class="calling-name${nameSize}" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+                    <div class="calling-name${nameSize}" title="${escapeHtml(label)}">${escapeHtml(label).replace(/^#(?=\d+$)/, '<span class="hash">#</span>')}</div>
                     ${room ? `<div class="calling-room">
-                        <span><span class="sr-only">${escapeHtml(t('goTo'))} </span>${escapeHtml(room)}</span>
+                        <span class="sr-only">${escapeHtml(t('goTo'))} </span><span>${escapeHtml(room)}</span>
                     </div>` : ''}
                 </div>
-                <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
+                <div class="call-notes">
+                    <div class="call-info"><i class="far fa-clock" aria-hidden="true"></i>${escapeHtml(callCount > 1 ? t('calledMany', { n: callCount }) : t('calledOnce'))} &middot; ${escapeHtml(t('lastCalled', { time: p.lastCalledTime || t('justNow') }))}</div>
+                    ${p.before ? `<div class="before-note">${escapeHtml(this.beforeText(p))}</div>` : ''}
+                </div>
                 ${SHARED ? `<div class="announce-state is-${escapeHtml(p.announce)}">${escapeHtml(this.announceText(p))}</div>` : ''}
                 <div class="calling-controls">
                     <button id="patient-arrived" class="btn btn-primary btn-arrived" aria-keyshortcuts="F4">
                         <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))} <kbd aria-hidden="true">F4</kbd>
                     </button>
                     <button id="recall-patient" class="btn btn-secondary"${p.busy ? ' data-blocked' : ''} aria-keyshortcuts="F2">
-                        <i class="fas fa-redo" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
+                        <i class="fas fa-redo" aria-hidden="true"></i> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
                     </button>
                     <button id="no-response" class="btn btn-secondary" aria-keyshortcuts="F8">
                         <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))} <kbd aria-hidden="true">F8</kbd>
@@ -1122,11 +1343,51 @@ class QueueManager {
             `;
         }
 
+        this.fitCall();
+
         // Statistics
         document.getElementById('total-called').textContent = this.totalCalled;
         document.getElementById('total-recalls').textContent = this.totalRecalls;
 
         callCooldown.render();
+
+        // Several redraws in a row: one animation, for what changed in all of them
+        if (window.requestAnimationFrame && !this.motionFrame) {
+            this.motionFrame = requestAnimationFrame(() => {
+                this.motionFrame = 0;
+                this.showChanges();
+            });
+        }
+    }
+
+    // Small movements for what is new since the last time. Nothing moves when the
+    // page opens or when it is redrawn without a change.
+    showChanges() {
+        const p = this.currentlyCalling;
+        const now = {
+            call: p ? p.id : null, times: p ? p.callCount || 1 : 0,
+            rows: new Set(this.calledList.map(c => String(c.id))),
+            called: this.totalCalled, recalls: this.totalRecalls
+        };
+        const before = this.shown;
+        this.shown = now;
+        if (!before) return;
+
+        const play = (el, name) => {
+            el.classList.remove('is-new', 'is-again', 'is-bumped');
+            void el.offsetWidth; // start again from the beginning
+            el.classList.add(name);
+        };
+        const display = document.getElementById('calling-display');
+        if (now.call !== before.call) play(display, 'is-new');
+        else if (now.times > before.times) play(display, 'is-again');
+
+        document.querySelectorAll('#called-list .queue-item').forEach(row => {
+            if (!before.rows.has(row.dataset.id)) play(row, 'is-new');
+        });
+        if (now.rows.size > before.rows.size) play(document.getElementById('called-count'), 'is-bumped');
+        if (now.called > before.called) play(document.getElementById('total-called'), 'is-bumped');
+        if (now.recalls > before.recalls) play(document.getElementById('total-recalls'), 'is-bumped');
     }
 }
 
@@ -1136,6 +1397,7 @@ class SharedQueueManager extends QueueManager {
     loadFromStorage() { }
     saveToStorage() { }
     rolloverIfNewDay() { }
+    nextNumber() { return this.next; }
 
     // Copy the server's state into what updateUI() draws
     show(state, connected) {
@@ -1151,11 +1413,13 @@ class SharedQueueManager extends QueueManager {
                 arrived: c.status === 'arrived',
                 noResponse: c.status === 'cna',
                 mine, busy, serving,
+                before: c.before && { ...c.before, time: clockTime(new Date(c.before.at)) },
                 ahead: state.waiting.indexOf(c.id)
             };
         });
         this.currentlyCalling = calls.find(c => c.mine && c.status === 'current') || null;
         this.calledList = calls.filter(c => c !== this.currentlyCalling);
+        this.next = state ? state.nextNumber : NaN;
         this.totalCalled = state ? state.totals.called : 0;
         this.totalRecalls = state ? state.totals.recalls : 0;
 
@@ -1182,18 +1446,18 @@ class SharedQueueManager extends QueueManager {
             await sharedLink.post(action, { staff: sharedLink.staff(), ...body });
             return true;
         } catch (e) {
-            const { error, staff, number } = e.info;
+            const { error, staff, counter, number } = e.info;
             const messages = {
-                offline: 'notConnected', no_speaker: 'noSpeaker', number_taken: 'numberTakenBy',
+                offline: 'notConnected', no_speaker: 'noSpeaker',
                 served_by: 'servedByToast', still_announcing: 'stillAnnouncing', not_yours: 'notYours'
             };
-            const message = t(messages[error] || 'requestFailed', { staff, n: number ? formatTicket(number) : '' });
-            if (error === 'number_taken') {
-                const numberEl = document.getElementById('queue-number');
-                this.showEntryError([numberEl], message);
-                numberEl.select();
+            if (error === 'served_by' && action === 'call') {
+                this.confirmTicket = number; // calling the same number again takes the patient over
+                const who = useRoom() && counter ? `${staff} (${counter})` : staff;
+                this.showEntryError([document.getElementById('queue-number')],
+                    t('servedConfirm', { n: formatTicket(number), staff: who }));
             } else {
-                this.showNotification(message, 'error', null, 5000);
+                this.showNotification(t(messages[error] || 'requestFailed', { staff }), 'error', null, 5000);
             }
             return false;
         } finally {
@@ -1201,15 +1465,24 @@ class SharedQueueManager extends QueueManager {
         }
     }
 
-    async addPatient(name, counter, number = '') {
+    // `next`: the number is the one offered as next. If another PC took it, the server gives the one after.
+    async addPatient(name, counter, number = '', next = false) {
+        if (this.sending) return null;
         const entry = this.readEntry(name, counter, number);
         if (!entry) return null;
+        const force = this.confirmTicket === entry.ticket;
+        this.confirmTicket = null;
         const called = await this.send('call', {
-            name: entry.name, counter: entry.counter, number: showQueueNumber() ? entry.ticket : null
+            name: entry.name, counter: entry.counter, number: showQueueNumber() ? entry.ticket : null, next, force
         });
         if (!called) return null;
-        this.showNotification(t('nowCallingPlain', { name: this.currentlyCalling ? patientLabel(this.currentlyCalling) : '' }), 'success');
-        return this.currentlyCalling || entry;
+        const patient = this.currentlyCalling;
+        if (patient && patient.callCount > 1) {
+            this.showNotification(t('recalling', { name: patientLabel(patient), n: patient.callCount }), 'warning');
+        } else {
+            this.showNotification(t('nowCallingPlain', { name: patient ? patientLabel(patient) : '' }), 'success');
+        }
+        return patient || entry;
     }
 
     async recall(patient) {
@@ -1313,6 +1586,7 @@ const COOLDOWN_DEFAULT = 8; // seconds; changed in Settings
 const COOLDOWN_MAX = 60;
 const VOICE_WAIT_MAX = 30000; // ms; some voices never report that they finished
 const callCooldown = {
+    from: 0,
     until: 0,
     voiceUntil: 0,
     timer: null,
@@ -1332,27 +1606,34 @@ const callCooldown = {
 
     start() {
         // Even when it is off, a quick double-click must not call twice
-        this.until = performance.now() + Math.max(cooldownSeconds() * 1000, 700);
+        this.from = performance.now();
+        this.until = this.from + Math.max(cooldownSeconds() * 1000, 700);
         this.voiceUntil = cooldownSeconds() ? performance.now() + VOICE_WAIT_MAX : 0;
+        document.querySelectorAll('.cooling').forEach(btn => {
+            btn.classList.remove('cooling');
+            void btn.offsetWidth; // fill from the start again
+        });
         clearInterval(this.timer);
-        this.timer = setInterval(() => this.render(), 200);
+        this.timer = setInterval(() => this.render(), 100);
         this.render();
     },
 
-    // Buttons that call are off and count down. updateUI() redraws some of
-    // them, so it runs this again.
+    // Buttons that call are off and fill up (an animation in style.css). updateUI()
+    // redraws some of them, so it runs this again: a new button joins in part-way.
     render() {
-        const left = this.secondsLeft();
         const active = this.active();
         if (!active) clearInterval(this.timer);
-        document.querySelectorAll('#add-patient, #recall-patient, .recall-btn').forEach(btn => {
+        document.querySelectorAll('#add-patient, #call-next, #recall-patient, .recall-btn').forEach(btn => {
             btn.disabled = active || 'blocked' in btn.dataset;
         });
         document.querySelectorAll('#add-patient, #recall-patient').forEach(btn => {
+            const cooling = btn.classList.contains('cooling');
+            if (active && !cooling) {
+                btn.classList.remove('is-ready');
+                btn.style.setProperty('--wait-time', `${Math.round(this.until - this.from)}ms`);
+                btn.style.setProperty('--wait-passed', `${Math.round(this.from - performance.now())}ms`);
+            } else if (!active && cooling) btn.classList.add('is-ready');
             btn.classList.toggle('cooling', active);
-            const count = btn.querySelector('.cooldown-count');
-            const text = left ? String(left) : active ? '\u2026' : '';
-            if (count.textContent !== text) count.textContent = text;
         });
     }
 };
@@ -2344,6 +2625,7 @@ function initSettingsTabs() {
             other.tabIndex = on ? 0 : -1;
             document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
         });
+        if (tab.id === 'tab-log') refreshCallLog();
     };
     const fromAddress = () => select(shown.find(tab => `#${tab.getAttribute('aria-controls')}` === location.hash) || shown[0]);
     const open = (tab) => {
@@ -2366,11 +2648,76 @@ function initSettingsTabs() {
     fromAddress();
 }
 
+// Settings > Call log
+const logView = { days: [], day: '', entries: [] };
+
+async function refreshCallLog() {
+    let problem = '';
+    try {
+        Object.assign(logView, await callLog.read(document.getElementById('log-day').value));
+    } catch (e) {
+        console.warn('Failed to read the call log:', e);
+        Object.assign(logView, { days: [], day: '', entries: [] });
+        problem = 'logFailed';
+    }
+    const daySelect = document.getElementById('log-day');
+    daySelect.replaceChildren(...logView.days.map(day => new Option(
+        new Date(`${day}T00:00`).toLocaleDateString(timeLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), day)));
+    daySelect.value = logView.day;
+    renderCallLog(problem);
+}
+
+function renderCallLog(problem = '') {
+    const words = document.getElementById('log-search').value.toLocaleUpperCase().split(/\s+/).filter(Boolean);
+    const rows = logView.entries.map(entry => ({ ...entry, number: entry.ticket ? formatTicket(entry.ticket) : '' }))
+        .filter(({ number, name, counter, staff }) => {
+            const text = `${number} ${name} ${counter} ${staff}`.toLocaleUpperCase();
+            return words.every(word => text.includes(word));
+        });
+    const withStaff = logView.entries.some(entry => entry.staff);
+    const withRoom = logView.entries.some(entry => entry.counter);
+    document.querySelector('#log-table .log-staff').hidden = !withStaff;
+    document.querySelector('#log-table .log-room').hidden = !withRoom;
+    document.querySelector('#log-table tbody').innerHTML = rows.map(({ at, event, number, name, counter, staff }) => `
+        <tr${event === 'missed' ? ' class="is-missed"' : ''}>
+            <td>${escapeHtml(new Date(at).toLocaleTimeString('en-GB'))}</td>
+            <td>${escapeHtml(t(`log${event[0].toUpperCase()}${event.slice(1)}`))}</td>
+            <td>${escapeHtml([number, name].filter(Boolean).join(' '))}</td>
+            ${withRoom ? `<td>${escapeHtml(counter)}</td>` : ''}
+            ${withStaff ? `<td>${escapeHtml(staff)}</td>` : ''}
+        </tr>`).join('');
+    document.getElementById('log-table').hidden = !rows.length;
+    document.getElementById('log-status').textContent = problem ? t(problem)
+        : rows.length ? '' : t(logView.entries.length ? 'logNoMatch' : 'logEmpty');
+    document.getElementById('log-filter').hidden = document.getElementById('log-clear-row').hidden = !logView.entries.length;
+}
+
+function initCallLog() {
+    document.getElementById('log-day').addEventListener('change', refreshCallLog);
+    document.getElementById('log-search').addEventListener('input', () => renderCallLog());
+    document.getElementById('clear-log').addEventListener('click', async () => {
+        if (!window.confirm(t('logClearConfirm'))) return;
+        try {
+            await callLog.clear();
+        } catch (e) {
+            document.getElementById('log-status').textContent = t(SHARED ? 'notConnected' : 'logFailed');
+            return;
+        }
+        document.getElementById('log-search').value = '';
+        refreshCallLog();
+    });
+    // Back from the queue page or another program: show what was added
+    window.addEventListener('focus', () => {
+        if (!document.getElementById('log').hidden) refreshCallLog();
+    });
+}
+
 function initSettingsPage() {
     if (!IS_HOST) {
         document.querySelectorAll('.settings-page > *').forEach(part => { part.hidden = part.id !== 'host-only'; });
         return;
     }
+    initCallLog();
     initSettingsTabs();
     checkForUpdate();
     if (SHARED) initSharedSettings();
@@ -2390,6 +2737,7 @@ function initSettingsPage() {
                 return;
             }
             try { localStorage.removeItem('clinicQueue'); } catch (e) { /* ignore */ }
+            callLog.add('reset');
             document.getElementById('reset-status').textContent = t('resetDone');
         });
     }
@@ -2499,6 +2847,10 @@ function initSettingsPage() {
         writeDisplaySettings({ useRoom: !useRoom() });
         sync();
     });
+
+    const clinicInput = document.getElementById('clinic-name');
+    clinicInput.value = readDisplaySettings().clinicName || '';
+    clinicInput.addEventListener('input', () => writeDisplaySettings({ clinicName: clinicInput.value.trim() }));
 
     // Saved while typing; an empty field goes back to the saved value on leaving
     const cooldownInput = document.getElementById('call-cooldown');
@@ -2689,6 +3041,8 @@ function initQueuePage() {
     });
     queueManager.bindEvents();
     queueManager.updateUI();
+    window.addEventListener('resize', () => queueManager.fitCall());
+    if (document.fonts) document.fonts.ready.then(() => queueManager.fitCall());
 
     // With a room list in Settings, staff choose the room instead of typing it
     const rooms = roomList();
@@ -2726,7 +3080,28 @@ function initQueuePage() {
         numberInput.focus();
         numberInput.addEventListener('input', () => {
             numberInput.value = numberInput.value.replace(/\D/g, '').slice(0, 4);
+            delete numberInput.dataset.next;
+            queueManager.confirmTicket = null;
             queueManager.clearEntryError(numberInput);
+            // A patient who was called before: fill in the name, unless staff typed one
+            if (!useName() || (nameInput.value && !nameInput.dataset.filled)) return;
+            const known = queueManager.findTicket(+numberInput.value);
+            nameInput.value = known ? known.name : '';
+            nameInput.dataset.filled = nameInput.value;
+            if (known) queueManager.clearEntryError(nameInput);
+        });
+        document.getElementById('call-next').addEventListener('click', () => {
+            queueManager.rolloverIfNewDay();
+            queueManager.confirmTicket = null;
+            numberInput.value = formatTicket(queueManager.nextNumber());
+            numberInput.dataset.next = numberInput.value;
+            queueManager.clearEntryError(numberInput);
+            if (useName()) {
+                if (nameInput.dataset.filled) nameInput.value = nameInput.dataset.filled = '';
+                nameInput.focus();
+            } else {
+                document.getElementById('add-patient').click();
+            }
         });
     }
 
@@ -2808,11 +3183,13 @@ function initQueuePage() {
                 input.setSelectionRange(pos, pos);
             }
             queueManager.clearEntryError(input);
+            if (input === nameInput) nameInput.dataset.filled = '';
         });
     });
 
     document.getElementById('add-patient').addEventListener('click', async () => {
-        const added = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value);
+        const added = queueManager.addPatient(nameInput.value, counterInput.value, numberInput.value,
+            !!numberInput.value && numberInput.dataset.next === numberInput.value);
         const patient = SHARED ? await added : added;
         if (patient) {
             // Shared: the patient display speaks, and calls wait their turn there
@@ -2821,8 +3198,9 @@ function initQueuePage() {
                 callCooldown.start();
             }
             // Room is kept for the next patient; name (and number) start empty again
-            nameInput.value = '';
+            nameInput.value = nameInput.dataset.filled = '';
             numberInput.value = '';
+            delete numberInput.dataset.next;
             firstInput.focus();
             queueManager.updateUI();
         }
@@ -2836,7 +3214,8 @@ function initQueuePage() {
     };
     fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
         if (e.key !== 'Enter') return;
-        const next = fields.slice(i + 1).find(field => !field.disabled);
+        // "Press Enter again": the other fields are already filled in
+        const next = !queueManager.confirmTicket && fields.slice(i + 1).find(field => !field.disabled);
         if (next) next.focus();
         // What was typed stays, ready for Enter again
         else if (callCooldown.active()) showWait();
@@ -2844,12 +3223,12 @@ function initQueuePage() {
     }));
 
     // Shortcuts for the patient being called, and the room lock
-    const SHORTCUTS = { F2: 'recall-patient', F4: 'patient-arrived', F8: 'no-response', F9: 'lock-room' };
+    const SHORTCUTS = { F2: 'recall-patient', F4: 'patient-arrived', F6: 'call-next', F8: 'no-response', F9: 'lock-room' };
     document.addEventListener('keydown', (e) => {
         if (!Object.hasOwn(SHORTCUTS, e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         e.preventDefault();
         const button = document.getElementById(SHORTCUTS[e.key]);
-        if (e.repeat || !button || (e.key === 'F9' && !useRoom())) return;
+        if (e.repeat || !button || button.hidden || (e.key === 'F9' && !useRoom())) return;
         if (button.disabled) showWait();
         else button.click();
     });

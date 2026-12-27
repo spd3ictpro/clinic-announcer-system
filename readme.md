@@ -4,7 +4,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 
 ## Features
 
-- **Add & Call**: Enter the queue number (or name, and room if used) and press Add & Call. The patient is announced immediately and the previous patient moves to Previous calls.
+- **Call**: Enter the queue number (or name, and room if used) and press Call. The patient is announced immediately and the previous patient moves to Previous calls.
 - **Voice announcements**: Spoken in Malay or English (Settings → Calling). The sentence, the voice list and the digits all follow that language. Adjustable voice volume, chime volume and speech rate, with a Test voice button.
 - **Recorded voices (default)**: Yasmin for Malay (`assets/voice-yasmin`) and Emma for English (`assets/voice-emma`), recorded as separate words, work without internet. They say "kosong kosong kosong satu, sila ke bilik satu" or "zero zero zero one, please go to room one". They know digits, bilik, kaunter, farmasi, makmal, pembayaran, pendaftaran, stesen and tingkat (and their English names, such as Room 1). A call with a patient name or any other room is spoken entirely by another voice. Computers already in use switch to the Malay one once when they are updated; a voice chosen after that is kept. An English voice chosen before is also kept.
 - **Other Malay voices**: Microsoft Yasmin (female) and Osman (male) through the local helper, plus any voice installed on the computer.
@@ -12,16 +12,19 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
   - **Number only** (default): staff type a number (1–9999, shown as 0001, 1001), read digit by digit, for example "kosong kosong kosong satu" or "zero zero zero one". No names are shown or announced.
   - **Name only**: the voice says the name. **Show queue number** can add a number on screen; it is not announced.
   - **Mix**: number and name are both shown, and the voice says the number, then the name.
-- **Queue numbers** can't be reused on the same day.
+- **Calling a number again**: typing a number that was already called today calls that patient again, for example to another counter. A note says when, where and how the earlier call ended, and the name is filled in. It counts as a recall.
+- **Call next** (F6): calls the number after the last new one. When names are used, it fills in the number.
+- **Clinic name**: set it in Settings → System to show it on the patient display.
 - **Rooms (optional, off by default)**: Switch on **Use rooms or counters** to type and show a room. The voice then adds "sila ke…" / "please go to…". Add your rooms to the room list in Settings (pick one the recorded voice can say and add a number, or type another name) and staff choose from it instead of typing; Settings marks which rooms the recorded voice can say. Common rooms follow the announcement language: "Kaunter Makmal 2" becomes "Lab Counter 2" in English, and back. Other names stay as typed.
 - Computers already in use keep their way of calling when they are updated.
-- **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response (CNA)**. Anyone in **Previous calls** can be recalled with one tap.
+- **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response**. Anyone in **Previous calls** can be recalled with one tap.
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Calling (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
-- **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F8 marks No response; the cursor then returns to the number.
+- **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F6 calls the next number, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Shared queue (installer build)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-pcs).
 - **Statistics**: Called and recalls today, reset automatically each day.
-- **Reset stored data**: A button in Settings clears the saved patient data and keeps your settings.
+- **Call log**: Settings → Call log shows what happened in the last 90 days: each call, recall, Arrived and No response, with the time, number, name and room. Pick a day or search. With a shared queue it also shows the staff name, and whether each call was announced or missed.
+- **Reset stored data**: A button in Settings clears today's patient data and keeps your settings and the call log.
 - **Look and feel**: Liquid-glass interface in light and dark themes, English and Malay interface, responsive from phone to desktop.
 - **Accessible**: Keyboard friendly, screen-reader announcements, 44px touch targets, and layouts that hold up with large text or reduced motion and transparency.
 
@@ -44,16 +47,17 @@ The web app is static files only. The recorded voices work there. The online Yas
 
 ## How to Use
 
-1. **Add & Call**: Enter the queue number, then press Add & Call. Name and room fields appear when they are switched on in Settings.
+1. **Call**: Enter the queue number, then press Call. Name and room fields appear when they are switched on in Settings.
 2. **Recall patient**: If the patient doesn't respond, press Recall patient.
-3. **Patient arrived / No response (CNA)**: Mark the outcome. The patient stays in Previous calls.
+3. **Patient arrived / No response**: Mark the outcome. The patient stays in Previous calls.
 4. **Recall later**: Use the recall button next to anyone in Previous calls.
 5. **Patient display**: See [Patient display](#patient-display) below.
 6. **Settings** (gear menu → Settings):
    - **Calling**: announcement language, how to call patients (number, name or mix), show queue number, rooms or counters, wait between calls.
    - **Voice**: voice, volumes, speech rate, Test voice.
+   - **Call log**: the last 90 days, and a button to delete it.
    - **Staff PCs** (shared queue only): the address for the other PCs.
-   - **System**: version or installer download, reset patient data.
+   - **System**: clinic name, version or installer download, reset patient data.
 
 The gear menu also switches the light/dark theme and the interface language.
 
@@ -86,14 +90,14 @@ The server starts when someone signs in to Windows on the host PC. Give that PC 
 - Calls are announced one at a time, in the order they were made. Staff see "Waiting to announce", then "Announced". **Wait between calls** is the shortest time from one announcement to the next.
 - Each staff member has their own current patient. Recall, Arrived and No response only affect that patient. Previous calls is shared and shows who called.
 - For a counter per staff member, such as Kaunter Farmasi 1 and 2: switch on **Use rooms or counters** and add the counters to the room list in Settings. Each PC then asks for its counter once and remembers it. Recalling a patient sends them to the counter that recalls them.
-- A number can be called once a day across all PCs. A patient another staff member is still serving can't be recalled, unless that person has closed the page.
+- Any PC can call a number again. If another staff member is serving that patient now, the page says so and asks for Enter a second time. **Call next** gives each PC a different number.
 - The display keeps the last announced number until the next one.
 - Settings apply to every PC and can only be changed on the host PC, as can **Reset patient data**. Staff PCs keep their own name, counter, theme and screen language.
 - Only a display on the host PC makes sound. Other PCs can open the display too, but it stays silent.
 - Without a connection to the host PC, or without a display that has its sound on, calls are refused and a red bar says why.
 - If the display is opened in an ordinary browser window, click it once to allow sound.
 
-**Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the host PC and are deleted when the next day starts.
+**Privacy:** there is no password, and the connection is not encrypted. Anyone on the same network can open the page, so use the staff network, not the patient Wi-Fi. **Number only** keeps names out of it. Today's calls are in `%LOCALAPPDATA%\ClinicCalling\server\queue.db` on the host PC and are deleted when the next day starts. The call log is in the same file for 90 days, including any names, and can only be opened on the host PC.
 
 ## Installer build (Windows)
 
@@ -120,6 +124,15 @@ powershell -ExecutionPolicy Bypass -File installer\release.ps1
 
 This makes `installer\target\ClinicCallingSetup.exe` and updates `deploy/hashes.json`. Upload that same file to a GitHub release: a new build has a different SHA-256. `ClinicCalling.exe --serve --port 8080` runs only the shared queue, for testing.
 
+## Tests
+
+```powershell
+node --test tests/*.test.mjs                               # web app (Node 22 or newer)
+cargo test --locked --manifest-path installer/Cargo.toml   # shared queue
+```
+
+Run both before a release.
+
 ## Running locally with the Malay voices (Windows)
 
 Run `start.bat` (needs Python; see `requirements.txt`). It starts `server.py`, which serves the app at http://127.0.0.1:8080/ and provides the Microsoft Malay voices Yasmin and Osman. If Yasmin takes longer than 4 seconds, Osman is tried for up to 4 seconds. If he doesn't answer either, an installed Malay or Indonesian voice speaks instead; without one, the recorded voice says the number (and the room, if it can). They are fetched from Microsoft's online voice service through the unofficial `edge-tts` package, so they need internet access.
@@ -129,9 +142,9 @@ If you would rather use voices already on the PC, Settings has an installer guid
 ## Data and privacy
 
 - This is for a single PC. For the shared queue, see [above](#shared-queue-several-pcs).
-- Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. There is no database or account.
+- Everything is stored in the browser's `localStorage` on that computer: today's patients (names, rooms, queue numbers, call counts), today's counts, and your settings. The [call log](#features) is in the browser's IndexedDB for 90 days, with the same details. There is no account.
 - Data does not sync between computers or browsers, and Previous calls is cleared automatically each new day.
-- Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** when needed.
+- Names are saved unencrypted in the browser profile, so on a shared PC use a separate profile or screen lock, and use **Reset patient data** and **Delete call log** when needed.
 - The local helper doesn't store anything. The recorded voices send nothing. When the online Yasmin or Osman voice is used, the spoken sentence (name or queue number, and room) is sent to Microsoft's online voice service to produce the audio.
 
 ## Browser Support
@@ -155,4 +168,4 @@ See `privacy.html` and `terms.html` (English and Malay). Update them, and their 
 
 ## License
 
-MIT License - Free to use and modify
+MIT: see [LICENSE](LICENSE). It does not cover the recorded voices, which were made with Microsoft voices: see [assets/VOICES.txt](assets/VOICES.txt). `tools/make-voices.py` makes them again with your own Azure AI Speech resource.

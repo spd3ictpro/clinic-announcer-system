@@ -1,0 +1,12 @@
+Recorded voices (voice-yasmin, voice-emma)
+
+These clips are speech made with Microsoft neural voices (Yasmin, ms-MY, and
+Emma, en-US). They are not covered by this project's MIT licence, and the
+project gives no rights to them. Microsoft's terms decide how they may be used.
+
+The Emma clips were made with the unofficial edge-tts package, for which
+Microsoft has published no permission to redistribute the audio. The source of
+the Yasmin clips is not recorded.
+
+To replace both sets with clips made under a paid Azure AI Speech resource, run
+tools/make-voices.py. Then update this file with the date and resource tier.

@@ -46,6 +46,7 @@
             <div role="tablist" aria-orientation="vertical" aria-labelledby="settings-title">
                 <button type="button" role="tab" id="tab-calling" aria-controls="calling" aria-selected="true"><i class="fas fa-bullhorn" aria-hidden="true"></i> <span data-i18n="tabCalling">Calling</span></button>
                 <button type="button" role="tab" id="tab-voice" aria-controls="voice" aria-selected="false" tabindex="-1"><i class="fas fa-volume-high" aria-hidden="true"></i> <span data-i18n="tabVoice">Voice</span></button>
+                <button type="button" role="tab" id="tab-log" aria-controls="log" aria-selected="false" tabindex="-1"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> <span data-i18n="tabLog">Call log</span></button>
                 <button type="button" role="tab" id="tab-staff" aria-controls="staff" aria-selected="false" tabindex="-1" hidden><i class="fas fa-desktop" aria-hidden="true"></i> <span data-i18n="tabStaff">Staff PCs</span></button>
                 <button type="button" role="tab" id="tab-system" aria-controls="system" aria-selected="false" tabindex="-1"><i class="fas fa-sliders" aria-hidden="true"></i> <span data-i18n="tabSystem">System</span></button>
             </div>
@@ -185,6 +186,39 @@
             </details>
         </section>
 
+        <section class="panel settings-tab" id="log" role="tabpanel" aria-labelledby="tab-log" hidden>
+            <p class="field-note" id="log-hint" data-i18n="logHint">What happened in the last 90 days. Older entries are deleted automatically.</p>
+            <div class="log-filter" id="log-filter" hidden>
+                <label class="sr-only" for="log-day" data-i18n="logDay">Day</label>
+                <select id="log-day"></select>
+                <label class="sr-only" for="log-search" data-i18n="logSearch">Find a number, name, room or staff</label>
+                <input type="text" id="log-search" maxlength="60" autocomplete="off"
+                       placeholder="Find a number, name, room or staff" data-i18n-placeholder="logSearch">
+            </div>
+            <p class="field-note" id="log-status" role="status"></p>
+            <div class="log-scroll" tabindex="0" role="region" aria-labelledby="tab-log">
+                <table class="log-table" id="log-table" hidden>
+                    <thead>
+                        <tr>
+                            <th scope="col" data-i18n="logTime">Time</th>
+                            <th scope="col" data-i18n="logEvent">What happened</th>
+                            <th scope="col" data-i18n="logPatient">Patient</th>
+                            <th scope="col" class="log-room" data-i18n="logRoom">Room</th>
+                            <th scope="col" class="log-staff" data-i18n="logStaff">Staff</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="setting-row" id="log-clear-row" hidden>
+                <div class="setting-text">
+                    <strong class="setting-title" data-i18n="logClear">Delete call log</strong>
+                    <p class="field-note" data-i18n="logClearHint">Deletes all 90 days, including any names.</p>
+                </div>
+                <button type="button" id="clear-log" class="btn btn-secondary btn-danger-outline" data-i18n="logClearButton">Delete</button>
+            </div>
+        </section>
+
         <!-- Shared queue (installer build, several PCs) -->
         <section class="panel settings-tab" id="staff" role="tabpanel" aria-labelledby="tab-staff" hidden>
             <p id="shared-address"></p>
@@ -193,6 +227,14 @@
         </section>
 
         <section class="panel settings-tab" id="system" role="tabpanel" aria-labelledby="tab-system" hidden>
+            <div class="setting-row">
+                <div class="setting-text">
+                    <label for="clinic-name" data-i18n="clinicName">Clinic name</label>
+                    <p class="field-note" id="clinic-name-hint" data-i18n="clinicNameHint">Shown at the top of the patient display.</p>
+                </div>
+                <input type="text" id="clinic-name" maxlength="50" autocomplete="off" aria-describedby="clinic-name-hint"
+                       placeholder="e.g. Klinik Sejahtera" data-i18n-placeholder="clinicNamePh">
+            </div>
             <!-- Installer build: newer version on GitHub -->
             <div class="setting-row" id="update-panel" hidden>
                 <div class="setting-text">
@@ -213,7 +255,7 @@
             <div class="setting-row">
                 <div class="setting-text">
                     <strong class="setting-title" data-i18n="resetData">Reset patient data</strong>
-                    <p class="field-note" id="reset-hint" data-i18n="resetDataHint">Clears today's patients and counts on this PC. Settings are kept.</p>
+                    <p class="field-note" id="reset-hint" data-i18n="resetDataHint">Clears today's patients and counts on this PC. Settings and the call log are kept.</p>
                     <p class="field-note reset-status" id="reset-status" role="status" aria-live="polite"></p>
                 </div>
                 <button type="button" id="reset-data" class="btn btn-secondary btn-danger-outline" data-i18n="resetDataButton">Reset</button>

@@ -1,9 +1,10 @@
 //! The web server on the host PC: the app's pages and the shared queue.
 //!
-//!   GET  /api/state, /api/events (live updates), /api/info
-//!   POST /api/call, /api/recall, /api/outcome, /api/announce, /api/settings, /api/reset
+//!   GET  /api/state, /api/events (live updates), /api/info, /api/log
+//!   POST /api/call, /api/recall, /api/outcome, /api/announce, /api/settings, /api/reset,
+//!        /api/clear-log
 //!
-//! Settings, reset and sound belong to the host PC, the one this runs on.
+//! Settings, reset, the log and sound belong to the host PC, the one this runs on.
 //! There are no passwords: use it on the staff network only.
 
 use std::collections::HashMap;
@@ -109,6 +110,7 @@ fn app(queue: Shared, port: u16) -> Router {
         .route("/state", get(async |State(queue): State<Shared>| answer(queue.state())))
         .route("/info", get(async move || json_response(200, json!({ "addresses": lan_addresses(port) }).to_string())))
         .route("/events", get(events))
+        .route("/log", get(log))
         .route("/{action}", post(change))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .layer(middleware::from_fn(own_address_only))
@@ -150,6 +152,20 @@ fn answer(state: Result<String, Refused>) -> Response {
     }
 }
 
+/// What happened in the last 90 days: ?day=2026-12-31, or the newest day
+async fn log(
+    State(queue): State<Shared>,
+    client: Client,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    if !on_host(&client) {
+        return answer(Err(Refused::new(403, "host_only")));
+    }
+    let day = query.get("day").cloned().unwrap_or_default();
+    let log = tokio::task::spawn_blocking(move || queue.log(&day));
+    answer(log.await.unwrap_or_else(|_| Err(Refused::new(500, "server_error"))))
+}
+
 async fn change(
     State(queue): State<Shared>,
     client: Client,
@@ -157,7 +173,7 @@ async fn change(
     headers: HeaderMap,
     body: Bytes,
 ) -> Response {
-    if ["settings", "reset", "announce"].contains(&action.as_str()) && !on_host(&client) {
+    if ["settings", "reset", "clear-log", "announce"].contains(&action.as_str()) && !on_host(&client) {
         return answer(Err(Refused::new(403, "host_only")));
     }
     // Other websites can't send this type here without permission
@@ -177,6 +193,7 @@ async fn change(
             "announce" => queue.announced(&body),
             "settings" => queue.save_settings(&body),
             "reset" => queue.reset(),
+            "clear-log" => queue.clear_log(),
             _ => Err(Refused::new(404, "not_found")),
         }?;
         queue.state()

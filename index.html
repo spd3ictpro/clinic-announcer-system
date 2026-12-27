@@ -91,12 +91,12 @@
     </div>
 
     <main class="container workspace">
-        <!-- Left column: everything the operator types or presses -->
+        <!-- Left column: what staff type -->
         <div class="col-main">
-        <!-- Add patient -->
+        <!-- Call a patient -->
         <section class="panel add-panel" id="add-patient-card" aria-labelledby="add-title">
             <div class="panel-head">
-                <h2 id="add-title" data-i18n="addPatient">Add patient</h2>
+                <h2 id="add-title" data-i18n="addPatient">Call patient</h2>
             </div>
             <div class="add-form">
                 <div class="field field-number" hidden>
@@ -119,32 +119,35 @@
                     </button>
                 </div>
                 <button id="add-patient" class="btn btn-primary" title="Add &amp; Call" data-i18n-title="addToQueue">
-                    <i class="fas fa-plus" aria-hidden="true"></i><span class="cooldown-count" aria-hidden="true"></span><span data-i18n="callButton">Call</span>
+                    <i class="fas fa-plus" aria-hidden="true"></i><span data-i18n="callButton">Call</span>
                 </button>
             </div>
+            <button type="button" id="call-next" class="btn btn-secondary" aria-keyshortcuts="F6" hidden>
+                <i class="fas fa-forward-step" aria-hidden="true"></i> <span id="call-next-text"></span> <kbd aria-hidden="true">F6</kbd>
+            </button>
             <p class="form-error" id="entry-error" role="alert"></p>
-        </section>
-
-        <!-- Now serving -->
-        <section class="panel serving" id="currently-calling" aria-labelledby="serving-title">
-            <div class="panel-head">
-                <h2 id="serving-title" data-i18n="currentlyCalling">Currently calling</h2>
-                <span class="status" id="serving-status" data-i18n="statusIdle">Idle</span>
-            </div>
-
-            <div id="calling-display" class="calling-display" aria-live="polite">
-                <div class="empty-state">
-                    <i class="fas fa-user-clock" aria-hidden="true"></i>
-                    <p data-i18n="noneCalling">No patient being called</p>
-                </div>
-            </div>
-
         </section>
 
         </div>
 
-        <!-- Right column: everyone already called today -->
+        <!-- Right column: who is being called, and everyone called before -->
         <div class="col-side">
+            <!-- Now serving -->
+            <section class="panel serving" id="currently-calling" aria-labelledby="serving-title">
+                <div class="panel-head">
+                    <h2 id="serving-title" data-i18n="currentlyCalling">Currently calling</h2>
+                    <span class="status" id="serving-status" data-i18n="statusIdle">Idle</span>
+                </div>
+
+                <div id="calling-display" class="calling-display" aria-live="polite">
+                    <div class="empty-state">
+                        <i class="fas fa-user-clock" aria-hidden="true"></i>
+                        <p data-i18n="noneCalling">No patient being called</p>
+                    </div>
+                </div>
+
+            </section>
+
             <!-- Previous calls -->
             <section class="panel called" id="called-card" aria-labelledby="called-title">
                 <div class="panel-head">

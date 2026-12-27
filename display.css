@@ -144,10 +144,8 @@
     from { opacity: 0; transform: scale(0.94); }
 }
 
-/* Windows with animations switched off: a steady ring instead of the pulse */
-@media (prefers-reduced-motion: reduce) {
-    .pd-now.is-new { box-shadow: 0 0 0 calc(var(--u) * 0.9) var(--accent); }
-}
+/* Animations switched off: a steady ring instead of the pulse */
+:root[data-motion="off"] .pd-now.is-new { box-shadow: 0 0 0 calc(var(--u) * 0.9) var(--accent); }
 
 /* ---- Previous calls: three boxes, each filled by its number or name ---- */
 .pd-recent h2 { text-align: center; }

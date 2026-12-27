@@ -148,7 +148,7 @@ function render() {
         $('pd-sub-box').hidden = !sub;
         $('pd-sub-box').classList.toggle('is-long', [...sub].length > 20);
         const room = s.showRoom ? p.counter : '';
-        $('pd-room').textContent = room;
+        $('pd-room').textContent = String(room || '').replace(/ (?=\d+$)/, '\u00a0'); // never the number alone on a line
         $('pd-room-box').hidden = !room;
     }
 
@@ -197,6 +197,14 @@ function render() {
     lastCall = call;
 }
 
+// Same rule as applyMotion() in script.js
+function applyMotion() {
+    let saved = null;
+    try { saved = localStorage.getItem('clinicAnimations'); } catch (e) { /* as Windows is set */ }
+    const on = saved === 'on' || (saved !== 'off' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    document.documentElement.setAttribute('data-motion', on ? 'on' : 'off');
+}
+
 function applyTheme() {
     let pref = null;
     try { pref = localStorage.getItem('clinicTheme'); } catch (e) { /* stay light */ }
@@ -206,6 +214,7 @@ function applyTheme() {
 }
 
 function update() {
+    applyMotion();
     render();
     applyTheme();
 }

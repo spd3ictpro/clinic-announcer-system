@@ -151,6 +151,7 @@ const I18N = {
         themeHint: 'Choose how the app looks. "System" follows your device\'s setting.',
         settings: 'Settings',
         darkTheme: 'Dark theme',
+        animations: 'Animations',
         settingsTitle: 'Settings - Clinic Calling System',
         backToQueue: 'Back to queue',
         yasminSection: 'More Malay voices (Yasmin & Osman)',
@@ -258,6 +259,10 @@ const I18N = {
         yasminStep3: 'Close and reopen your browser. Yasmin will be selected automatically (Osman can be chosen from the voice list).',
         yasminNote: "This uses NaturalVoiceSAPIAdapter, a free, unofficial add-on that makes Microsoft Edge's online voices available to Windows. The voices need internet access, and the add-on may stop working after a Windows update.",
         statCalled: 'Called today',
+        showAll: 'Show all ({n})',
+        showFewer: 'Show fewer',
+        padClear: 'Clear',
+        padDelete: 'Delete',
         statWaiting: 'Waiting now',
         statPatients: 'Patients today',
         statRecalls: 'Recalls today',
@@ -285,11 +290,8 @@ const I18N = {
         noCurrent: 'No patient is currently being called',
         recalling: 'Recalling {name} (Call #{n})',
         waitToCall: 'Please wait {n}s before the next call',
-        lock: 'Lock',
-        locked: 'Locked',
-        lockRoom: 'Lock room (F9): keep this room and skip it when typing',
-        roomLocked: 'Room locked: {room}. Type a number and press Enter to call.',
-        roomLockedName: 'Room locked: {room}. It is skipped until you unlock it.',
+        changeRoom: 'Change',
+        changeRoomTitle: 'Change the room (F9). It is kept and skipped until then.',
         waitForVoice: 'Please wait until the announcement finishes',
         markedArrived: 'Marked {name} as arrived (called {n} times)',
         removed: 'Removed {name} from queue',
@@ -332,7 +334,7 @@ const I18N = {
         noSpeaker: 'No speaker. Open the patient display on the host PC and turn on its sound.',
         hostOnly: 'Settings can only be changed on the host PC.',
         staffSettings: 'Open Settings instead',
-        servedConfirm: '{n} is with {staff} now. Press Enter again to call anyway.',
+        servedConfirm: '{n} is with {staff} now. Press Enter or Call again to call anyway.',
         clinicName: 'Clinic name',
         clinicNameHint: 'Shown at the top of the patient display.',
         clinicNamePh: 'e.g. Klinik Sejahtera',
@@ -395,6 +397,7 @@ const I18N = {
         themeHint: 'Pilih rupa aplikasi. "Sistem" mengikut tetapan peranti anda.',
         settings: 'Tetapan',
         darkTheme: 'Tema gelap',
+        animations: 'Animasi',
         settingsTitle: 'Tetapan - Sistem Panggilan Klinik',
         backToQueue: 'Kembali ke giliran',
         yasminSection: 'Lagi suara Melayu (Yasmin & Osman)',
@@ -502,6 +505,10 @@ const I18N = {
         yasminStep3: 'Tutup dan buka semula pelayar anda. Yasmin akan dipilih secara automatik.',
         yasminNote: 'Ini menggunakan NaturalVoiceSAPIAdapter, alat tambahan percuma yang tidak rasmi untuk menjadikan suara dalam talian Microsoft Edge tersedia kepada Windows. Suara-suara ini memerlukan akses internet, dan alat ini mungkin berhenti berfungsi selepas kemas kini Windows.',
         statCalled: 'Dipanggil hari ini',
+        showAll: 'Tunjuk semua ({n})',
+        showFewer: 'Tunjuk sedikit',
+        padClear: 'Kosongkan',
+        padDelete: 'Padam',
         statWaiting: 'Sedang menunggu',
         statPatients: 'Pesakit hari ini',
         statRecalls: 'Panggilan semula hari ini',
@@ -529,11 +536,8 @@ const I18N = {
         noCurrent: 'Tiada pesakit sedang dipanggil',
         recalling: 'Memanggil semula {name} (Panggilan #{n})',
         waitToCall: 'Sila tunggu {n}s sebelum panggilan seterusnya',
-        lock: 'Kunci',
-        locked: 'Dikunci',
-        lockRoom: 'Kunci bilik (F9): kekalkan bilik ini dan langkau semasa menaip',
-        roomLocked: 'Bilik dikunci: {room}. Taip nombor dan tekan Enter untuk memanggil.',
-        roomLockedName: 'Bilik dikunci: {room}. Ia dilangkau sehingga dibuka semula.',
+        changeRoom: 'Tukar',
+        changeRoomTitle: 'Tukar bilik (F9). Bilik ini dikekalkan dan dilangkau sehingga ditukar.',
         waitForVoice: 'Sila tunggu sehingga pengumuman selesai',
         markedArrived: '{name} ditandakan telah tiba (dipanggil {n} kali)',
         removed: '{name} dibuang daripada giliran',
@@ -576,7 +580,7 @@ const I18N = {
         noSpeaker: 'Tiada pembesar suara. Buka paparan pesakit pada PC utama dan hidupkan bunyinya.',
         hostOnly: 'Tetapan hanya boleh diubah pada PC utama.',
         staffSettings: 'Buka Tetapan sahaja',
-        servedConfirm: '{n} sedang bersama {staff}. Tekan Enter sekali lagi untuk tetap memanggil.',
+        servedConfirm: '{n} sedang bersama {staff}. Tekan Enter atau Panggil sekali lagi untuk tetap memanggil.',
         clinicName: 'Nama klinik',
         clinicNameHint: 'Dipaparkan di bahagian atas paparan pesakit.',
         clinicNamePh: 'cth. Klinik Sejahtera',
@@ -674,6 +678,60 @@ function applyLanguage() {
 // ============================================
 // THEME (light / dark / follow the device)
 // ============================================
+const phoneQuery = window.matchMedia ? window.matchMedia('(max-width: 560px) and (pointer: coarse)') : null;
+
+// Phone, numbers only: number keys on the page instead of the phone's own keyboard,
+// which hides the patient being called. With names that keyboard is needed anyway,
+// so there it does the numbers too. The Call buttons move in and work the same.
+function initKeypad(numberInput) {
+    if (!phoneQuery || useName()) return;
+    const pad = document.getElementById('keypad');
+    const call = document.getElementById('add-patient');
+    const callNext = document.getElementById('call-next');
+    const form = call.parentNode;
+
+    const place = () => {
+        const phone = phoneQuery.matches;
+        pad.hidden = !phone;
+        numberInput.inputMode = phone ? 'none' : 'numeric';
+        if (phone) {
+            pad.append(callNext, call);
+        } else {
+            form.append(call);
+            form.after(callNext);
+        }
+    };
+    place();
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener('change', place);
+
+    // A tap can be felt (Android; iPhones ignore it)
+    pad.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button:not(:disabled)') && navigator.vibrate) navigator.vibrate(12);
+        // The number field keeps the cursor while the keys are used
+        if (e.target.closest('.key')) e.preventDefault();
+    });
+    pad.addEventListener('click', (e) => {
+        const key = e.target.closest('.key');
+        if (!key) return;
+        const typed = numberInput.value;
+        const value = { clear: '', back: typed.slice(0, -1) }[key.dataset.key] ?? typed + key.dataset.key;
+        if (value.length > 4) return;
+        numberInput.value = value;
+        numberInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+}
+
+const MOTION_KEY = 'clinicAnimations';
+const stillQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+// Animations on this PC: as chosen in the menu, or as Windows is set until then
+function applyMotion() {
+    let saved = null;
+    try { saved = localStorage.getItem(MOTION_KEY); } catch (e) { /* storage unavailable */ }
+    const on = saved === 'on' || (saved !== 'off' && !(stillQuery && stillQuery.matches));
+    document.documentElement.setAttribute('data-motion', on ? 'on' : 'off');
+}
+
 const THEME_KEY = 'clinicTheme';
 const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -700,6 +758,8 @@ if (darkQuery && darkQuery.addEventListener) {
         if (getThemePref() === 'system') applyTheme();
     });
 }
+
+if (stillQuery && stillQuery.addEventListener) stillQuery.addEventListener('change', applyMotion);
 
 function escapeHtml(text) {
     return String(text)
@@ -1217,7 +1277,7 @@ class QueueManager {
         const texts = display.querySelectorAll('.calling-eyebrow strong, .name-number, .calling-room');
         if (!texts.length) return;
         const setSize = (px) => display.style.setProperty('--call-size', `${px}px`);
-        const MIN = window.innerWidth < 992 ? 28 : 44; // a longer room takes two lines
+        const MIN = window.innerWidth < 992 ? 40 : 44; // a longer room takes two lines
         const MAX = Math.min(80, Math.max(56, window.innerHeight * 0.09));
 
         setSize(100);
@@ -1291,6 +1351,8 @@ class QueueManager {
             }).join('');
         }
 
+        this.renderShowAll();
+
         // Now serving
         const callingDisplay = document.getElementById('calling-display');
         callingDisplay.classList.remove('is-new', 'is-again'); // a redraw alone doesn't move
@@ -1324,13 +1386,13 @@ class QueueManager {
                 ${SHARED ? `<div class="announce-state is-${escapeHtml(p.announce)}">${escapeHtml(this.announceText(p))}</div>` : ''}
                 <div class="calling-controls">
                     <button id="patient-arrived" class="btn btn-primary btn-arrived" aria-keyshortcuts="F4">
-                        <i class="fas fa-check" aria-hidden="true"></i> ${escapeHtml(t('arrived'))} <kbd aria-hidden="true">F4</kbd>
+                        <i class="fas fa-check" aria-hidden="true"></i> <span class="btn-text">${escapeHtml(t('arrived'))}</span> <kbd aria-hidden="true">F4</kbd>
                     </button>
                     <button id="recall-patient" class="btn btn-secondary"${p.busy ? ' data-blocked' : ''} aria-keyshortcuts="F2">
-                        <i class="fas fa-redo" aria-hidden="true"></i> ${escapeHtml(t('recall'))} <kbd aria-hidden="true">F2</kbd>
+                        <i class="fas fa-redo" aria-hidden="true"></i> <span class="btn-text">${escapeHtml(t('recall'))}</span> <kbd aria-hidden="true">F2</kbd>
                     </button>
                     <button id="no-response" class="btn btn-secondary" aria-keyshortcuts="F8">
-                        <i class="fas fa-phone-slash" aria-hidden="true"></i> ${escapeHtml(t('noResponse'))} <kbd aria-hidden="true">F8</kbd>
+                        <i class="fas fa-phone-slash" aria-hidden="true"></i> <span class="btn-text">${escapeHtml(t('noResponse'))}</span> <kbd aria-hidden="true">F8</kbd>
                     </button>
                 </div>
             `;
@@ -1358,6 +1420,17 @@ class QueueManager {
                 this.showChanges();
             });
         }
+    }
+
+    // Phone: the list is cut to the latest three (style.css) until staff open it
+    renderShowAll() {
+        const list = document.getElementById('called-list');
+        const button = document.getElementById('show-all');
+        const count = this.calledList.length;
+        const open = list.classList.contains('is-all');
+        button.hidden = count <= 3;
+        button.setAttribute('aria-expanded', String(open));
+        button.textContent = open ? t('showFewer') : t('showAll', { n: count });
     }
 
     // Small movements for what is new since the last time. Nothing moves when the
@@ -2483,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
     applyTheme();
+    applyMotion();
     applyLanguage();
     checkBrowserCompatibility();
     speechEngine.loadVoices(); // rebuild voice list text in the chosen language
@@ -2881,11 +2955,14 @@ function initQuickMenu() {
     const toggle = document.getElementById('menu-toggle');
     const panel = document.getElementById('menu-panel');
     const darkSwitch = document.getElementById('menu-dark');
+    const motionSwitch = document.getElementById('menu-motion');
     const langButtons = panel.querySelectorAll('[data-lang]');
 
     const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const moves = () => document.documentElement.getAttribute('data-motion') === 'on';
     const sync = () => {
         darkSwitch.setAttribute('aria-checked', String(isDark()));
+        motionSwitch.setAttribute('aria-checked', String(moves()));
         langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === currentLang)));
     };
     const open = () => { sync(); panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); };
@@ -2897,9 +2974,20 @@ function initQuickMenu() {
 
     toggle.addEventListener('click', () => { panel.hidden ? open() : close(false); });
 
+    document.getElementById('menu-display').addEventListener('click', () => {
+        close(false);
+        document.getElementById('open-display').click();
+    });
+
     darkSwitch.addEventListener('click', () => {
         try { localStorage.setItem(THEME_KEY, isDark() ? 'light' : 'dark'); } catch (e) { /* ignore */ }
         applyTheme();
+        sync();
+    });
+
+    motionSwitch.addEventListener('click', () => {
+        try { localStorage.setItem(MOTION_KEY, moves() ? 'off' : 'on'); } catch (e) { /* ignore */ }
+        applyMotion();
         sync();
     });
 
@@ -3077,7 +3165,10 @@ function initQueuePage() {
     if (numberOn) {
         document.querySelector('.field-number').hidden = false;
         document.querySelector('.add-form').classList.add('with-number');
-        numberInput.focus();
+    }
+    // A phone opens on the patient, not on a field with the keyboard up
+    if (!phoneQuery || !phoneQuery.matches) firstInput.focus();
+    if (numberOn) {
         numberInput.addEventListener('input', () => {
             numberInput.value = numberInput.value.replace(/\D/g, '').slice(0, 4);
             delete numberInput.dataset.next;
@@ -3103,6 +3194,7 @@ function initQueuePage() {
                 document.getElementById('add-patient').click();
             }
         });
+        initKeypad(numberInput);
     }
 
     // Fields switched off in Settings
@@ -3114,53 +3206,63 @@ function initQueuePage() {
 
     if (useRoom()) document.querySelector('.add-form').classList.add('with-room');
 
-    // Locked room: kept as it is and skipped, so number + Enter calls
-    const LOCK_KEY = 'clinicRoomLocked';
+    document.getElementById('show-all').addEventListener('click', () => {
+        document.getElementById('called-list').classList.toggle('is-all');
+        queueManager.renderShowAll();
+    });
+
+    // Phone: the screen stays on while the queue is open. The browser lets go of
+    // this when staff switch to another app, so ask again when they come back.
+    const keepAwake = async () => {
+        if (!phoneQuery || !phoneQuery.matches || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        try { await navigator.wakeLock.request('screen'); } catch (e) { /* not allowed, e.g. low battery */ }
+    };
+    document.addEventListener('visibilitychange', keepAwake);
+    keepAwake();
+
+    // Staff stay at one counter: once chosen, the room is kept and skipped, so
+    // number + Enter calls. "Change" (F9) opens it again.
     const lockBtn = document.getElementById('lock-room');
+    // Shared queue: staff who chose to have no fixed counter pick one for each call
+    const DECLINED_KEY = 'clinicNoCounter';
+    const declined = () => {
+        try { return SHARED && localStorage.getItem(DECLINED_KEY) === '1'; } catch (e) { return false; }
+    };
     const setLock = (on) => {
         counterInput.disabled = on;
-        lockBtn.setAttribute('aria-pressed', String(on));
-        lockBtn.querySelector('i').className = `fas ${on ? 'fa-lock' : 'fa-lock-open'}`;
-        const label = lockBtn.querySelector('span');
-        label.dataset.i18n = on ? 'locked' : 'lock';
-        label.textContent = t(label.dataset.i18n);
-        try { localStorage.setItem(LOCK_KEY, on ? '1' : ''); } catch (e) { /* ignore */ }
+        document.getElementById('lock-name').textContent = on ? counterInput.value.trim() : '';
+        document.querySelector('.field-counter').classList.toggle('is-locked', on);
+        document.dispatchEvent(new Event('roomlockchange'));
     };
-    let wasLocked = false;
-    try { wasLocked = localStorage.getItem(LOCK_KEY) === '1'; } catch (e) { /* ignore */ }
-    // A room that was removed from the list can't stay locked
-    setLock(useRoom() && wasLocked && !!counterInput.value.trim());
+    const keepRoom = () => {
+        if (!useRoom() || counterInput.disabled || declined() || !cleanRoom(counterInput.value)) return false;
+        queueManager.clearEntryError(counterInput);
+        setLock(true);
+        return true;
+    };
+    keepRoom();
+    // Left the field: keep the room. The short wait lets a tap on Call finish
+    // before the field folds away on a phone.
+    counterInput.addEventListener('blur', () => setTimeout(() => {
+        if (document.activeElement !== counterInput) keepRoom();
+    }, 300));
     lockBtn.addEventListener('click', () => {
         if (counterInput.disabled) {
             setLock(false);
             counterInput.focus();
-        } else if (!counterInput.value.trim()) {
-            queueManager.showEntryError([counterInput], t('needRoom'));
-        } else {
-            setLock(true);
-            queueManager.clearEntryError(counterInput);
+            if (counterInput.select) counterInput.select();
+        } else if (keepRoom()) {
             firstInput.focus();
-            queueManager.showNotification(
-                t(useName() ? 'roomLockedName' : 'roomLocked', { room: counterInput.value.trim() }), 'success');
         }
     });
 
     if (SHARED) {
-        // Remembered when staff chose to have no fixed counter
-        const DECLINED_KEY = 'clinicNoCounter';
         const decline = (on) => {
             try { localStorage.setItem(DECLINED_KEY, on ? '1' : ''); } catch (e) { /* ignore */ }
         };
-        // Runs after the click above has changed the lock
-        lockBtn.addEventListener('click', () => {
-            decline(!counterInput.disabled);
-            document.dispatchEvent(new Event('roomlockchange'));
-        });
         initStaffName({
             locked: () => counterInput.disabled ? counterInput.value : '',
-            declined: () => {
-                try { return localStorage.getItem(DECLINED_KEY) === '1'; } catch (e) { return false; }
-            },
+            declined,
             set: (name) => {
                 if (name) {
                     counterInput.value = name;
@@ -3197,11 +3299,16 @@ function initQueuePage() {
                 speechEngine.callPatient(patient.name, patient.counter, patient.ticket);
                 callCooldown.start();
             }
+            keepRoom();
             // Room is kept for the next patient; name (and number) start empty again
             nameInput.value = nameInput.dataset.filled = '';
             numberInput.value = '';
             delete numberInput.dataset.next;
-            firstInput.focus();
+            // On a phone the keyboard would hide the patient just called
+            if (phoneQuery && phoneQuery.matches) {
+                if (document.activeElement) document.activeElement.blur();
+                window.scrollTo(0, 0);
+            } else firstInput.focus();
             queueManager.updateUI();
         }
     });
@@ -3214,6 +3321,12 @@ function initQueuePage() {
     };
     fields.forEach((input, i) => input.addEventListener('keypress', (e) => {
         if (e.key !== 'Enter') return;
+        // Only the room was changed: back to the number, nothing to call yet
+        if (input === counterInput && !firstInput.value.trim() && keepRoom()) {
+            e.preventDefault();
+            firstInput.focus();
+            return;
+        }
         // "Press Enter again": the other fields are already filled in
         const next = !queueManager.confirmTicket && fields.slice(i + 1).find(field => !field.disabled);
         if (next) next.focus();

@@ -66,9 +66,17 @@
                         <span class="menu-label"><i class="fas fa-sliders" aria-hidden="true"></i><span data-i18n="settings">Settings</span></span>
                         <i class="fas fa-chevron-right menu-chev" aria-hidden="true"></i>
                     </a>
+                    <!-- Phone: instead of the button in the top bar -->
+                    <button type="button" class="menu-row menu-link" id="menu-display">
+                        <span class="menu-label"><i class="fas fa-desktop" aria-hidden="true"></i><span data-i18n="openDisplay">Open patient display</span></span>
+                    </button>
                     <hr class="menu-line">
                     <button type="button" class="menu-row menu-switch" id="menu-dark" role="switch" aria-checked="false">
                         <span class="menu-label"><i class="fas fa-moon" aria-hidden="true"></i><span data-i18n="darkTheme">Dark theme</span></span>
+                        <span class="switch" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="menu-row menu-switch" id="menu-motion" role="switch" aria-checked="true">
+                        <span class="menu-label"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i><span data-i18n="animations">Animations</span></span>
                         <span class="switch" aria-hidden="true"></span>
                     </button>
                     <div class="menu-row menu-lang" role="group" aria-labelledby="menu-lang-label">
@@ -107,15 +115,15 @@
                 <div class="field field-name">
                     <label for="patient-name" data-i18n="patientName">Patient name *</label>
                     <input type="text" id="patient-name" maxlength="60" autocomplete="off"
-                           placeholder="Enter patient name" data-i18n-placeholder="patientNamePh" aria-describedby="entry-error" autofocus>
+                           placeholder="Enter patient name" data-i18n-placeholder="patientNamePh" aria-describedby="entry-error">
                 </div>
                 <div class="field field-counter">
                     <label for="counter-name" data-i18n="counter">Room / Counter *</label>
                     <input type="text" id="counter-name" maxlength="30" autocomplete="off"
                            placeholder="e.g. Room 1" data-i18n-placeholder="counterPh" aria-describedby="entry-error">
-                    <button type="button" id="lock-room" class="lock-room" aria-pressed="false" aria-keyshortcuts="F9"
-                            title="Lock room (F9): keep this room and skip it when typing" data-i18n-title="lockRoom">
-                        <i class="fas fa-lock-open" aria-hidden="true"></i><span data-i18n="lock">Lock</span>
+                    <button type="button" id="lock-room" class="lock-room" tabindex="-1" aria-keyshortcuts="F9"
+                            title="Change the room (F9). It is kept and skipped until then." data-i18n-title="changeRoomTitle">
+                        <span class="lock-name" id="lock-name"></span><i class="fas fa-pen" aria-hidden="true"></i><span class="lock-text" data-i18n="changeRoom">Change</span> <kbd aria-hidden="true">F9</kbd>
                     </button>
                 </div>
                 <button id="add-patient" class="btn btn-primary" title="Add &amp; Call" data-i18n-title="addToQueue">
@@ -126,6 +134,21 @@
                 <i class="fas fa-forward-step" aria-hidden="true"></i> <span id="call-next-text"></span> <kbd aria-hidden="true">F6</kbd>
             </button>
             <p class="form-error" id="entry-error" role="alert"></p>
+            <!-- Phone, numbers only: number keys on the page. script.js moves Call and Call next into it. -->
+            <div class="keypad" id="keypad" role="group" aria-label="0-9" hidden>
+                <button type="button" class="key" data-key="1">1</button>
+                <button type="button" class="key" data-key="2">2</button>
+                <button type="button" class="key" data-key="3">3</button>
+                <button type="button" class="key" data-key="4">4</button>
+                <button type="button" class="key" data-key="5">5</button>
+                <button type="button" class="key" data-key="6">6</button>
+                <button type="button" class="key" data-key="7">7</button>
+                <button type="button" class="key" data-key="8">8</button>
+                <button type="button" class="key" data-key="9">9</button>
+                <button type="button" class="key key-quiet" data-key="clear" title="Clear" data-i18n-title="padClear"><span aria-hidden="true">C</span><span class="sr-only" data-i18n="padClear">Clear</span></button>
+                <button type="button" class="key" data-key="0">0</button>
+                <button type="button" class="key key-quiet" data-key="back" title="Delete" data-i18n-title="padDelete"><i class="fas fa-delete-left" aria-hidden="true"></i><span class="sr-only" data-i18n="padDelete">Delete</span></button>
+            </div>
         </section>
 
         </div>
@@ -163,6 +186,8 @@
                         <p data-i18n="noCalled">No patients called yet</p>
                     </div>
                 </div>
+                <!-- Phone: only the latest three until this is tapped -->
+                <button type="button" class="btn btn-secondary show-all" id="show-all" aria-expanded="false" aria-controls="called-list" hidden></button>
             </section>
         </div>
     </main>

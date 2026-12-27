@@ -1833,9 +1833,8 @@ body {
 
 
     #toast-container {
-        right: 16px;
-        left: 16px;
-        bottom: 16px;
+        /* At the top: at the bottom it covered the Call button */
+        inset: 12px 12px auto;
         max-width: none;
     }
 }
@@ -1892,7 +1891,7 @@ body {
 .with-room > .field-number { flex: 1 1 5.5rem; }
 .with-room > .field-name { flex: 3 1 11rem; }
 .with-room > .field-counter { flex: 4 1 14.25rem; }
-/* Lock sits on the label's line; ::after makes it easier to hit */
+/* Change sits on the label's line; ::after makes it easier to hit */
 .field-counter { position: relative; }
 .lock-room {
     position: absolute;
@@ -1913,7 +1912,7 @@ body {
 }
 .lock-room::after { content: ''; position: absolute; inset: -12px -4px -4px; }
 .lock-room:hover { color: var(--strong); }
-.lock-room[aria-pressed="true"] { border-color: currentColor; color: var(--strong); }
+.field-counter:not(.is-locked) .lock-room { display: none; }
 .add-form #counter-name:disabled { opacity: 1; background: var(--border); color: var(--strong); cursor: not-allowed; }
 /* Shortcut keys, only where there is a real keyboard and space for them */
 kbd {
@@ -1999,18 +1998,25 @@ kbd {
 }
 
 /* Respect the user's reduce-motion setting */
-@media (prefers-reduced-motion: reduce) {
-    /* Respect the user's "reduce motion" setting */
+/* Animations off: in the menu, or in Windows when the menu wasn't used.
+   script.js and display.js set data-motion; the other pages follow Windows. */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+    animation: none !important;
+    transition: none !important;
+}
 
-    *, *::before, *::after {
+/* Not decoration: it shows how long is left */
+:root[data-motion="off"] .btn.cooling:disabled::before { animation: fillUp var(--wait-time, 8s) linear var(--wait-passed, 0s) both !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) *,
+    :root:not([data-motion]) *::before,
+    :root:not([data-motion]) *::after {
         animation: none !important;
         transition: none !important;
     }
-
-    .switch, .switch::after { transition: none; }
-
-    /* Not decoration: it shows how long is left */
-    .btn.cooling:disabled::before { animation: fillUp var(--wait-time, 8s) linear var(--wait-passed, 0s) both !important; }
 }
 
 /* ============================================
@@ -2276,3 +2282,138 @@ kbd {
 @media (max-width: 640px) { .metric { padding-left: 4px; padding-right: 4px; } }
 /* Settings: centred under the card, not the page (208px = tabs 184 + gap 24) */
 @media (min-width: 721px) { body[data-page="settings"] .legal-links { padding-left: calc(16px + 208px); } }
+
+/* ============================================
+   Queue page on a phone: the patient being called and the Call button
+   fit on one screen, so staff don't scroll for every call
+   ============================================ */
+@media (max-width: 560px) {
+    /* A slim top bar: one line, plain icons as tall as the bar */
+    .app-bar-inner { gap: 4px 12px; padding: 4px 12px; }
+    body[data-page="queue"] .app-bar-inner { gap: 0; padding: 0 4px 0 12px; }
+    .app-bar .brand { gap: 8px; }
+    .app-bar .brand-mark { width: 22px; height: 22px; }
+    .app-bar .brand h1 { font-size: 0.9375rem; }
+    .app-bar .btn-icon { width: 46px; min-height: 40px; border-color: transparent; background: none; box-shadow: none; font-size: 1.125rem; }
+    body[data-page="queue"] .container { padding: 8px 12px 12px; }
+    body[data-page="queue"] .workspace { gap: 12px; }
+    body[data-page="queue"] .panel { padding: 12px 14px; }
+    body[data-page="queue"] .col-side .panel-head { min-height: 24px; margin-bottom: 8px; padding-bottom: 6px; }
+
+    .metrics { display: none; }   /* the counts of the day are not needed here */
+
+    .serving, .calling-display { min-height: 0; }
+    /* A slim title over its line. The status would only repeat it. */
+    body[data-page="queue"] .serving { padding-top: 8px; }
+    body[data-page="queue"] .serving .panel-head { min-height: 0; margin-bottom: 6px; padding-bottom: 5px; }
+    .serving .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .calling-body { gap: 8px; }
+    .calling-room { padding: 4px 12px; }
+    .calling-eyebrow { margin-bottom: 0; }
+    .calling-eyebrow > span:not(.hash) { display: none; }   /* the # says it */
+    .call-notes { margin-top: 8px; }
+    /* One row of icons; the words are still there for screen readers */
+    .calling-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .calling-controls .btn { grid-column: auto; min-height: 48px; padding: 0; font-size: 1.25rem; }
+    #recall-patient { order: -1; }   /* Patient arrived in the middle */
+    .calling-controls .btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    body[data-page="queue"] .empty-state { padding: 8px; }
+    body[data-page="queue"] .empty-state i { width: 40px; height: 40px; margin-bottom: 6px; font-size: 1.1rem; }
+
+    .add-form.with-room, .add-form { gap: 10px; }
+    .add-form label { margin-bottom: 6px; }
+    .with-room > .field-number { flex: 1 1 5.25rem; }
+    .with-room > .field-counter { flex: 3 1 11.25rem; }
+    #call-next { margin-top: 8px; }
+
+    .queue-item { grid-template-columns: 60px 1fr auto; gap: 10px; padding: 7px 0; }
+    .queue-item.no-num { grid-template-columns: 1fr auto; }
+    .queue-meta { margin-top: 2px; }
+
+    /* The fields say what this card is for; screen readers still get the title */
+    .add-panel .panel-head { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+
+.lock-name, .show-all, #menu-display { display: none; }
+@media (max-width: 560px) {
+    /* The patient display is opened from a PC as a rule: here it is in the gear menu */
+    #open-display { display: none; }
+    #menu-display { display: flex; }
+
+    /* The room is always beside the queue number; the name has its own row */
+    .with-number.with-room > .field-name { order: 1; flex: 1 0 100%; }
+    .add-form > #add-patient { order: 2; flex: 1 0 100%; }
+
+    /* Once chosen, the same box shows the full name and a pencil: nothing moves */
+    .is-locked > :is(input, select) { visibility: hidden; }
+    .is-locked .lock-room {
+        inset: auto 0 0;
+        justify-content: space-between;
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+        background: var(--accent-tint);
+        color: var(--strong);
+        animation: roomSet 0.3s ease;
+    }
+    .is-locked .lock-room::after { inset: 0; }
+    .is-locked .lock-room i { color: var(--accent-text); }
+    .is-locked .lock-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .is-locked .lock-name { display: inline; font-size: 0.9375rem; line-height: 1.15; text-align: left; overflow-wrap: anywhere; }
+    @keyframes roomSet { from { opacity: 0; } }
+
+    /* Previous calls: the latest three, the rest on request */
+    .list-container:not(.is-all) > .queue-item:nth-child(n + 4) { display: none; }
+    .list-container:not(.is-all) > .queue-item:nth-child(3) { border-bottom: none; }
+    .list-container.is-all { max-height: none; }
+    .show-all:not([hidden]) { display: flex; width: 100%; margin-top: 8px; }
+}
+
+/* Number keys on a phone: digits on the left, Call next and Call on the right */
+.keypad { display: grid; margin-top: 10px; }
+.keypad[hidden] { display: none; }
+.keypad { grid-template: repeat(4, 46px) / repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 6px; }
+.keypad #call-next, .keypad #add-patient {
+    grid-column: 4;
+    height: auto;
+    min-height: 0;
+    padding: 4px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+}
+.keypad #call-next { margin: 0; grid-row: 1 / 3; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+.keypad #add-patient { grid-row: 3 / 5; flex-direction: column; font-size: var(--fs-md); }
+.key {
+    border: 1px solid var(--btn-edge);
+    border-radius: var(--r-sm);
+    background: var(--btn-bg);
+    color: var(--strong);
+    font: 600 1.375rem var(--font);
+    font-variant-numeric: tabular-nums;
+    touch-action: manipulation;     /* quick taps don't zoom the page */
+    user-select: none;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+.key:active { background: var(--accent-tint); transform: scale(0.95); }
+.key-quiet { background: transparent; color: var(--muted); font-size: 1.125rem; }
+
+@media (max-width: 560px) and (max-height: 730px) {
+    body[data-page="queue"]:has(.keypad:not([hidden])) {
+        & .container { padding-top: 8px; }
+        & .workspace { gap: 8px; }
+        & .calling-controls { margin-top: 8px; }
+        & .keypad { grid-template-rows: repeat(4, 42px); margin-top: 8px; }
+    }
+}
+
+/* Small phones: Malay words are longer */
+@media (max-width: 380px) {
+    .is-locked .lock-name { font-size: var(--fs-sm); }
+    .is-locked .lock-room { padding: 0 10px; }
+    .call-info { font-size: var(--fs-xs); }
+    .settings-nav button { padding: 0 7px; }
+}

@@ -19,7 +19,7 @@ A web-based patient calling system for clinics. Staff add a patient and the syst
 - Computers already in use keep their way of calling when they are updated.
 - **Recall and outcomes**: Recall a patient, mark them **Arrived**, or mark **No response**. Anyone in **Previous calls** can be recalled with one tap.
 - **Call cooldown**: After each call, new calls and recalls wait 8 seconds, and until the voice has finished, so announcements don't overlap. Change it in Settings → Calling (0 to 60 seconds, 0 = off). The buttons show the seconds left. Arrived and No response still work.
-- **Keyboard workflow**: Enter moves to the next field and calls from the last one. **Lock** the room (F9) and it is skipped, so typing a number and pressing Enter calls. F2 recalls, F4 marks Arrived, F6 calls the next number, F8 marks No response; the cursor then returns to the number.
+- **Keyboard workflow**: Enter moves to the next field and calls from the last one. The room is kept once it is chosen and then skipped, so typing a number and pressing Enter calls; **Change** (F9) opens it again. F2 recalls, F4 marks Arrived, F6 calls the next number, F8 marks No response; the cursor then returns to the number.
 - **Patient display**: A full-screen page for a TV or second monitor in the waiting area. It shows who is being called, the room and the last three calls, and updates live.
 - **Shared queue (installer build)**: Several staff PCs call from one queue, with one speaker and TV. See [Shared queue](#shared-queue-several-pcs).
 - **Statistics**: Called and recalls today, reset automatically each day.
@@ -59,7 +59,7 @@ The web app is static files only. The recorded voices work there. The online Yas
    - **Staff PCs** (shared queue only): the address for the other PCs.
    - **System**: clinic name, version or installer download, reset patient data.
 
-The gear menu also switches the light/dark theme and the interface language.
+The gear menu also switches the light/dark theme, the animations and the interface language, for that PC only. Until **Animations** is used, it follows **Animation effects** in Windows.
 
 ## Patient display
 
